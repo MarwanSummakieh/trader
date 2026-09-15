@@ -227,6 +227,28 @@ def test_prior_daily_context_works_when_current_day_is_missing():
     assert frame.score[-1] >= 0
 
 
+def test_swing_daily_context_uses_latest_completed_day_with_or_without_current_row():
+    from src import indicators
+    daily_index = pd.bdate_range(end="2026-07-01", periods=220, tz=ET)
+    closes = np.linspace(80.0, 120.0, len(daily_index))
+    closes[-2:] = [112.0, 108.0]
+    daily = pd.DataFrame({"Open": closes, "High": closes + 1, "Low": closes - 1,
+                          "Close": closes, "Volume": 1_000_000.}, index=daily_index)
+    intraday_index = pd.date_range("2026-07-02 09:30", periods=60, freq="5min", tz=ET)
+    intra = pd.DataFrame({"Open": 108.0, "High": 109.0, "Low": 107.0, "Close": 108.0,
+                          "Volume": 10000.}, index=intraday_index)
+    without_current = build_signal_frame("TEST", "stock", intra, daily)
+    expected_rsi = indicators.rsi(daily.Close, 2).iloc[-1]
+    assert np.allclose(without_current.swing_rsi2, expected_rsi)
+    assert np.allclose(without_current.swing_exit_level, closes[-4:].mean())
+    assert without_current.swing_regime.all()
+    daily.loc[pd.Timestamp("2026-07-02", tz=ET)] = [10000.0, 10001.0, 9999.0, 10000.0, 1.0]
+    with_current = build_signal_frame("TEST", "stock", intra, daily)
+    np.testing.assert_array_equal(with_current.swing_rsi2, without_current.swing_rsi2)
+    np.testing.assert_array_equal(with_current.swing_exit_level, without_current.swing_exit_level)
+    np.testing.assert_array_equal(with_current.swing_regime, without_current.swing_regime)
+
+
 def test_paper_and_backtest_share_cost_aware_sizing(portfolio, monkeypatch):
     monkeypatch.setattr(config, "RISK_PER_TRADE_PCT", 0.005)
     monkeypatch.setattr(config, "MAX_PORTFOLIO_RISK_PCT", 0.025)

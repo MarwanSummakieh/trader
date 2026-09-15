@@ -80,6 +80,17 @@ def test_crypto_market_is_always_open(srv):
     assert isinstance(client.get("/api/status").json()["market_open"], bool)
 
 
+def test_pending_entry_recovery_is_visible_only_in_its_instance(srv):
+    server, client = srv
+    server._stock_ledger.create_pending_entry("test-client-id", {"ticker": "AMAT"})
+    status = client.get("/api/status").json()
+    assert status["pending_entry_count"] == 1
+    assert status["entry_recovery_pending"] is True
+    crypto = client.get("/api/crypto/status").json()
+    assert crypto["pending_entry_count"] == 0
+    assert crypto["entry_recovery_pending"] is False
+
+
 def test_crypto_page_serves_the_spa(srv):
     server, client = srv
     for path in ("/", "/crypto"):

@@ -4,6 +4,8 @@ transport. No test here touches the network."""
 
 from typing import Optional
 
+import pytest
+
 import config
 from src.broker import AlpacaBroker, Fill, SimBroker, make_broker
 from src.portfolio import Portfolio
@@ -229,6 +231,8 @@ def stubbed(responses):
 
 def test_alpaca_open_places_bracket_and_returns_fill():
     b, calls = stubbed({
+        ("GET", "/v2/positions/AAPL"): (404, None),
+        ("GET", "/v2/orders"): (200, []),
         ("POST", "/v2/orders"): (200, {"id": "o1", "status": "accepted"}),
         ("GET", "/v2/orders/o1"): (200, {"id": "o1", "status": "filled",
                                          "filled_avg_price": "100.07",
@@ -236,7 +240,7 @@ def test_alpaca_open_places_bracket_and_returns_fill():
     })
     fill = b.open("AAPL", 14.9, entry_hint=100.0, stop=95.0, tp=115.0)
     assert fill.price == 100.07 and fill.qty == 14.0
-    payload = calls[0][2]
+    payload = next(c[2] for c in calls if c[0] == "POST")
     assert payload["order_class"] == "bracket"
     assert payload["time_in_force"] == "gtc"       # legs survive overnight
     assert payload["qty"] == "14"                  # fractional rounded down
@@ -249,6 +253,91 @@ def test_alpaca_open_refuses_zero_share_and_crypto():
     assert b.open("AAPL", 0.7, 1000.0, 950.0, 1150.0) is None
     assert b.open("BTC-USD", 5.0, 100.0, 95.0, 115.0) is None
     assert calls == []                             # never hit the API
+
+
+@pytest.mark.parametrize("position_response,orders_response", [
+    ((200, {"qty": "1"}), (200, [])),
+    ((0, None), (200, [])),
+    ((404, None), (0, None)),
+    ((404, None), (200, [{"id": "pending-buy", "side": "buy"}])),
+    ((404, None), (200, [{"id": "old-stop", "side": "sell"}])),
+])
+def test_alpaca_open_blocks_existing_or_unknown_exposure(
+        position_response, orders_response):
+    b, calls = stubbed({
+        ("GET", "/v2/positions/AAPL"): position_response,
+        ("GET", "/v2/orders"): orders_response,
+    })
+    assert b.open("AAPL", 2, 100, 95, 115) is None
+    assert not any(call[0] in {"POST", "DELETE", "PATCH"} for call in calls)
+
+
+@pytest.mark.parametrize("terminal_status", ["canceled", "expired", "rejected"])
+def test_canceled_partial_entry_returns_real_fill_for_recording(
+        monkeypatch, terminal_status):
+    """Regression: AMAT canceled with one filled share was silently lost,
+    and a second bracket buy left that first share outside the ledger."""
+    b, calls = stubbed({
+        ("GET", "/v2/positions/AMAT"): (404, None),
+        ("GET", "/v2/orders"): (200, []),
+        ("POST", "/v2/orders"): (200, {"id": "partial"}),
+        ("DELETE", "/v2/orders/partial"): (204, None),
+        ("GET", "/v2/orders/partial"): (200, {
+            "status": terminal_status, "filled_qty": "1",
+            "filled_avg_price": "452.00",
+        }),
+    })
+    monkeypatch.setattr(b, "_poll_filled", lambda order_id: None)
+    fill = b.open("AMAT", 2, 452.50, 408.14, 589.54)
+    assert fill == Fill(452.00, 1.0, requires_liquidation=True)
+    # Portfolio records the entry before liquidation; the broker cannot
+    # silently sell it while omitting both sides from the ledger.
+    assert not any(call[:2] == ("DELETE", "/v2/positions/AMAT") for call in calls)
+
+
+def test_fill_racing_cancel_is_returned_without_forced_liquidation(monkeypatch):
+    b, _ = stubbed({
+        ("GET", "/v2/positions/AAPL"): (404, None),
+        ("GET", "/v2/orders"): (200, []),
+        ("POST", "/v2/orders"): (200, {"id": "race"}),
+        ("DELETE", "/v2/orders/race"): (422, {}),
+        ("GET", "/v2/orders/race"): (200, {
+            "status": "filled", "filled_qty": "2", "filled_avg_price": "100.07",
+        }),
+    })
+    monkeypatch.setattr(b, "_poll_filled", lambda order_id: None)
+    assert b.open("AAPL", 2, 100, 95, 115) == Fill(100.07, 2.0)
+
+
+def test_cancel_without_fill_returns_no_trade(monkeypatch):
+    b, _ = stubbed({
+        ("GET", "/v2/positions/AAPL"): (404, None),
+        ("GET", "/v2/orders"): (200, []),
+        ("POST", "/v2/orders"): (200, {"id": "unfilled"}),
+        ("DELETE", "/v2/orders/unfilled"): (204, None),
+        ("GET", "/v2/orders/unfilled"): (200, {
+            "status": "canceled", "filled_qty": "0", "filled_avg_price": None,
+        }),
+    })
+    monkeypatch.setattr(b, "_poll_filled", lambda order_id: None)
+    assert b.open("AAPL", 2, 100, 95, 115) is None
+
+
+@pytest.mark.parametrize("response", [
+    (0, None),
+    (200, {"status": "pending_cancel", "filled_qty": "1"}),
+    (200, {"status": "partially_filled", "filled_qty": "1"}),
+])
+def test_unresolved_cancel_raises_instead_of_claiming_no_fill(monkeypatch, response):
+    b, _ = stubbed({
+        ("GET", "/v2/positions/AAPL"): (404, None),
+        ("GET", "/v2/orders"): (200, []),
+        ("POST", "/v2/orders"): (200, {"id": "uncertain"}),
+        ("GET", "/v2/orders/uncertain"): response,
+    })
+    monkeypatch.setattr(b, "_poll_filled", lambda order_id: None)
+    with pytest.raises(RuntimeError, match="entry cancellation is unresolved"):
+        b.open("AAPL", 2, 100, 95, 115)
 
 
 def test_alpaca_raise_stop_patches_stop_leg():
@@ -322,3 +411,36 @@ def test_alpaca_close_cancels_legs_then_liquidates():
     methods = [(c[0], c[1]) for c in calls]
     assert methods.index(("DELETE", "/v2/orders/sl1")) < \
         methods.index(("DELETE", "/v2/positions/AAPL"))
+
+
+def test_liquidation_retry_keeps_market_order_and_aggregates_split_fills(monkeypatch):
+    broker = AlpacaBroker("fake", "fake")
+    calls = []
+    sales = [
+        {"side": "sell", "type": "market", "status": "filled", "filled_qty": "1",
+         "filled_avg_price": "110", "filled_at": "2026-09-15T15:00:00Z"},
+        {"side": "sell", "type": "market", "status": "canceled", "filled_qty": "1",
+         "filled_avg_price": "90", "filled_at": None, "updated_at": "2026-09-15T14:00:00Z"},
+        {"side": "sell", "type": "market", "status": "filled", "filled_qty": "10",
+         "filled_avg_price": "999", "filled_at": "2026-09-14T14:00:00Z"},
+    ]
+
+    def request(method, path, json=None, params=None):
+        calls.append((method, path))
+        if path.startswith("/v2/positions"):
+            return 404, None
+        if params["status"] == "open":
+            return 200, [{"id": "liquidation", "side": "sell", "type": "market"}]
+        return 200, sales
+
+    monkeypatch.setattr(broker, "_req", request)
+    monkeypatch.setattr(broker, "_poll_filled", lambda order_id: sales[0])
+    fill = broker.close("TEST", 110, "partial_fill_exit", expected_qty=2,
+                         opened_after="2026-09-15T13:35:00+00:00")
+    assert fill.qty == 2 and fill.price == 100
+    assert not any(method in {"DELETE", "POST"} for method, _ in calls)
+    # A missing or inconsistent execution must not close the ledger at a
+    # fabricated weighted price, even when the broker reports it is flat.
+    sales.pop(1)
+    assert broker.detect_exit("TEST", expected_qty=2,
+                               opened_after="2026-09-15T13:35:00+00:00") is None

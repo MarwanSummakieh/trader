@@ -34,6 +34,8 @@ class Trade:
     pnl_pct: Optional[float] = None
     exit_reason: Optional[str] = None
     strategy: str = "momentum"   # "momentum" | "swing" | "crypto"
+    initial_risk: Optional[float] = None  # immutable actual fill minus original stop
+    requires_liquidation: bool = False  # incomplete entry with canceled protection
 
     @property
     def is_open(self) -> bool:
@@ -106,9 +108,34 @@ class Ledger:
         columns = {r[1] for r in self._conn.execute("PRAGMA table_info(trades)")}
         if "initial_risk" not in columns:
             self._conn.execute("ALTER TABLE trades ADD COLUMN initial_risk REAL")
+        if "requires_liquidation" not in columns:
+            self._conn.execute("ALTER TABLE trades ADD COLUMN requires_liquidation INTEGER NOT NULL DEFAULT 0")
+        self._conn.execute("""CREATE TABLE IF NOT EXISTS pending_entries (
+            client_order_id TEXT PRIMARY KEY, payload TEXT NOT NULL)""")
         self._conn.commit()
 
     # ── Writes ────────────────────────────────────────────────────────────
+
+    def create_pending_entry(self, client_order_id: str, payload: dict) -> None:
+        """Commit an intent before any request can create broker exposure."""
+        with self._lock:
+            self._conn.execute("BEGIN IMMEDIATE")
+            if self._conn.execute("SELECT 1 FROM pending_entries LIMIT 1").fetchone():
+                self._conn.rollback()
+                raise ValueError("An entry is already awaiting broker reconciliation")
+            self._conn.execute("INSERT INTO pending_entries VALUES (?, ?)",
+                               (client_order_id, json.dumps(payload)))
+            self._conn.commit()
+
+    def get_pending_entries(self) -> list[dict]:
+        with self._lock:
+            return [{"client_order_id": row[0], **json.loads(row[1])}
+                    for row in self._conn.execute("SELECT client_order_id, payload FROM pending_entries")]
+
+    def clear_pending_entry(self, client_order_id: str) -> None:
+        with self._lock:
+            self._conn.execute("DELETE FROM pending_entries WHERE client_order_id=?", (client_order_id,))
+            self._conn.commit()
 
     def open_trade(
         self,
@@ -120,17 +147,30 @@ class Ledger:
         take_profit: float,
         signals: list[str],
         strategy: str = "momentum",
+        requires_liquidation: bool = False,
+        entry_time: Optional[str] = None,
+        pending_entry_id: Optional[str] = None,
     ) -> Trade:
-        now = datetime.now(ET).isoformat()
+        now = (datetime.fromisoformat(entry_time.replace("Z", "+00:00")).astimezone(ET).isoformat()
+               if entry_time else datetime.now(ET).isoformat())
         with self._lock:
+            if pending_entry_id:
+                self._conn.execute("BEGIN IMMEDIATE")
+                if not self._conn.execute("SELECT 1 FROM pending_entries WHERE client_order_id=?",
+                                          (pending_entry_id,)).fetchone():
+                    self._conn.rollback()
+                    return None  # another process already reconciled this intent
             cur = self._conn.execute(
                 """INSERT INTO trades
                    (ticker, asset_type, entry_time, entry_price, quantity,
-                    stop_loss, take_profit, signals, strategy)
-                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                    stop_loss, take_profit, signals, strategy, initial_risk, requires_liquidation)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                 (ticker, asset_type, now, entry_price, quantity,
-                 stop_loss, take_profit, json.dumps(signals), strategy),
+                 stop_loss, take_profit, json.dumps(signals), strategy,
+                 entry_price - stop_loss, int(requires_liquidation)),
             )
+            if pending_entry_id:
+                self._conn.execute("DELETE FROM pending_entries WHERE client_order_id=?", (pending_entry_id,))
             self._conn.commit()
             return self.get_trade(cur.lastrowid)  # type: ignore[arg-type]
 
@@ -143,14 +183,16 @@ class Ledger:
             )
             self._conn.commit()
 
-    def close_trade(self, trade_id: int, exit_price: float, reason: str) -> Trade:
+    def close_trade(self, trade_id: int, exit_price: float, reason: str,
+                    exit_time: Optional[str] = None) -> Trade:
         with self._lock:
             trade = self.get_trade(trade_id)
             if trade is None:
                 raise ValueError(f"Trade {trade_id} not found")
             pnl = (exit_price - trade.entry_price) * trade.quantity
             pnl_pct = (exit_price - trade.entry_price) / trade.entry_price * 100
-            now = datetime.now(ET).isoformat()
+            now = (datetime.fromisoformat(exit_time.replace("Z", "+00:00")).astimezone(ET).isoformat()
+                   if exit_time else datetime.now(ET).isoformat())
             self._conn.execute(
                 "UPDATE trades SET exit_time=?, exit_price=?, pnl=?, pnl_pct=?, exit_reason=? WHERE id=?",
                 (now, exit_price, pnl, pnl_pct, reason, trade_id),
@@ -275,4 +317,6 @@ def _row(r: sqlite3.Row) -> Trade:
         exit_reason=r["exit_reason"],
         signals=r["signals"],
         strategy=r["strategy"] or "momentum",
+        initial_risk=r["initial_risk"],
+        requires_liquidation=bool(r["requires_liquidation"]),
     )

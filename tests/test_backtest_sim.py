@@ -46,6 +46,7 @@ def make_frame(bars, day=1, signal_at=(0,), stop_dist=5.0, ticker="TEST"):
 
 PARAMS = SimParams(fee_slippage_pct=0.0, starting_capital=10_000.0,
                    position_size_pct=0.15, eod_close_stocks=False,
+                   risk_per_trade_pct=0.0, max_portfolio_risk_pct=0.0,
                    sec_fee_rate=0.0, finra_taf_per_share=0.0, finra_taf_cap=0.0)
 EOD_PARAMS = SimParams(**{**PARAMS.__dict__, "eod_close_stocks": True})
 
@@ -238,3 +239,26 @@ def test_builtin_stock_rule_respects_atr_gate():
                         sec_fee_rate=0.0, finra_taf_per_share=0.0,
                         finra_taf_cap=0.0)
     assert simulate({"TEST": builtin_frame(False)}, ungated).trades != []
+
+
+def test_stale_signal_cannot_open_a_position():
+    f = make_frame([(dtime(9, 30), 100, 101, 99, 100),
+                    (dtime(10, 0), 100, 101, 99, 100)])
+    assert run(f).trades == []
+
+
+def test_eod_flatten_time_caps_later_entry_cutoff():
+    from dataclasses import replace
+    f = make_frame([(dtime(15, 40), 100, 101, 99, 100),
+                    (dtime(15, 45), 100, 101, 99, 100)])
+    assert run(f, replace(EOD_PARAMS, stock_entry_cutoff=dtime(16, 0))).trades == []
+
+
+def test_future_intrabar_trailing_update_does_not_trigger_same_bar_stop():
+    f = make_frame([(100, 101, 99, 100), (100, 111, 99, 110),
+                    (110, 111, 105, 106)], signal_at=(0,))
+    trade = run(f).trades[0]
+    # Entry-bar close 110 raises the stop to 102.5 for the next bar; the
+    # earlier low of 99 must not retroactively trigger that trailing stop.
+    assert trade.reason == "backtest_end"
+    assert trade.exit_px == 106

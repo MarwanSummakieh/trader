@@ -1,0 +1,24 @@
+{
+  "name": "High win rate with net-profit and loss limits",
+  "objective": "win_rate",
+  "min_trades": 50,
+  "min_win_rate": 55.0,
+  "min_profit_factor": 1.2,
+  "max_drawdown": 5.0,
+  "folds": 3,
+  "take_profit_r_multiples": [0.5, 1.0, 1.5, 2.0, 3.0],
+  "atr_gate": "both",
+  "selection": "Rank the 95% Wilson lower bound of net winning trades on training data only. Keep current ADX and trailing settings fixed.",
+  "fallback": "Hold cash for each test block without a qualifying training candidate. Cash has no win rate.",
+  "promotion": "Do not automatically apply a training winner. Require at least 50 subsequent test trades, positive net profit, profit factor >= 1.2, win rate >= 55%, and drawdown <= 5%; then forward-test in paper trading.",
+  "execution": {
+    "max_notional_per_momentum_position_pct": 15,
+    "max_notional_per_swing_position_pct": 10,
+    "max_initial_loss_per_trade_pct": 0.5,
+    "max_aggregate_initial_loss_pct": 2.5,
+    "leverage": 1,
+    "allow_adding_to_existing_symbol": false,
+    "record_and_resolve_partial_fills": true
+  },
+  "limitations": "This is a research selection policy, not a forecast or automatic broker configuration. Confidence intervals assume independent trades; correlated trades and repeated searches weaken inference. Stops can fill beyond their levels."
+}

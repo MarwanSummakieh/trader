@@ -61,6 +61,7 @@ def make_api(ledger: Ledger, portfolio: Portfolio, starting_capital: float,
         scans = ledger.get_scan_results(1)
         last_scan = scans[0]["scanned_at"][11:16] if scans else None
         open_trades = portfolio.open_trades
+        pending_entries = ledger.get_pending_entries()
         unrealized = 0.0
         if open_trades:
             prices = get_current_prices([t.ticker for t in open_trades])
@@ -76,6 +77,10 @@ def make_api(ledger: Ledger, portfolio: Portfolio, starting_capital: float,
             "available_capital": round(portfolio.available_capital, 2),
             "unrealized_pnl": round(unrealized, 2),
             "position_count": portfolio.position_count,
+            "pending_entry_count": len(pending_entries),
+            "entry_recovery_pending": bool(pending_entries) or any(
+                t.requires_liquidation for t in open_trades
+            ),
             "max_positions": config.MAX_POSITIONS,
             "last_scan_time": last_scan,
         }

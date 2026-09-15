@@ -1,0 +1,3932 @@
+{
+  "method": "expanding train / next-block test; flat at fold boundaries",
+  "candidate_count": 10,
+  "min_train_trades": 50,
+  "objective": "win_rate",
+  "ranking": {
+    "metrics_descending": [
+      "win_rate_ci95_low_pct",
+      "win_rate",
+      "return_pct",
+      "max_dd_pct"
+    ],
+    "final_tie_break": "candidate_input_order"
+  },
+  "selection_constraints": {
+    "min_train_trades": 50,
+    "net_pnl_strictly_positive": true,
+    "max_train_drawdown_pct": 5.0,
+    "min_train_profit_factor": 1.2,
+    "min_train_win_rate_pct": 55.0,
+    "account_must_not_be_busted": true,
+    "finite_pnl_return_drawdown_win_rate_required": true
+  },
+  "win_rate_interval": {
+    "method": "Wilson score",
+    "confidence_level": 0.95,
+    "unit": "percent",
+    "win_definition": "net trade PnL > 0",
+    "breakeven_is_win": false,
+    "independence_assumed": true
+  },
+  "baseline_params": {
+    "entry_rsi_min": 55.0,
+    "entry_rsi_max": 70.0,
+    "entry_adx_min": 30.0,
+    "require_uptrend": true,
+    "require_atr_stop": true,
+    "stock_entry_cutoff": "12:00:00",
+    "eod_close_stocks": false,
+    "swing_enabled": true,
+    "swing_rsi2_max": 5.0,
+    "swing_stop_pct": 0.1,
+    "swing_max_hold_days": 10,
+    "swing_entry_bars": 6,
+    "swing_position_size_pct": 0.1,
+    "swing_exit_mode": "eod",
+    "crypto_min_vol_ratio": 1.2,
+    "crypto_require_btc_uptrend": true,
+    "take_profit_r_mult": 3.0,
+    "trail_trigger_r": 1.5,
+    "trail_distance_r": 1.5,
+    "position_size_pct": 0.15,
+    "max_positions": 8,
+    "risk_per_trade_pct": 0.005,
+    "max_portfolio_risk_pct": 0.025,
+    "crypto_max_capital_pct": 0.3,
+    "fee_slippage_pct": 0.001,
+    "sec_fee_rate": 2.78e-05,
+    "finra_taf_per_share": 0.000166,
+    "finra_taf_cap": 8.3,
+    "starting_capital": 10000.0,
+    "max_hold_bars": null,
+    "leverage": 1.0,
+    "margin_call_loss": 0.9
+  },
+  "candidate_params": [
+    {
+      "entry_rsi_min": 55.0,
+      "entry_rsi_max": 70.0,
+      "entry_adx_min": 30.0,
+      "require_uptrend": true,
+      "require_atr_stop": true,
+      "stock_entry_cutoff": "12:00:00",
+      "eod_close_stocks": false,
+      "swing_enabled": true,
+      "swing_rsi2_max": 5.0,
+      "swing_stop_pct": 0.1,
+      "swing_max_hold_days": 10,
+      "swing_entry_bars": 6,
+      "swing_position_size_pct": 0.1,
+      "swing_exit_mode": "eod",
+      "crypto_min_vol_ratio": 1.2,
+      "crypto_require_btc_uptrend": true,
+      "take_profit_r_mult": 0.5,
+      "trail_trigger_r": 1.5,
+      "trail_distance_r": 1.5,
+      "position_size_pct": 0.15,
+      "max_positions": 8,
+      "risk_per_trade_pct": 0.005,
+      "max_portfolio_risk_pct": 0.025,
+      "crypto_max_capital_pct": 0.3,
+      "fee_slippage_pct": 0.001,
+      "sec_fee_rate": 2.78e-05,
+      "finra_taf_per_share": 0.000166,
+      "finra_taf_cap": 8.3,
+      "starting_capital": 10000.0,
+      "max_hold_bars": null,
+      "leverage": 1.0,
+      "margin_call_loss": 0.9
+    },
+    {
+      "entry_rsi_min": 55.0,
+      "entry_rsi_max": 70.0,
+      "entry_adx_min": 30.0,
+      "require_uptrend": true,
+      "require_atr_stop": false,
+      "stock_entry_cutoff": "12:00:00",
+      "eod_close_stocks": false,
+      "swing_enabled": true,
+      "swing_rsi2_max": 5.0,
+      "swing_stop_pct": 0.1,
+      "swing_max_hold_days": 10,
+      "swing_entry_bars": 6,
+      "swing_position_size_pct": 0.1,
+      "swing_exit_mode": "eod",
+      "crypto_min_vol_ratio": 1.2,
+      "crypto_require_btc_uptrend": true,
+      "take_profit_r_mult": 0.5,
+      "trail_trigger_r": 1.5,
+      "trail_distance_r": 1.5,
+      "position_size_pct": 0.15,
+      "max_positions": 8,
+      "risk_per_trade_pct": 0.005,
+      "max_portfolio_risk_pct": 0.025,
+      "crypto_max_capital_pct": 0.3,
+      "fee_slippage_pct": 0.001,
+      "sec_fee_rate": 2.78e-05,
+      "finra_taf_per_share": 0.000166,
+      "finra_taf_cap": 8.3,
+      "starting_capital": 10000.0,
+      "max_hold_bars": null,
+      "leverage": 1.0,
+      "margin_call_loss": 0.9
+    },
+    {
+      "entry_rsi_min": 55.0,
+      "entry_rsi_max": 70.0,
+      "entry_adx_min": 30.0,
+      "require_uptrend": true,
+      "require_atr_stop": true,
+      "stock_entry_cutoff": "12:00:00",
+      "eod_close_stocks": false,
+      "swing_enabled": true,
+      "swing_rsi2_max": 5.0,
+      "swing_stop_pct": 0.1,
+      "swing_max_hold_days": 10,
+      "swing_entry_bars": 6,
+      "swing_position_size_pct": 0.1,
+      "swing_exit_mode": "eod",
+      "crypto_min_vol_ratio": 1.2,
+      "crypto_require_btc_uptrend": true,
+      "take_profit_r_mult": 1.0,
+      "trail_trigger_r": 1.5,
+      "trail_distance_r": 1.5,
+      "position_size_pct": 0.15,
+      "max_positions": 8,
+      "risk_per_trade_pct": 0.005,
+      "max_portfolio_risk_pct": 0.025,
+      "crypto_max_capital_pct": 0.3,
+      "fee_slippage_pct": 0.001,
+      "sec_fee_rate": 2.78e-05,
+      "finra_taf_per_share": 0.000166,
+      "finra_taf_cap": 8.3,
+      "starting_capital": 10000.0,
+      "max_hold_bars": null,
+      "leverage": 1.0,
+      "margin_call_loss": 0.9
+    },
+    {
+      "entry_rsi_min": 55.0,
+      "entry_rsi_max": 70.0,
+      "entry_adx_min": 30.0,
+      "require_uptrend": true,
+      "require_atr_stop": false,
+      "stock_entry_cutoff": "12:00:00",
+      "eod_close_stocks": false,
+      "swing_enabled": true,
+      "swing_rsi2_max": 5.0,
+      "swing_stop_pct": 0.1,
+      "swing_max_hold_days": 10,
+      "swing_entry_bars": 6,
+      "swing_position_size_pct": 0.1,
+      "swing_exit_mode": "eod",
+      "crypto_min_vol_ratio": 1.2,
+      "crypto_require_btc_uptrend": true,
+      "take_profit_r_mult": 1.0,
+      "trail_trigger_r": 1.5,
+      "trail_distance_r": 1.5,
+      "position_size_pct": 0.15,
+      "max_positions": 8,
+      "risk_per_trade_pct": 0.005,
+      "max_portfolio_risk_pct": 0.025,
+      "crypto_max_capital_pct": 0.3,
+      "fee_slippage_pct": 0.001,
+      "sec_fee_rate": 2.78e-05,
+      "finra_taf_per_share": 0.000166,
+      "finra_taf_cap": 8.3,
+      "starting_capital": 10000.0,
+      "max_hold_bars": null,
+      "leverage": 1.0,
+      "margin_call_loss": 0.9
+    },
+    {
+      "entry_rsi_min": 55.0,
+      "entry_rsi_max": 70.0,
+      "entry_adx_min": 30.0,
+      "require_uptrend": true,
+      "require_atr_stop": true,
+      "stock_entry_cutoff": "12:00:00",
+      "eod_close_stocks": false,
+      "swing_enabled": true,
+      "swing_rsi2_max": 5.0,
+      "swing_stop_pct": 0.1,
+      "swing_max_hold_days": 10,
+      "swing_entry_bars": 6,
+      "swing_position_size_pct": 0.1,
+      "swing_exit_mode": "eod",
+      "crypto_min_vol_ratio": 1.2,
+      "crypto_require_btc_uptrend": true,
+      "take_profit_r_mult": 1.5,
+      "trail_trigger_r": 1.5,
+      "trail_distance_r": 1.5,
+      "position_size_pct": 0.15,
+      "max_positions": 8,
+      "risk_per_trade_pct": 0.005,
+      "max_portfolio_risk_pct": 0.025,
+      "crypto_max_capital_pct": 0.3,
+      "fee_slippage_pct": 0.001,
+      "sec_fee_rate": 2.78e-05,
+      "finra_taf_per_share": 0.000166,
+      "finra_taf_cap": 8.3,
+      "starting_capital": 10000.0,
+      "max_hold_bars": null,
+      "leverage": 1.0,
+      "margin_call_loss": 0.9
+    },
+    {
+      "entry_rsi_min": 55.0,
+      "entry_rsi_max": 70.0,
+      "entry_adx_min": 30.0,
+      "require_uptrend": true,
+      "require_atr_stop": false,
+      "stock_entry_cutoff": "12:00:00",
+      "eod_close_stocks": false,
+      "swing_enabled": true,
+      "swing_rsi2_max": 5.0,
+      "swing_stop_pct": 0.1,
+      "swing_max_hold_days": 10,
+      "swing_entry_bars": 6,
+      "swing_position_size_pct": 0.1,
+      "swing_exit_mode": "eod",
+      "crypto_min_vol_ratio": 1.2,
+      "crypto_require_btc_uptrend": true,
+      "take_profit_r_mult": 1.5,
+      "trail_trigger_r": 1.5,
+      "trail_distance_r": 1.5,
+      "position_size_pct": 0.15,
+      "max_positions": 8,
+      "risk_per_trade_pct": 0.005,
+      "max_portfolio_risk_pct": 0.025,
+      "crypto_max_capital_pct": 0.3,
+      "fee_slippage_pct": 0.001,
+      "sec_fee_rate": 2.78e-05,
+      "finra_taf_per_share": 0.000166,
+      "finra_taf_cap": 8.3,
+      "starting_capital": 10000.0,
+      "max_hold_bars": null,
+      "leverage": 1.0,
+      "margin_call_loss": 0.9
+    },
+    {
+      "entry_rsi_min": 55.0,
+      "entry_rsi_max": 70.0,
+      "entry_adx_min": 30.0,
+      "require_uptrend": true,
+      "require_atr_stop": true,
+      "stock_entry_cutoff": "12:00:00",
+      "eod_close_stocks": false,
+      "swing_enabled": true,
+      "swing_rsi2_max": 5.0,
+      "swing_stop_pct": 0.1,
+      "swing_max_hold_days": 10,
+      "swing_entry_bars": 6,
+      "swing_position_size_pct": 0.1,
+      "swing_exit_mode": "eod",
+      "crypto_min_vol_ratio": 1.2,
+      "crypto_require_btc_uptrend": true,
+      "take_profit_r_mult": 2.0,
+      "trail_trigger_r": 1.5,
+      "trail_distance_r": 1.5,
+      "position_size_pct": 0.15,
+      "max_positions": 8,
+      "risk_per_trade_pct": 0.005,
+      "max_portfolio_risk_pct": 0.025,
+      "crypto_max_capital_pct": 0.3,
+      "fee_slippage_pct": 0.001,
+      "sec_fee_rate": 2.78e-05,
+      "finra_taf_per_share": 0.000166,
+      "finra_taf_cap": 8.3,
+      "starting_capital": 10000.0,
+      "max_hold_bars": null,
+      "leverage": 1.0,
+      "margin_call_loss": 0.9
+    },
+    {
+      "entry_rsi_min": 55.0,
+      "entry_rsi_max": 70.0,
+      "entry_adx_min": 30.0,
+      "require_uptrend": true,
+      "require_atr_stop": false,
+      "stock_entry_cutoff": "12:00:00",
+      "eod_close_stocks": false,
+      "swing_enabled": true,
+      "swing_rsi2_max": 5.0,
+      "swing_stop_pct": 0.1,
+      "swing_max_hold_days": 10,
+      "swing_entry_bars": 6,
+      "swing_position_size_pct": 0.1,
+      "swing_exit_mode": "eod",
+      "crypto_min_vol_ratio": 1.2,
+      "crypto_require_btc_uptrend": true,
+      "take_profit_r_mult": 2.0,
+      "trail_trigger_r": 1.5,
+      "trail_distance_r": 1.5,
+      "position_size_pct": 0.15,
+      "max_positions": 8,
+      "risk_per_trade_pct": 0.005,
+      "max_portfolio_risk_pct": 0.025,
+      "crypto_max_capital_pct": 0.3,
+      "fee_slippage_pct": 0.001,
+      "sec_fee_rate": 2.78e-05,
+      "finra_taf_per_share": 0.000166,
+      "finra_taf_cap": 8.3,
+      "starting_capital": 10000.0,
+      "max_hold_bars": null,
+      "leverage": 1.0,
+      "margin_call_loss": 0.9
+    },
+    {
+      "entry_rsi_min": 55.0,
+      "entry_rsi_max": 70.0,
+      "entry_adx_min": 30.0,
+      "require_uptrend": true,
+      "require_atr_stop": true,
+      "stock_entry_cutoff": "12:00:00",
+      "eod_close_stocks": false,
+      "swing_enabled": true,
+      "swing_rsi2_max": 5.0,
+      "swing_stop_pct": 0.1,
+      "swing_max_hold_days": 10,
+      "swing_entry_bars": 6,
+      "swing_position_size_pct": 0.1,
+      "swing_exit_mode": "eod",
+      "crypto_min_vol_ratio": 1.2,
+      "crypto_require_btc_uptrend": true,
+      "take_profit_r_mult": 3.0,
+      "trail_trigger_r": 1.5,
+      "trail_distance_r": 1.5,
+      "position_size_pct": 0.15,
+      "max_positions": 8,
+      "risk_per_trade_pct": 0.005,
+      "max_portfolio_risk_pct": 0.025,
+      "crypto_max_capital_pct": 0.3,
+      "fee_slippage_pct": 0.001,
+      "sec_fee_rate": 2.78e-05,
+      "finra_taf_per_share": 0.000166,
+      "finra_taf_cap": 8.3,
+      "starting_capital": 10000.0,
+      "max_hold_bars": null,
+      "leverage": 1.0,
+      "margin_call_loss": 0.9
+    },
+    {
+      "entry_rsi_min": 55.0,
+      "entry_rsi_max": 70.0,
+      "entry_adx_min": 30.0,
+      "require_uptrend": true,
+      "require_atr_stop": false,
+      "stock_entry_cutoff": "12:00:00",
+      "eod_close_stocks": false,
+      "swing_enabled": true,
+      "swing_rsi2_max": 5.0,
+      "swing_stop_pct": 0.1,
+      "swing_max_hold_days": 10,
+      "swing_entry_bars": 6,
+      "swing_position_size_pct": 0.1,
+      "swing_exit_mode": "eod",
+      "crypto_min_vol_ratio": 1.2,
+      "crypto_require_btc_uptrend": true,
+      "take_profit_r_mult": 3.0,
+      "trail_trigger_r": 1.5,
+      "trail_distance_r": 1.5,
+      "position_size_pct": 0.15,
+      "max_positions": 8,
+      "risk_per_trade_pct": 0.005,
+      "max_portfolio_risk_pct": 0.025,
+      "crypto_max_capital_pct": 0.3,
+      "fee_slippage_pct": 0.001,
+      "sec_fee_rate": 2.78e-05,
+      "finra_taf_per_share": 0.000166,
+      "finra_taf_cap": 8.3,
+      "starting_capital": 10000.0,
+      "max_hold_bars": null,
+      "leverage": 1.0,
+      "margin_call_loss": 0.9
+    }
+  ],
+  "max_train_drawdown_pct": 5.0,
+  "folds": [
+    {
+      "fold": 1,
+      "train_start": "2026-06-11",
+      "train_end_exclusive": "2026-07-24",
+      "test_start": "2026-07-24",
+      "test_end_exclusive": "2026-08-07",
+      "eligible_candidates": 3,
+      "candidate_train_results": [
+        {
+          "candidate_index": 0,
+          "params": {
+            "entry_rsi_min": 55.0,
+            "entry_rsi_max": 70.0,
+            "entry_adx_min": 30.0,
+            "require_uptrend": true,
+            "require_atr_stop": true,
+            "stock_entry_cutoff": "12:00:00",
+            "eod_close_stocks": false,
+            "swing_enabled": true,
+            "swing_rsi2_max": 5.0,
+            "swing_stop_pct": 0.1,
+            "swing_max_hold_days": 10,
+            "swing_entry_bars": 6,
+            "swing_position_size_pct": 0.1,
+            "swing_exit_mode": "eod",
+            "crypto_min_vol_ratio": 1.2,
+            "crypto_require_btc_uptrend": true,
+            "take_profit_r_mult": 0.5,
+            "trail_trigger_r": 1.5,
+            "trail_distance_r": 1.5,
+            "position_size_pct": 0.15,
+            "max_positions": 8,
+            "risk_per_trade_pct": 0.005,
+            "max_portfolio_risk_pct": 0.025,
+            "crypto_max_capital_pct": 0.3,
+            "fee_slippage_pct": 0.001,
+            "sec_fee_rate": 2.78e-05,
+            "finra_taf_per_share": 0.000166,
+            "finra_taf_cap": 8.3,
+            "starting_capital": 10000.0,
+            "max_hold_bars": null,
+            "leverage": 1.0,
+            "margin_call_loss": 0.9
+          },
+          "metrics": {
+            "by_strategy": {
+              "momentum": {
+                "trades": 76,
+                "avg_r": -0.01904799750303618,
+                "total_pnl": -39.07856112849284,
+                "win_rate": 72.36842105263158
+              },
+              "swing": {
+                "trades": 18,
+                "avg_r": 0.02021631770805516,
+                "total_pnl": 17.01616759629811,
+                "win_rate": 66.66666666666666
+              }
+            },
+            "trades": 94,
+            "win_rate": 71.27659574468085,
+            "total_pnl": -22.06239353219472,
+            "return_pct": -0.22062393532194718,
+            "expectancy": -0.23470631417228424,
+            "avg_r": -0.011529298845593153,
+            "profit_factor": 0.9743671236949772,
+            "max_dd_pct": -2.3225948232653377,
+            "mean_daily_pct": -0.0074188276724700564,
+            "best_day_pct": 0.41470313598928055,
+            "worst_day_pct": -0.46240130248041966,
+            "days_ge_5pct": 0,
+            "n_days": 29,
+            "exit_reasons": {
+              "take_profit": 58,
+              "stop_loss": 23,
+              "swing_exit": 11,
+              "backtest_end": 2
+            },
+            "wins": 67,
+            "win_rate_ci95_low_pct": 61.436826006868436,
+            "win_rate_ci95_high_pct": 79.44563883178924
+          },
+          "eligible": false,
+          "rejection_reasons": [
+            "nonpositive_net_pnl",
+            "profit_factor_below_minimum"
+          ],
+          "rank": null
+        },
+        {
+          "candidate_index": 1,
+          "params": {
+            "entry_rsi_min": 55.0,
+            "entry_rsi_max": 70.0,
+            "entry_adx_min": 30.0,
+            "require_uptrend": true,
+            "require_atr_stop": false,
+            "stock_entry_cutoff": "12:00:00",
+            "eod_close_stocks": false,
+            "swing_enabled": true,
+            "swing_rsi2_max": 5.0,
+            "swing_stop_pct": 0.1,
+            "swing_max_hold_days": 10,
+            "swing_entry_bars": 6,
+            "swing_position_size_pct": 0.1,
+            "swing_exit_mode": "eod",
+            "crypto_min_vol_ratio": 1.2,
+            "crypto_require_btc_uptrend": true,
+            "take_profit_r_mult": 0.5,
+            "trail_trigger_r": 1.5,
+            "trail_distance_r": 1.5,
+            "position_size_pct": 0.15,
+            "max_positions": 8,
+            "risk_per_trade_pct": 0.005,
+            "max_portfolio_risk_pct": 0.025,
+            "crypto_max_capital_pct": 0.3,
+            "fee_slippage_pct": 0.001,
+            "sec_fee_rate": 2.78e-05,
+            "finra_taf_per_share": 0.000166,
+            "finra_taf_cap": 8.3,
+            "starting_capital": 10000.0,
+            "max_hold_bars": null,
+            "leverage": 1.0,
+            "margin_call_loss": 0.9
+          },
+          "metrics": {
+            "by_strategy": {
+              "momentum": {
+                "trades": 154,
+                "avg_r": -0.09974166611461155,
+                "total_pnl": -425.925293155362,
+                "win_rate": 65.5844155844156
+              },
+              "swing": {
+                "trades": 18,
+                "avg_r": 0.020216317708055126,
+                "total_pnl": 2.207017943416945,
+                "win_rate": 66.66666666666666
+              }
+            },
+            "trades": 172,
+            "win_rate": 65.69767441860465,
+            "total_pnl": -423.71827521194507,
+            "return_pct": -4.23718275211945,
+            "expectancy": -2.4634783442554946,
+            "avg_r": -0.08718792362154176,
+            "profit_factor": 0.7424242805519333,
+            "max_dd_pct": -5.12590923616175,
+            "mean_daily_pct": -0.14825885494837224,
+            "best_day_pct": 1.2229150810559197,
+            "worst_day_pct": -0.9477850016466172,
+            "days_ge_5pct": 0,
+            "n_days": 29,
+            "exit_reasons": {
+              "take_profit": 104,
+              "stop_loss": 53,
+              "swing_exit": 11,
+              "backtest_end": 4
+            },
+            "wins": 113,
+            "win_rate_ci95_low_pct": 58.32980541731585,
+            "win_rate_ci95_high_pct": 72.37967593148478
+          },
+          "eligible": false,
+          "rejection_reasons": [
+            "nonpositive_net_pnl",
+            "max_drawdown_exceeded",
+            "profit_factor_below_minimum"
+          ],
+          "rank": null
+        },
+        {
+          "candidate_index": 2,
+          "params": {
+            "entry_rsi_min": 55.0,
+            "entry_rsi_max": 70.0,
+            "entry_adx_min": 30.0,
+            "require_uptrend": true,
+            "require_atr_stop": true,
+            "stock_entry_cutoff": "12:00:00",
+            "eod_close_stocks": false,
+            "swing_enabled": true,
+            "swing_rsi2_max": 5.0,
+            "swing_stop_pct": 0.1,
+            "swing_max_hold_days": 10,
+            "swing_entry_bars": 6,
+            "swing_position_size_pct": 0.1,
+            "swing_exit_mode": "eod",
+            "crypto_min_vol_ratio": 1.2,
+            "crypto_require_btc_uptrend": true,
+            "take_profit_r_mult": 1.0,
+            "trail_trigger_r": 1.5,
+            "trail_distance_r": 1.5,
+            "position_size_pct": 0.15,
+            "max_positions": 8,
+            "risk_per_trade_pct": 0.005,
+            "max_portfolio_risk_pct": 0.025,
+            "crypto_max_capital_pct": 0.3,
+            "fee_slippage_pct": 0.001,
+            "sec_fee_rate": 2.78e-05,
+            "finra_taf_per_share": 0.000166,
+            "finra_taf_cap": 8.3,
+            "starting_capital": 10000.0,
+            "max_hold_bars": null,
+            "leverage": 1.0,
+            "margin_call_loss": 0.9
+          },
+          "metrics": {
+            "by_strategy": {
+              "momentum": {
+                "trades": 46,
+                "avg_r": 0.2013241680694006,
+                "total_pnl": 301.8747371144369,
+                "win_rate": 63.04347826086957
+              },
+              "swing": {
+                "trades": 19,
+                "avg_r": 0.046333621425589604,
+                "total_pnl": 33.49189189471725,
+                "win_rate": 68.42105263157895
+              }
+            },
+            "trades": 65,
+            "win_rate": 64.61538461538461,
+            "total_pnl": 335.36662900915417,
+            "return_pct": 3.3536662900915415,
+            "expectancy": 5.159486600140833,
+            "avg_r": 0.1560192390504405,
+            "profit_factor": 1.4506206605188368,
+            "max_dd_pct": -1.8892337505248153,
+            "mean_daily_pct": 0.11479573683486717,
+            "best_day_pct": 1.89111160512907,
+            "worst_day_pct": -0.7647784459926199,
+            "days_ge_5pct": 0,
+            "n_days": 29,
+            "exit_reasons": {
+              "take_profit": 30,
+              "stop_loss": 19,
+              "swing_exit": 14,
+              "backtest_end": 2
+            },
+            "wins": 42,
+            "win_rate_ci95_low_pct": 52.47510601023302,
+            "win_rate_ci95_high_pct": 75.12454153571424
+          },
+          "eligible": true,
+          "rejection_reasons": [],
+          "rank": 1
+        },
+        {
+          "candidate_index": 3,
+          "params": {
+            "entry_rsi_min": 55.0,
+            "entry_rsi_max": 70.0,
+            "entry_adx_min": 30.0,
+            "require_uptrend": true,
+            "require_atr_stop": false,
+            "stock_entry_cutoff": "12:00:00",
+            "eod_close_stocks": false,
+            "swing_enabled": true,
+            "swing_rsi2_max": 5.0,
+            "swing_stop_pct": 0.1,
+            "swing_max_hold_days": 10,
+            "swing_entry_bars": 6,
+            "swing_position_size_pct": 0.1,
+            "swing_exit_mode": "eod",
+            "crypto_min_vol_ratio": 1.2,
+            "crypto_require_btc_uptrend": true,
+            "take_profit_r_mult": 1.0,
+            "trail_trigger_r": 1.5,
+            "trail_distance_r": 1.5,
+            "position_size_pct": 0.15,
+            "max_positions": 8,
+            "risk_per_trade_pct": 0.005,
+            "max_portfolio_risk_pct": 0.025,
+            "crypto_max_capital_pct": 0.3,
+            "fee_slippage_pct": 0.001,
+            "sec_fee_rate": 2.78e-05,
+            "finra_taf_per_share": 0.000166,
+            "finra_taf_cap": 8.3,
+            "starting_capital": 10000.0,
+            "max_hold_bars": null,
+            "leverage": 1.0,
+            "margin_call_loss": 0.9
+          },
+          "metrics": {
+            "by_strategy": {
+              "momentum": {
+                "trades": 91,
+                "avg_r": 0.00545056166583841,
+                "total_pnl": 55.72757816670726,
+                "win_rate": 54.94505494505495
+              },
+              "swing": {
+                "trades": 18,
+                "avg_r": 0.0355521256873799,
+                "total_pnl": 37.31229788772232,
+                "win_rate": 66.66666666666666
+              }
+            },
+            "trades": 109,
+            "win_rate": 56.88073394495413,
+            "total_pnl": 93.03987605442956,
+            "return_pct": 0.9303987605442956,
+            "expectancy": 0.853576844536051,
+            "avg_r": 0.010421462146459923,
+            "profit_factor": 1.0658431663418848,
+            "max_dd_pct": -4.287679276198382,
+            "mean_daily_pct": 0.03551644617211094,
+            "best_day_pct": 3.309397891659316,
+            "worst_day_pct": -1.1573635689451134,
+            "days_ge_5pct": 0,
+            "n_days": 29,
+            "exit_reasons": {
+              "take_profit": 49,
+              "stop_loss": 43,
+              "swing_exit": 13,
+              "backtest_end": 4
+            },
+            "wins": 62,
+            "win_rate_ci95_low_pct": 47.50589400331782,
+            "win_rate_ci95_high_pct": 65.7870925964346
+          },
+          "eligible": false,
+          "rejection_reasons": [
+            "profit_factor_below_minimum"
+          ],
+          "rank": null
+        },
+        {
+          "candidate_index": 4,
+          "params": {
+            "entry_rsi_min": 55.0,
+            "entry_rsi_max": 70.0,
+            "entry_adx_min": 30.0,
+            "require_uptrend": true,
+            "require_atr_stop": true,
+            "stock_entry_cutoff": "12:00:00",
+            "eod_close_stocks": false,
+            "swing_enabled": true,
+            "swing_rsi2_max": 5.0,
+            "swing_stop_pct": 0.1,
+            "swing_max_hold_days": 10,
+            "swing_entry_bars": 6,
+            "swing_position_size_pct": 0.1,
+            "swing_exit_mode": "eod",
+            "crypto_min_vol_ratio": 1.2,
+            "crypto_require_btc_uptrend": true,
+            "take_profit_r_mult": 1.5,
+            "trail_trigger_r": 1.5,
+            "trail_distance_r": 1.5,
+            "position_size_pct": 0.15,
+            "max_positions": 8,
+            "risk_per_trade_pct": 0.005,
+            "max_portfolio_risk_pct": 0.025,
+            "crypto_max_capital_pct": 0.3,
+            "fee_slippage_pct": 0.001,
+            "sec_fee_rate": 2.78e-05,
+            "finra_taf_per_share": 0.000166,
+            "finra_taf_cap": 8.3,
+            "starting_capital": 10000.0,
+            "max_hold_bars": null,
+            "leverage": 1.0,
+            "margin_call_loss": 0.9
+          },
+          "metrics": {
+            "by_strategy": {
+              "momentum": {
+                "trades": 42,
+                "avg_r": 0.4523168546376133,
+                "total_pnl": 624.1400098416923,
+                "win_rate": 54.761904761904766
+              },
+              "swing": {
+                "trades": 19,
+                "avg_r": 0.07252913627645426,
+                "total_pnl": 61.192427911442586,
+                "win_rate": 68.42105263157895
+              }
+            },
+            "trades": 61,
+            "win_rate": 59.01639344262295,
+            "total_pnl": 685.3324377531352,
+            "return_pct": 6.853324377531352,
+            "expectancy": 11.234957995953035,
+            "avg_r": 0.3340223194103669,
+            "profit_factor": 1.8248915986321315,
+            "max_dd_pct": -2.2292372950343355,
+            "mean_daily_pct": 0.23143115775485051,
+            "best_day_pct": 3.538666603721863,
+            "worst_day_pct": -0.764778445992631,
+            "days_ge_5pct": 0,
+            "n_days": 29,
+            "exit_reasons": {
+              "take_profit": 24,
+              "stop_loss": 21,
+              "swing_exit": 14,
+              "backtest_end": 2
+            },
+            "wins": 36,
+            "win_rate_ci95_low_pct": 46.49979227300693,
+            "win_rate_ci95_high_pct": 70.46466256817463
+          },
+          "eligible": true,
+          "rejection_reasons": [],
+          "rank": 2
+        },
+        {
+          "candidate_index": 5,
+          "params": {
+            "entry_rsi_min": 55.0,
+            "entry_rsi_max": 70.0,
+            "entry_adx_min": 30.0,
+            "require_uptrend": true,
+            "require_atr_stop": false,
+            "stock_entry_cutoff": "12:00:00",
+            "eod_close_stocks": false,
+            "swing_enabled": true,
+            "swing_rsi2_max": 5.0,
+            "swing_stop_pct": 0.1,
+            "swing_max_hold_days": 10,
+            "swing_entry_bars": 6,
+            "swing_position_size_pct": 0.1,
+            "swing_exit_mode": "eod",
+            "crypto_min_vol_ratio": 1.2,
+            "crypto_require_btc_uptrend": true,
+            "take_profit_r_mult": 1.5,
+            "trail_trigger_r": 1.5,
+            "trail_distance_r": 1.5,
+            "position_size_pct": 0.15,
+            "max_positions": 8,
+            "risk_per_trade_pct": 0.005,
+            "max_portfolio_risk_pct": 0.025,
+            "crypto_max_capital_pct": 0.3,
+            "fee_slippage_pct": 0.001,
+            "sec_fee_rate": 2.78e-05,
+            "finra_taf_per_share": 0.000166,
+            "finra_taf_cap": 8.3,
+            "starting_capital": 10000.0,
+            "max_hold_bars": null,
+            "leverage": 1.0,
+            "margin_call_loss": 0.9
+          },
+          "metrics": {
+            "by_strategy": {
+              "momentum": {
+                "trades": 74,
+                "avg_r": -0.045071371409732164,
+                "total_pnl": -149.60104254043313,
+                "win_rate": 41.891891891891895
+              },
+              "swing": {
+                "trades": 19,
+                "avg_r": 0.07252913627645426,
+                "total_pnl": 80.20875480280708,
+                "win_rate": 68.42105263157895
+              }
+            },
+            "trades": 93,
+            "win_rate": 47.31182795698925,
+            "total_pnl": -69.39228773762602,
+            "return_pct": -0.6939228773762602,
+            "expectancy": -0.7461536315873766,
+            "avg_r": -0.02104546123728548,
+            "profit_factor": 0.9563386967028249,
+            "max_dd_pct": -5.457488658630855,
+            "mean_daily_pct": -0.020129348385957396,
+            "best_day_pct": 3.2208012067487912,
+            "worst_day_pct": -1.6086951275745554,
+            "days_ge_5pct": 0,
+            "n_days": 29,
+            "exit_reasons": {
+              "stop_loss": 44,
+              "take_profit": 31,
+              "swing_exit": 14,
+              "backtest_end": 4
+            },
+            "wins": 44,
+            "win_rate_ci95_low_pct": 37.47394097477208,
+            "win_rate_ci95_high_pct": 57.36298108228027
+          },
+          "eligible": false,
+          "rejection_reasons": [
+            "nonpositive_net_pnl",
+            "max_drawdown_exceeded",
+            "profit_factor_below_minimum",
+            "win_rate_below_minimum"
+          ],
+          "rank": null
+        },
+        {
+          "candidate_index": 6,
+          "params": {
+            "entry_rsi_min": 55.0,
+            "entry_rsi_max": 70.0,
+            "entry_adx_min": 30.0,
+            "require_uptrend": true,
+            "require_atr_stop": true,
+            "stock_entry_cutoff": "12:00:00",
+            "eod_close_stocks": false,
+            "swing_enabled": true,
+            "swing_rsi2_max": 5.0,
+            "swing_stop_pct": 0.1,
+            "swing_max_hold_days": 10,
+            "swing_entry_bars": 6,
+            "swing_position_size_pct": 0.1,
+            "swing_exit_mode": "eod",
+            "crypto_min_vol_ratio": 1.2,
+            "crypto_require_btc_uptrend": true,
+            "take_profit_r_mult": 2.0,
+            "trail_trigger_r": 1.5,
+            "trail_distance_r": 1.5,
+            "position_size_pct": 0.15,
+            "max_positions": 8,
+            "risk_per_trade_pct": 0.005,
+            "max_portfolio_risk_pct": 0.025,
+            "crypto_max_capital_pct": 0.3,
+            "fee_slippage_pct": 0.001,
+            "sec_fee_rate": 2.78e-05,
+            "finra_taf_per_share": 0.000166,
+            "finra_taf_cap": 8.3,
+            "starting_capital": 10000.0,
+            "max_hold_bars": null,
+            "leverage": 1.0,
+            "margin_call_loss": 0.9
+          },
+          "metrics": {
+            "by_strategy": {
+              "momentum": {
+                "trades": 37,
+                "avg_r": 0.585081287597687,
+                "total_pnl": 751.2654161948225,
+                "win_rate": 48.64864864864865
+              },
+              "swing": {
+                "trades": 19,
+                "avg_r": 0.07830426010801253,
+                "total_pnl": 68.42359222109118,
+                "win_rate": 68.42105263157895
+              }
+            },
+            "trades": 56,
+            "win_rate": 55.35714285714286,
+            "total_pnl": 819.6890084159135,
+            "return_pct": 8.196890084159135,
+            "expectancy": 14.63730372171274,
+            "avg_r": 0.4131390818422617,
+            "profit_factor": 2.1130166122699294,
+            "max_dd_pct": -2.156117981021705,
+            "mean_daily_pct": 0.27500460911423735,
+            "best_day_pct": 3.3066528042082988,
+            "worst_day_pct": -0.8641818453650529,
+            "days_ge_5pct": 0,
+            "n_days": 29,
+            "exit_reasons": {
+              "take_profit": 18,
+              "stop_loss": 18,
+              "trail_stop": 3,
+              "swing_exit": 15,
+              "backtest_end": 2
+            },
+            "wins": 31,
+            "win_rate_ci95_low_pct": 42.41321478993947,
+            "win_rate_ci95_high_pct": 67.61327874521666
+          },
+          "eligible": true,
+          "rejection_reasons": [],
+          "rank": 3
+        },
+        {
+          "candidate_index": 7,
+          "params": {
+            "entry_rsi_min": 55.0,
+            "entry_rsi_max": 70.0,
+            "entry_adx_min": 30.0,
+            "require_uptrend": true,
+            "require_atr_stop": false,
+            "stock_entry_cutoff": "12:00:00",
+            "eod_close_stocks": false,
+            "swing_enabled": true,
+            "swing_rsi2_max": 5.0,
+            "swing_stop_pct": 0.1,
+            "swing_max_hold_days": 10,
+            "swing_entry_bars": 6,
+            "swing_position_size_pct": 0.1,
+            "swing_exit_mode": "eod",
+            "crypto_min_vol_ratio": 1.2,
+            "crypto_require_btc_uptrend": true,
+            "take_profit_r_mult": 2.0,
+            "trail_trigger_r": 1.5,
+            "trail_distance_r": 1.5,
+            "position_size_pct": 0.15,
+            "max_positions": 8,
+            "risk_per_trade_pct": 0.005,
+            "max_portfolio_risk_pct": 0.025,
+            "crypto_max_capital_pct": 0.3,
+            "fee_slippage_pct": 0.001,
+            "sec_fee_rate": 2.78e-05,
+            "finra_taf_per_share": 0.000166,
+            "finra_taf_cap": 8.3,
+            "starting_capital": 10000.0,
+            "max_hold_bars": null,
+            "leverage": 1.0,
+            "margin_call_loss": 0.9
+          },
+          "metrics": {
+            "by_strategy": {
+              "momentum": {
+                "trades": 67,
+                "avg_r": -0.016069477213499144,
+                "total_pnl": 88.03248718816421,
+                "win_rate": 35.82089552238806
+              },
+              "swing": {
+                "trades": 18,
+                "avg_r": 0.06929891096327073,
+                "total_pnl": 70.26776942191326,
+                "win_rate": 66.66666666666666
+              }
+            },
+            "trades": 85,
+            "win_rate": 42.35294117647059,
+            "total_pnl": 158.30025661007738,
+            "return_pct": 1.5830025661007738,
+            "expectancy": 1.8623559601185575,
+            "avg_r": 0.002008534400405055,
+            "profit_factor": 1.1131138136913588,
+            "max_dd_pct": -5.297308998929974,
+            "mean_daily_pct": 0.05992284587842898,
+            "best_day_pct": 4.117440365569691,
+            "worst_day_pct": -1.3990016344424316,
+            "days_ge_5pct": 0,
+            "n_days": 29,
+            "exit_reasons": {
+              "stop_loss": 41,
+              "take_profit": 21,
+              "trail_stop": 5,
+              "swing_exit": 14,
+              "backtest_end": 4
+            },
+            "wins": 36,
+            "win_rate_ci95_low_pct": 32.403542312878955,
+            "win_rate_ci95_high_pct": 52.96364979251243
+          },
+          "eligible": false,
+          "rejection_reasons": [
+            "max_drawdown_exceeded",
+            "profit_factor_below_minimum",
+            "win_rate_below_minimum"
+          ],
+          "rank": null
+        },
+        {
+          "candidate_index": 8,
+          "params": {
+            "entry_rsi_min": 55.0,
+            "entry_rsi_max": 70.0,
+            "entry_adx_min": 30.0,
+            "require_uptrend": true,
+            "require_atr_stop": true,
+            "stock_entry_cutoff": "12:00:00",
+            "eod_close_stocks": false,
+            "swing_enabled": true,
+            "swing_rsi2_max": 5.0,
+            "swing_stop_pct": 0.1,
+            "swing_max_hold_days": 10,
+            "swing_entry_bars": 6,
+            "swing_position_size_pct": 0.1,
+            "swing_exit_mode": "eod",
+            "crypto_min_vol_ratio": 1.2,
+            "crypto_require_btc_uptrend": true,
+            "take_profit_r_mult": 3.0,
+            "trail_trigger_r": 1.5,
+            "trail_distance_r": 1.5,
+            "position_size_pct": 0.15,
+            "max_positions": 8,
+            "risk_per_trade_pct": 0.005,
+            "max_portfolio_risk_pct": 0.025,
+            "crypto_max_capital_pct": 0.3,
+            "fee_slippage_pct": 0.001,
+            "sec_fee_rate": 2.78e-05,
+            "finra_taf_per_share": 0.000166,
+            "finra_taf_cap": 8.3,
+            "starting_capital": 10000.0,
+            "max_hold_bars": null,
+            "leverage": 1.0,
+            "margin_call_loss": 0.9
+          },
+          "metrics": {
+            "by_strategy": {
+              "momentum": {
+                "trades": 34,
+                "avg_r": 0.6483123819811198,
+                "total_pnl": 764.5194729243025,
+                "win_rate": 47.05882352941176
+              },
+              "swing": {
+                "trades": 19,
+                "avg_r": 0.07830426010801256,
+                "total_pnl": 68.732712234649,
+                "win_rate": 68.42105263157895
+              }
+            },
+            "trades": 53,
+            "win_rate": 54.71698113207547,
+            "total_pnl": 833.2521851589515,
+            "return_pct": 8.332521851589515,
+            "expectancy": 15.721739342621728,
+            "avg_r": 0.44396984772472275,
+            "profit_factor": 2.2349739733789344,
+            "max_dd_pct": -2.621127406302089,
+            "mean_daily_pct": 0.28197099188470925,
+            "best_day_pct": 4.5427456232499,
+            "worst_day_pct": -1.6046482599248568,
+            "days_ge_5pct": 0,
+            "n_days": 29,
+            "exit_reasons": {
+              "trail_stop": 9,
+              "take_profit": 11,
+              "stop_loss": 16,
+              "swing_exit": 15,
+              "backtest_end": 2
+            },
+            "wins": 29,
+            "win_rate_ci95_low_pct": 41.4539754871058,
+            "win_rate_ci95_high_pct": 67.34242084707775
+          },
+          "eligible": false,
+          "rejection_reasons": [
+            "win_rate_below_minimum"
+          ],
+          "rank": null
+        },
+        {
+          "candidate_index": 9,
+          "params": {
+            "entry_rsi_min": 55.0,
+            "entry_rsi_max": 70.0,
+            "entry_adx_min": 30.0,
+            "require_uptrend": true,
+            "require_atr_stop": false,
+            "stock_entry_cutoff": "12:00:00",
+            "eod_close_stocks": false,
+            "swing_enabled": true,
+            "swing_rsi2_max": 5.0,
+            "swing_stop_pct": 0.1,
+            "swing_max_hold_days": 10,
+            "swing_entry_bars": 6,
+            "swing_position_size_pct": 0.1,
+            "swing_exit_mode": "eod",
+            "crypto_min_vol_ratio": 1.2,
+            "crypto_require_btc_uptrend": true,
+            "take_profit_r_mult": 3.0,
+            "trail_trigger_r": 1.5,
+            "trail_distance_r": 1.5,
+            "position_size_pct": 0.15,
+            "max_positions": 8,
+            "risk_per_trade_pct": 0.005,
+            "max_portfolio_risk_pct": 0.025,
+            "crypto_max_capital_pct": 0.3,
+            "fee_slippage_pct": 0.001,
+            "sec_fee_rate": 2.78e-05,
+            "finra_taf_per_share": 0.000166,
+            "finra_taf_cap": 8.3,
+            "starting_capital": 10000.0,
+            "max_hold_bars": null,
+            "leverage": 1.0,
+            "margin_call_loss": 0.9
+          },
+          "metrics": {
+            "by_strategy": {
+              "momentum": {
+                "trades": 65,
+                "avg_r": -0.17155139278514211,
+                "total_pnl": -269.49706640775486,
+                "win_rate": 30.76923076923077
+              },
+              "swing": {
+                "trades": 18,
+                "avg_r": 0.06929891096327073,
+                "total_pnl": 71.92412342713855,
+                "win_rate": 66.66666666666666
+              }
+            },
+            "trades": 83,
+            "win_rate": 38.55421686746988,
+            "total_pnl": -197.57294298061612,
+            "return_pct": -1.9757294298061612,
+            "expectancy": -2.380396903380917,
+            "avg_r": -0.1193187967915104,
+            "profit_factor": 0.8620227684525053,
+            "max_dd_pct": -7.647759854990207,
+            "mean_daily_pct": -0.06262166576562486,
+            "best_day_pct": 4.735927349912483,
+            "worst_day_pct": -1.8328230385705524,
+            "days_ge_5pct": 0,
+            "n_days": 29,
+            "exit_reasons": {
+              "stop_loss": 43,
+              "trail_stop": 12,
+              "take_profit": 10,
+              "swing_exit": 14,
+              "backtest_end": 4
+            },
+            "wins": 32,
+            "win_rate_ci95_low_pct": 28.811157193148563,
+            "win_rate_ci95_high_pct": 49.30989206371591
+          },
+          "eligible": false,
+          "rejection_reasons": [
+            "nonpositive_net_pnl",
+            "max_drawdown_exceeded",
+            "profit_factor_below_minimum",
+            "win_rate_below_minimum"
+          ],
+          "rank": null
+        }
+      ],
+      "selected_params": {
+        "entry_rsi_min": 55.0,
+        "entry_rsi_max": 70.0,
+        "entry_adx_min": 30.0,
+        "require_uptrend": true,
+        "require_atr_stop": true,
+        "stock_entry_cutoff": "12:00:00",
+        "eod_close_stocks": false,
+        "swing_enabled": true,
+        "swing_rsi2_max": 5.0,
+        "swing_stop_pct": 0.1,
+        "swing_max_hold_days": 10,
+        "swing_entry_bars": 6,
+        "swing_position_size_pct": 0.1,
+        "swing_exit_mode": "eod",
+        "crypto_min_vol_ratio": 1.2,
+        "crypto_require_btc_uptrend": true,
+        "take_profit_r_mult": 1.0,
+        "trail_trigger_r": 1.5,
+        "trail_distance_r": 1.5,
+        "position_size_pct": 0.15,
+        "max_positions": 8,
+        "risk_per_trade_pct": 0.005,
+        "max_portfolio_risk_pct": 0.025,
+        "crypto_max_capital_pct": 0.3,
+        "fee_slippage_pct": 0.001,
+        "sec_fee_rate": 2.78e-05,
+        "finra_taf_per_share": 0.000166,
+        "finra_taf_cap": 8.3,
+        "starting_capital": 10000.0,
+        "max_hold_bars": null,
+        "leverage": 1.0,
+        "margin_call_loss": 0.9
+      },
+      "selected_train_metrics": {
+        "by_strategy": {
+          "momentum": {
+            "trades": 46,
+            "avg_r": 0.2013241680694006,
+            "total_pnl": 301.8747371144369,
+            "win_rate": 63.04347826086957
+          },
+          "swing": {
+            "trades": 19,
+            "avg_r": 0.046333621425589604,
+            "total_pnl": 33.49189189471725,
+            "win_rate": 68.42105263157895
+          }
+        },
+        "trades": 65,
+        "win_rate": 64.61538461538461,
+        "total_pnl": 335.36662900915417,
+        "return_pct": 3.3536662900915415,
+        "expectancy": 5.159486600140833,
+        "avg_r": 0.1560192390504405,
+        "profit_factor": 1.4506206605188368,
+        "max_dd_pct": -1.8892337505248153,
+        "mean_daily_pct": 0.11479573683486717,
+        "best_day_pct": 1.89111160512907,
+        "worst_day_pct": -0.7647784459926199,
+        "days_ge_5pct": 0,
+        "n_days": 29,
+        "exit_reasons": {
+          "take_profit": 30,
+          "stop_loss": 19,
+          "swing_exit": 14,
+          "backtest_end": 2
+        },
+        "wins": 42,
+        "win_rate_ci95_low_pct": 52.47510601023302,
+        "win_rate_ci95_high_pct": 75.12454153571424
+      },
+      "selected": {
+        "by_strategy": {
+          "swing": {
+            "trades": 11,
+            "avg_r": 0.30967823930326754,
+            "total_pnl": 172.48339812498995,
+            "win_rate": 81.81818181818183
+          }
+        },
+        "trades": 11,
+        "win_rate": 81.81818181818183,
+        "total_pnl": 172.48339812498995,
+        "return_pct": 1.7248339812498994,
+        "expectancy": 15.680308920453632,
+        "avg_r": 0.30967823930326754,
+        "profit_factor": 99.22356123468897,
+        "max_dd_pct": -1.7690229960535846,
+        "mean_daily_pct": 0.17802089598418558,
+        "best_day_pct": 3.409607344765986,
+        "worst_day_pct": -1.5890642846126846,
+        "days_ge_5pct": 0,
+        "n_days": 10,
+        "exit_reasons": {
+          "stop_loss": 1,
+          "take_profit": 2,
+          "swing_exit": 6,
+          "backtest_end": 2
+        },
+        "wins": 9,
+        "win_rate_ci95_low_pct": 52.3019438039156,
+        "win_rate_ci95_high_pct": 94.86323102539149
+      },
+      "baseline": {
+        "by_strategy": {
+          "swing": {
+            "trades": 10,
+            "avg_r": 0.17951712749042376,
+            "total_pnl": 128.48441785780506,
+            "win_rate": 80.0
+          }
+        },
+        "trades": 10,
+        "win_rate": 80.0,
+        "total_pnl": 128.48441785780506,
+        "return_pct": 1.2848441785780504,
+        "expectancy": 12.848441785780505,
+        "avg_r": 0.17951712749042376,
+        "profit_factor": 74.48545083562443,
+        "max_dd_pct": -1.7690229960535846,
+        "mean_daily_pct": 0.13342552698164645,
+        "best_day_pct": 3.0083229656753696,
+        "worst_day_pct": -1.5890642846126846,
+        "days_ge_5pct": 0,
+        "n_days": 10,
+        "exit_reasons": {
+          "stop_loss": 1,
+          "swing_exit": 7,
+          "backtest_end": 2
+        },
+        "wins": 8,
+        "win_rate_ci95_low_pct": 49.01624715366418,
+        "win_rate_ci95_high_pct": 94.33178485456247
+      },
+      "fixed_size": {
+        "by_strategy": {
+          "swing": {
+            "trades": 12,
+            "avg_r": 0.19927603403106142,
+            "total_pnl": 241.45362706517744,
+            "win_rate": 83.33333333333334
+          }
+        },
+        "trades": 12,
+        "win_rate": 83.33333333333334,
+        "total_pnl": 241.45362706517744,
+        "return_pct": 2.4145362706517743,
+        "expectancy": 20.121135588764787,
+        "avg_r": 0.19927603403106142,
+        "profit_factor": 3.2903439559565393,
+        "max_dd_pct": -5.531363820666843,
+        "mean_daily_pct": 0.2885290163645895,
+        "best_day_pct": 8.694987344951489,
+        "worst_day_pct": -5.180698678317464,
+        "days_ge_5pct": 1,
+        "n_days": 10,
+        "exit_reasons": {
+          "stop_loss": 1,
+          "swing_exit": 9,
+          "backtest_end": 2
+        },
+        "wins": 10,
+        "win_rate_ci95_low_pct": 55.19691377470266,
+        "win_rate_ci95_high_pct": 95.30348578161463
+      }
+    },
+    {
+      "fold": 2,
+      "train_start": "2026-06-11",
+      "train_end_exclusive": "2026-08-07",
+      "test_start": "2026-08-07",
+      "test_end_exclusive": "2026-08-21",
+      "eligible_candidates": 4,
+      "candidate_train_results": [
+        {
+          "candidate_index": 0,
+          "params": {
+            "entry_rsi_min": 55.0,
+            "entry_rsi_max": 70.0,
+            "entry_adx_min": 30.0,
+            "require_uptrend": true,
+            "require_atr_stop": true,
+            "stock_entry_cutoff": "12:00:00",
+            "eod_close_stocks": false,
+            "swing_enabled": true,
+            "swing_rsi2_max": 5.0,
+            "swing_stop_pct": 0.1,
+            "swing_max_hold_days": 10,
+            "swing_entry_bars": 6,
+            "swing_position_size_pct": 0.1,
+            "swing_exit_mode": "eod",
+            "crypto_min_vol_ratio": 1.2,
+            "crypto_require_btc_uptrend": true,
+            "take_profit_r_mult": 0.5,
+            "trail_trigger_r": 1.5,
+            "trail_distance_r": 1.5,
+            "position_size_pct": 0.15,
+            "max_positions": 8,
+            "risk_per_trade_pct": 0.005,
+            "max_portfolio_risk_pct": 0.025,
+            "crypto_max_capital_pct": 0.3,
+            "fee_slippage_pct": 0.001,
+            "sec_fee_rate": 2.78e-05,
+            "finra_taf_per_share": 0.000166,
+            "finra_taf_cap": 8.3,
+            "starting_capital": 10000.0,
+            "max_hold_bars": null,
+            "leverage": 1.0,
+            "margin_call_loss": 0.9
+          },
+          "metrics": {
+            "by_strategy": {
+              "momentum": {
+                "trades": 76,
+                "avg_r": -0.01904799750303618,
+                "total_pnl": -39.07856112849284,
+                "win_rate": 72.36842105263158
+              },
+              "swing": {
+                "trades": 28,
+                "avg_r": 0.12643619484981597,
+                "total_pnl": 144.1085076120151,
+                "win_rate": 75.0
+              }
+            },
+            "trades": 104,
+            "win_rate": 73.07692307692307,
+            "total_pnl": 105.02994648352221,
+            "return_pct": 1.0502994648352222,
+            "expectancy": 1.009903331572329,
+            "avg_r": 0.020120823515039403,
+            "profit_factor": 1.1173024249569747,
+            "max_dd_pct": -3.2356281321783675,
+            "mean_daily_pct": 0.028505289719094905,
+            "best_day_pct": 3.1642040135544836,
+            "worst_day_pct": -1.4826689280829308,
+            "days_ge_5pct": 0,
+            "n_days": 39,
+            "exit_reasons": {
+              "take_profit": 62,
+              "stop_loss": 24,
+              "swing_exit": 16,
+              "backtest_end": 2
+            },
+            "wins": 76,
+            "win_rate_ci95_low_pct": 63.84304486194915,
+            "win_rate_ci95_high_pct": 80.66673878239922
+          },
+          "eligible": false,
+          "rejection_reasons": [
+            "profit_factor_below_minimum"
+          ],
+          "rank": null
+        },
+        {
+          "candidate_index": 1,
+          "params": {
+            "entry_rsi_min": 55.0,
+            "entry_rsi_max": 70.0,
+            "entry_adx_min": 30.0,
+            "require_uptrend": true,
+            "require_atr_stop": false,
+            "stock_entry_cutoff": "12:00:00",
+            "eod_close_stocks": false,
+            "swing_enabled": true,
+            "swing_rsi2_max": 5.0,
+            "swing_stop_pct": 0.1,
+            "swing_max_hold_days": 10,
+            "swing_entry_bars": 6,
+            "swing_position_size_pct": 0.1,
+            "swing_exit_mode": "eod",
+            "crypto_min_vol_ratio": 1.2,
+            "crypto_require_btc_uptrend": true,
+            "take_profit_r_mult": 0.5,
+            "trail_trigger_r": 1.5,
+            "trail_distance_r": 1.5,
+            "position_size_pct": 0.15,
+            "max_positions": 8,
+            "risk_per_trade_pct": 0.005,
+            "max_portfolio_risk_pct": 0.025,
+            "crypto_max_capital_pct": 0.3,
+            "fee_slippage_pct": 0.001,
+            "sec_fee_rate": 2.78e-05,
+            "finra_taf_per_share": 0.000166,
+            "finra_taf_cap": 8.3,
+            "starting_capital": 10000.0,
+            "max_hold_bars": null,
+            "leverage": 1.0,
+            "margin_call_loss": 0.9
+          },
+          "metrics": {
+            "by_strategy": {
+              "momentum": {
+                "trades": 169,
+                "avg_r": -0.08987877301551868,
+                "total_pnl": -434.5897796096785,
+                "win_rate": 66.86390532544378
+              },
+              "swing": {
+                "trades": 30,
+                "avg_r": 0.1498317452044504,
+                "total_pnl": 132.65992635227582,
+                "win_rate": 76.66666666666667
+              }
+            },
+            "trades": 199,
+            "win_rate": 68.34170854271356,
+            "total_pnl": -301.92985325740267,
+            "return_pct": -3.0192985325740267,
+            "expectancy": -1.517235443504536,
+            "avg_r": -0.05374150896225702,
+            "profit_factor": 0.8338517635911222,
+            "max_dd_pct": -6.27055617258736,
+            "mean_daily_pct": -0.07690625878129179,
+            "best_day_pct": 2.3492561068457096,
+            "worst_day_pct": -1.258698672881342,
+            "days_ge_5pct": 0,
+            "n_days": 39,
+            "exit_reasons": {
+              "take_profit": 122,
+              "stop_loss": 57,
+              "swing_exit": 16,
+              "backtest_end": 4
+            },
+            "wins": 136,
+            "win_rate_ci95_low_pct": 61.583805047936146,
+            "win_rate_ci95_high_pct": 74.40489293541341
+          },
+          "eligible": false,
+          "rejection_reasons": [
+            "nonpositive_net_pnl",
+            "max_drawdown_exceeded",
+            "profit_factor_below_minimum"
+          ],
+          "rank": null
+        },
+        {
+          "candidate_index": 2,
+          "params": {
+            "entry_rsi_min": 55.0,
+            "entry_rsi_max": 70.0,
+            "entry_adx_min": 30.0,
+            "require_uptrend": true,
+            "require_atr_stop": true,
+            "stock_entry_cutoff": "12:00:00",
+            "eod_close_stocks": false,
+            "swing_enabled": true,
+            "swing_rsi2_max": 5.0,
+            "swing_stop_pct": 0.1,
+            "swing_max_hold_days": 10,
+            "swing_entry_bars": 6,
+            "swing_position_size_pct": 0.1,
+            "swing_exit_mode": "eod",
+            "crypto_min_vol_ratio": 1.2,
+            "crypto_require_btc_uptrend": true,
+            "take_profit_r_mult": 1.0,
+            "trail_trigger_r": 1.5,
+            "trail_distance_r": 1.5,
+            "position_size_pct": 0.15,
+            "max_positions": 8,
+            "risk_per_trade_pct": 0.005,
+            "max_portfolio_risk_pct": 0.025,
+            "crypto_max_capital_pct": 0.3,
+            "fee_slippage_pct": 0.001,
+            "sec_fee_rate": 2.78e-05,
+            "finra_taf_per_share": 0.000166,
+            "finra_taf_cap": 8.3,
+            "starting_capital": 10000.0,
+            "max_hold_bars": null,
+            "leverage": 1.0,
+            "margin_call_loss": 0.9
+          },
+          "metrics": {
+            "by_strategy": {
+              "momentum": {
+                "trades": 46,
+                "avg_r": 0.2013241680694006,
+                "total_pnl": 301.8747371144369,
+                "win_rate": 63.04347826086957
+              },
+              "swing": {
+                "trades": 28,
+                "avg_r": 0.158410318565611,
+                "total_pnl": 167.85788845137947,
+                "win_rate": 75.0
+              }
+            },
+            "trades": 74,
+            "win_rate": 67.56756756756756,
+            "total_pnl": 469.7326255658164,
+            "return_pct": 4.697326255658164,
+            "expectancy": 6.347738183321844,
+            "avg_r": 0.18508649528418294,
+            "profit_factor": 1.6021540133423016,
+            "max_dd_pct": -2.4374426103846982,
+            "mean_daily_pct": 0.12007083453376208,
+            "best_day_pct": 3.1916430159192766,
+            "worst_day_pct": -1.4826721125440034,
+            "days_ge_5pct": 0,
+            "n_days": 39,
+            "exit_reasons": {
+              "take_profit": 32,
+              "stop_loss": 20,
+              "swing_exit": 20,
+              "backtest_end": 2
+            },
+            "wins": 50,
+            "win_rate_ci95_low_pct": 56.26529887491834,
+            "win_rate_ci95_high_pct": 77.13592509223565
+          },
+          "eligible": true,
+          "rejection_reasons": [],
+          "rank": 1
+        },
+        {
+          "candidate_index": 3,
+          "params": {
+            "entry_rsi_min": 55.0,
+            "entry_rsi_max": 70.0,
+            "entry_adx_min": 30.0,
+            "require_uptrend": true,
+            "require_atr_stop": false,
+            "stock_entry_cutoff": "12:00:00",
+            "eod_close_stocks": false,
+            "swing_enabled": true,
+            "swing_rsi2_max": 5.0,
+            "swing_stop_pct": 0.1,
+            "swing_max_hold_days": 10,
+            "swing_entry_bars": 6,
+            "swing_position_size_pct": 0.1,
+            "swing_exit_mode": "eod",
+            "crypto_min_vol_ratio": 1.2,
+            "crypto_require_btc_uptrend": true,
+            "take_profit_r_mult": 1.0,
+            "trail_trigger_r": 1.5,
+            "trail_distance_r": 1.5,
+            "position_size_pct": 0.15,
+            "max_positions": 8,
+            "risk_per_trade_pct": 0.005,
+            "max_portfolio_risk_pct": 0.025,
+            "crypto_max_capital_pct": 0.3,
+            "fee_slippage_pct": 0.001,
+            "sec_fee_rate": 2.78e-05,
+            "finra_taf_per_share": 0.000166,
+            "finra_taf_cap": 8.3,
+            "starting_capital": 10000.0,
+            "max_hold_bars": null,
+            "leverage": 1.0,
+            "margin_call_loss": 0.9
+          },
+          "metrics": {
+            "by_strategy": {
+              "momentum": {
+                "trades": 99,
+                "avg_r": 0.018284982422378405,
+                "total_pnl": 77.76517385871618,
+                "win_rate": 54.54545454545454
+              },
+              "swing": {
+                "trades": 27,
+                "avg_r": 0.15537364352310165,
+                "total_pnl": 174.41972718657786,
+                "win_rate": 74.07407407407408
+              }
+            },
+            "trades": 126,
+            "win_rate": 58.730158730158735,
+            "total_pnl": 252.184901045294,
+            "return_pct": 2.52184901045294,
+            "expectancy": 2.0014674686134444,
+            "avg_r": 0.047661124086819086,
+            "profit_factor": 1.16302682976829,
+            "max_dd_pct": -5.146202623550514,
+            "mean_daily_pct": 0.06755191297592779,
+            "best_day_pct": 3.309397891659316,
+            "worst_day_pct": -1.301823442097827,
+            "days_ge_5pct": 0,
+            "n_days": 39,
+            "exit_reasons": {
+              "take_profit": 57,
+              "stop_loss": 46,
+              "swing_exit": 19,
+              "backtest_end": 4
+            },
+            "wins": 74,
+            "win_rate_ci95_low_pct": 49.99978525337595,
+            "win_rate_ci95_high_pct": 66.94395536677615
+          },
+          "eligible": false,
+          "rejection_reasons": [
+            "max_drawdown_exceeded",
+            "profit_factor_below_minimum"
+          ],
+          "rank": null
+        },
+        {
+          "candidate_index": 4,
+          "params": {
+            "entry_rsi_min": 55.0,
+            "entry_rsi_max": 70.0,
+            "entry_adx_min": 30.0,
+            "require_uptrend": true,
+            "require_atr_stop": true,
+            "stock_entry_cutoff": "12:00:00",
+            "eod_close_stocks": false,
+            "swing_enabled": true,
+            "swing_rsi2_max": 5.0,
+            "swing_stop_pct": 0.1,
+            "swing_max_hold_days": 10,
+            "swing_entry_bars": 6,
+            "swing_position_size_pct": 0.1,
+            "swing_exit_mode": "eod",
+            "crypto_min_vol_ratio": 1.2,
+            "crypto_require_btc_uptrend": true,
+            "take_profit_r_mult": 1.5,
+            "trail_trigger_r": 1.5,
+            "trail_distance_r": 1.5,
+            "position_size_pct": 0.15,
+            "max_positions": 8,
+            "risk_per_trade_pct": 0.005,
+            "max_portfolio_risk_pct": 0.025,
+            "crypto_max_capital_pct": 0.3,
+            "fee_slippage_pct": 0.001,
+            "sec_fee_rate": 2.78e-05,
+            "finra_taf_per_share": 0.000166,
+            "finra_taf_cap": 8.3,
+            "starting_capital": 10000.0,
+            "max_hold_bars": null,
+            "leverage": 1.0,
+            "margin_call_loss": 0.9
+          },
+          "metrics": {
+            "by_strategy": {
+              "momentum": {
+                "trades": 42,
+                "avg_r": 0.4523168546376133,
+                "total_pnl": 624.1400098416923,
+                "win_rate": 54.761904761904766
+              },
+              "swing": {
+                "trades": 28,
+                "avg_r": 0.19566363851172883,
+                "total_pnl": 201.1652548479001,
+                "win_rate": 75.0
+              }
+            },
+            "trades": 70,
+            "win_rate": 62.857142857142854,
+            "total_pnl": 825.3052646895926,
+            "return_pct": 8.253052646895927,
+            "expectancy": 11.790075209851324,
+            "avg_r": 0.3496555681872594,
+            "profit_factor": 1.9509395655120148,
+            "max_dd_pct": -2.4374454089439315,
+            "mean_daily_pct": 0.2070502545640742,
+            "best_day_pct": 3.538666603721863,
+            "worst_day_pct": -1.4826721047647373,
+            "days_ge_5pct": 0,
+            "n_days": 39,
+            "exit_reasons": {
+              "take_profit": 26,
+              "stop_loss": 22,
+              "swing_exit": 20,
+              "backtest_end": 2
+            },
+            "wins": 44,
+            "win_rate_ci95_low_pct": 51.147201158427116,
+            "win_rate_ci95_high_pct": 73.22934866530886
+          },
+          "eligible": true,
+          "rejection_reasons": [],
+          "rank": 2
+        },
+        {
+          "candidate_index": 5,
+          "params": {
+            "entry_rsi_min": 55.0,
+            "entry_rsi_max": 70.0,
+            "entry_adx_min": 30.0,
+            "require_uptrend": true,
+            "require_atr_stop": false,
+            "stock_entry_cutoff": "12:00:00",
+            "eod_close_stocks": false,
+            "swing_enabled": true,
+            "swing_rsi2_max": 5.0,
+            "swing_stop_pct": 0.1,
+            "swing_max_hold_days": 10,
+            "swing_entry_bars": 6,
+            "swing_position_size_pct": 0.1,
+            "swing_exit_mode": "eod",
+            "crypto_min_vol_ratio": 1.2,
+            "crypto_require_btc_uptrend": true,
+            "take_profit_r_mult": 1.5,
+            "trail_trigger_r": 1.5,
+            "trail_distance_r": 1.5,
+            "position_size_pct": 0.15,
+            "max_positions": 8,
+            "risk_per_trade_pct": 0.005,
+            "max_portfolio_risk_pct": 0.025,
+            "crypto_max_capital_pct": 0.3,
+            "fee_slippage_pct": 0.001,
+            "sec_fee_rate": 2.78e-05,
+            "finra_taf_per_share": 0.000166,
+            "finra_taf_cap": 8.3,
+            "starting_capital": 10000.0,
+            "max_hold_bars": null,
+            "leverage": 1.0,
+            "margin_call_loss": 0.9
+          },
+          "metrics": {
+            "by_strategy": {
+              "momentum": {
+                "trades": 81,
+                "avg_r": -0.030301868895431162,
+                "total_pnl": -138.00999158251312,
+                "win_rate": 41.9753086419753
+              },
+              "swing": {
+                "trades": 29,
+                "avg_r": 0.2068058453631737,
+                "total_pnl": 257.29874725057084,
+                "win_rate": 75.86206896551724
+              }
+            },
+            "trades": 110,
+            "win_rate": 50.90909090909091,
+            "total_pnl": 119.28875566805775,
+            "return_pct": 1.1928875566805774,
+            "expectancy": 1.0844432333459795,
+            "avg_r": 0.03220834668183739,
+            "profit_factor": 1.0679102516170078,
+            "max_dd_pct": -6.4890819488480105,
+            "mean_daily_pct": 0.03434179189580604,
+            "best_day_pct": 3.2208012067487912,
+            "worst_day_pct": -1.6086951275745554,
+            "days_ge_5pct": 0,
+            "n_days": 39,
+            "exit_reasons": {
+              "stop_loss": 48,
+              "take_profit": 37,
+              "swing_exit": 21,
+              "backtest_end": 4
+            },
+            "wins": 56,
+            "win_rate_ci95_low_pct": 41.69512043871188,
+            "win_rate_ci95_high_pct": 60.0617087698369
+          },
+          "eligible": false,
+          "rejection_reasons": [
+            "max_drawdown_exceeded",
+            "profit_factor_below_minimum",
+            "win_rate_below_minimum"
+          ],
+          "rank": null
+        },
+        {
+          "candidate_index": 6,
+          "params": {
+            "entry_rsi_min": 55.0,
+            "entry_rsi_max": 70.0,
+            "entry_adx_min": 30.0,
+            "require_uptrend": true,
+            "require_atr_stop": true,
+            "stock_entry_cutoff": "12:00:00",
+            "eod_close_stocks": false,
+            "swing_enabled": true,
+            "swing_rsi2_max": 5.0,
+            "swing_stop_pct": 0.1,
+            "swing_max_hold_days": 10,
+            "swing_entry_bars": 6,
+            "swing_position_size_pct": 0.1,
+            "swing_exit_mode": "eod",
+            "crypto_min_vol_ratio": 1.2,
+            "crypto_require_btc_uptrend": true,
+            "take_profit_r_mult": 2.0,
+            "trail_trigger_r": 1.5,
+            "trail_distance_r": 1.5,
+            "position_size_pct": 0.15,
+            "max_positions": 8,
+            "risk_per_trade_pct": 0.005,
+            "max_portfolio_risk_pct": 0.025,
+            "crypto_max_capital_pct": 0.3,
+            "fee_slippage_pct": 0.001,
+            "sec_fee_rate": 2.78e-05,
+            "finra_taf_per_share": 0.000166,
+            "finra_taf_cap": 8.3,
+            "starting_capital": 10000.0,
+            "max_hold_bars": null,
+            "leverage": 1.0,
+            "margin_call_loss": 0.9
+          },
+          "metrics": {
+            "by_strategy": {
+              "momentum": {
+                "trades": 37,
+                "avg_r": 0.585081287597687,
+                "total_pnl": 751.2654161948225,
+                "win_rate": 48.64864864864865
+              },
+              "swing": {
+                "trades": 26,
+                "avg_r": 0.12380003416922349,
+                "total_pnl": 161.36236663962757,
+                "win_rate": 73.07692307692307
+              }
+            },
+            "trades": 63,
+            "win_rate": 58.730158730158735,
+            "total_pnl": 912.6277828344497,
+            "return_pct": 9.126277828344497,
+            "expectancy": 14.486155283086504,
+            "avg_r": 0.3947112465002258,
+            "profit_factor": 2.1794863115303262,
+            "max_dd_pct": -2.4330783602204833,
+            "mean_daily_pct": 0.2277079116422319,
+            "best_day_pct": 3.3066528042082988,
+            "worst_day_pct": -1.482684243477228,
+            "days_ge_5pct": 0,
+            "n_days": 39,
+            "exit_reasons": {
+              "take_profit": 18,
+              "stop_loss": 19,
+              "trail_stop": 3,
+              "swing_exit": 21,
+              "backtest_end": 2
+            },
+            "wins": 37,
+            "win_rate_ci95_low_pct": 46.41531769742257,
+            "win_rate_ci95_high_pct": 70.04153437324827
+          },
+          "eligible": true,
+          "rejection_reasons": [],
+          "rank": 3
+        },
+        {
+          "candidate_index": 7,
+          "params": {
+            "entry_rsi_min": 55.0,
+            "entry_rsi_max": 70.0,
+            "entry_adx_min": 30.0,
+            "require_uptrend": true,
+            "require_atr_stop": false,
+            "stock_entry_cutoff": "12:00:00",
+            "eod_close_stocks": false,
+            "swing_enabled": true,
+            "swing_rsi2_max": 5.0,
+            "swing_stop_pct": 0.1,
+            "swing_max_hold_days": 10,
+            "swing_entry_bars": 6,
+            "swing_position_size_pct": 0.1,
+            "swing_exit_mode": "eod",
+            "crypto_min_vol_ratio": 1.2,
+            "crypto_require_btc_uptrend": true,
+            "take_profit_r_mult": 2.0,
+            "trail_trigger_r": 1.5,
+            "trail_distance_r": 1.5,
+            "position_size_pct": 0.15,
+            "max_positions": 8,
+            "risk_per_trade_pct": 0.005,
+            "max_portfolio_risk_pct": 0.025,
+            "crypto_max_capital_pct": 0.3,
+            "fee_slippage_pct": 0.001,
+            "sec_fee_rate": 2.78e-05,
+            "finra_taf_per_share": 0.000166,
+            "finra_taf_cap": 8.3,
+            "starting_capital": 10000.0,
+            "max_hold_bars": null,
+            "leverage": 1.0,
+            "margin_call_loss": 0.9
+          },
+          "metrics": {
+            "by_strategy": {
+              "momentum": {
+                "trades": 72,
+                "avg_r": 0.011973531791237058,
+                "total_pnl": 150.69948151789941,
+                "win_rate": 37.5
+              },
+              "swing": {
+                "trades": 26,
+                "avg_r": 0.12274004433300287,
+                "total_pnl": 148.9111092503677,
+                "win_rate": 73.07692307692307
+              }
+            },
+            "trades": 98,
+            "win_rate": 46.93877551020408,
+            "total_pnl": 299.61059076826706,
+            "return_pct": 2.996105907682671,
+            "expectancy": 3.0572509262068066,
+            "avg_r": 0.0413605657308892,
+            "profit_factor": 1.1963519750664688,
+            "max_dd_pct": -5.797252256353152,
+            "mean_daily_pct": 0.08065917393863588,
+            "best_day_pct": 4.117440365569691,
+            "worst_day_pct": -1.3990016344424316,
+            "days_ge_5pct": 0,
+            "n_days": 39,
+            "exit_reasons": {
+              "stop_loss": 44,
+              "take_profit": 24,
+              "trail_stop": 5,
+              "swing_exit": 21,
+              "backtest_end": 4
+            },
+            "wins": 46,
+            "win_rate_ci95_low_pct": 37.360956939896404,
+            "win_rate_ci95_high_pct": 56.74753279554244
+          },
+          "eligible": false,
+          "rejection_reasons": [
+            "max_drawdown_exceeded",
+            "profit_factor_below_minimum",
+            "win_rate_below_minimum"
+          ],
+          "rank": null
+        },
+        {
+          "candidate_index": 8,
+          "params": {
+            "entry_rsi_min": 55.0,
+            "entry_rsi_max": 70.0,
+            "entry_adx_min": 30.0,
+            "require_uptrend": true,
+            "require_atr_stop": true,
+            "stock_entry_cutoff": "12:00:00",
+            "eod_close_stocks": false,
+            "swing_enabled": true,
+            "swing_rsi2_max": 5.0,
+            "swing_stop_pct": 0.1,
+            "swing_max_hold_days": 10,
+            "swing_entry_bars": 6,
+            "swing_position_size_pct": 0.1,
+            "swing_exit_mode": "eod",
+            "crypto_min_vol_ratio": 1.2,
+            "crypto_require_btc_uptrend": true,
+            "take_profit_r_mult": 3.0,
+            "trail_trigger_r": 1.5,
+            "trail_distance_r": 1.5,
+            "position_size_pct": 0.15,
+            "max_positions": 8,
+            "risk_per_trade_pct": 0.005,
+            "max_portfolio_risk_pct": 0.025,
+            "crypto_max_capital_pct": 0.3,
+            "fee_slippage_pct": 0.001,
+            "sec_fee_rate": 2.78e-05,
+            "finra_taf_per_share": 0.000166,
+            "finra_taf_cap": 8.3,
+            "starting_capital": 10000.0,
+            "max_hold_bars": null,
+            "leverage": 1.0,
+            "margin_call_loss": 0.9
+          },
+          "metrics": {
+            "by_strategy": {
+              "momentum": {
+                "trades": 34,
+                "avg_r": 0.6483123819811198,
+                "total_pnl": 764.5194729243025,
+                "win_rate": 47.05882352941176
+              },
+              "swing": {
+                "trades": 26,
+                "avg_r": 0.12380003416922351,
+                "total_pnl": 161.78799139031227,
+                "win_rate": 73.07692307692307
+              }
+            },
+            "trades": 60,
+            "win_rate": 58.333333333333336,
+            "total_pnl": 926.3074643146147,
+            "return_pct": 9.263074643146146,
+            "expectancy": 15.438457738576911,
+            "avg_r": 0.421023697929298,
+            "profit_factor": 2.3008982810752676,
+            "max_dd_pct": -2.72470869039183,
+            "mean_daily_pct": 0.23288804242027594,
+            "best_day_pct": 4.5427456232499,
+            "worst_day_pct": -1.6046482599248568,
+            "days_ge_5pct": 0,
+            "n_days": 39,
+            "exit_reasons": {
+              "trail_stop": 9,
+              "take_profit": 11,
+              "stop_loss": 17,
+              "swing_exit": 21,
+              "backtest_end": 2
+            },
+            "wins": 35,
+            "win_rate_ci95_low_pct": 45.72808102264012,
+            "win_rate_ci95_high_pct": 69.93572144165839
+          },
+          "eligible": true,
+          "rejection_reasons": [],
+          "rank": 4
+        },
+        {
+          "candidate_index": 9,
+          "params": {
+            "entry_rsi_min": 55.0,
+            "entry_rsi_max": 70.0,
+            "entry_adx_min": 30.0,
+            "require_uptrend": true,
+            "require_atr_stop": false,
+            "stock_entry_cutoff": "12:00:00",
+            "eod_close_stocks": false,
+            "swing_enabled": true,
+            "swing_rsi2_max": 5.0,
+            "swing_stop_pct": 0.1,
+            "swing_max_hold_days": 10,
+            "swing_entry_bars": 6,
+            "swing_position_size_pct": 0.1,
+            "swing_exit_mode": "eod",
+            "crypto_min_vol_ratio": 1.2,
+            "crypto_require_btc_uptrend": true,
+            "take_profit_r_mult": 3.0,
+            "trail_trigger_r": 1.5,
+            "trail_distance_r": 1.5,
+            "position_size_pct": 0.15,
+            "max_positions": 8,
+            "risk_per_trade_pct": 0.005,
+            "max_portfolio_risk_pct": 0.025,
+            "crypto_max_capital_pct": 0.3,
+            "fee_slippage_pct": 0.001,
+            "sec_fee_rate": 2.78e-05,
+            "finra_taf_per_share": 0.000166,
+            "finra_taf_cap": 8.3,
+            "starting_capital": 10000.0,
+            "max_hold_bars": null,
+            "leverage": 1.0,
+            "margin_call_loss": 0.9
+          },
+          "metrics": {
+            "by_strategy": {
+              "momentum": {
+                "trades": 67,
+                "avg_r": -0.13981693316585847,
+                "total_pnl": -213.61487288956323,
+                "win_rate": 34.32835820895522
+              },
+              "swing": {
+                "trades": 26,
+                "avg_r": 0.12274004433300284,
+                "total_pnl": 147.03812373463418,
+                "win_rate": 73.07692307692307
+              }
+            },
+            "trades": 93,
+            "win_rate": 45.16129032258064,
+            "total_pnl": -66.5767491549289,
+            "return_pct": -0.665767491549289,
+            "expectancy": -0.7158790231712785,
+            "avg_r": -0.06641390719843487,
+            "profit_factor": 0.9548220411617628,
+            "max_dd_pct": -8.322178736038301,
+            "mean_daily_pct": -0.01186220262115213,
+            "best_day_pct": 4.735927349912483,
+            "worst_day_pct": -1.8328230385705524,
+            "days_ge_5pct": 0,
+            "n_days": 39,
+            "exit_reasons": {
+              "stop_loss": 45,
+              "trail_stop": 13,
+              "take_profit": 10,
+              "swing_exit": 21,
+              "backtest_end": 4
+            },
+            "wins": 42,
+            "win_rate_ci95_low_pct": 35.43976135355486,
+            "win_rate_ci95_high_pct": 55.26669834913937
+          },
+          "eligible": false,
+          "rejection_reasons": [
+            "nonpositive_net_pnl",
+            "max_drawdown_exceeded",
+            "profit_factor_below_minimum",
+            "win_rate_below_minimum"
+          ],
+          "rank": null
+        }
+      ],
+      "selected_params": {
+        "entry_rsi_min": 55.0,
+        "entry_rsi_max": 70.0,
+        "entry_adx_min": 30.0,
+        "require_uptrend": true,
+        "require_atr_stop": true,
+        "stock_entry_cutoff": "12:00:00",
+        "eod_close_stocks": false,
+        "swing_enabled": true,
+        "swing_rsi2_max": 5.0,
+        "swing_stop_pct": 0.1,
+        "swing_max_hold_days": 10,
+        "swing_entry_bars": 6,
+        "swing_position_size_pct": 0.1,
+        "swing_exit_mode": "eod",
+        "crypto_min_vol_ratio": 1.2,
+        "crypto_require_btc_uptrend": true,
+        "take_profit_r_mult": 1.0,
+        "trail_trigger_r": 1.5,
+        "trail_distance_r": 1.5,
+        "position_size_pct": 0.15,
+        "max_positions": 8,
+        "risk_per_trade_pct": 0.005,
+        "max_portfolio_risk_pct": 0.025,
+        "crypto_max_capital_pct": 0.3,
+        "fee_slippage_pct": 0.001,
+        "sec_fee_rate": 2.78e-05,
+        "finra_taf_per_share": 0.000166,
+        "finra_taf_cap": 8.3,
+        "starting_capital": 10000.0,
+        "max_hold_bars": null,
+        "leverage": 1.0,
+        "margin_call_loss": 0.9
+      },
+      "selected_train_metrics": {
+        "by_strategy": {
+          "momentum": {
+            "trades": 46,
+            "avg_r": 0.2013241680694006,
+            "total_pnl": 301.8747371144369,
+            "win_rate": 63.04347826086957
+          },
+          "swing": {
+            "trades": 28,
+            "avg_r": 0.158410318565611,
+            "total_pnl": 167.85788845137947,
+            "win_rate": 75.0
+          }
+        },
+        "trades": 74,
+        "win_rate": 67.56756756756756,
+        "total_pnl": 469.7326255658164,
+        "return_pct": 4.697326255658164,
+        "expectancy": 6.347738183321844,
+        "avg_r": 0.18508649528418294,
+        "profit_factor": 1.6021540133423016,
+        "max_dd_pct": -2.4374426103846982,
+        "mean_daily_pct": 0.12007083453376208,
+        "best_day_pct": 3.1916430159192766,
+        "worst_day_pct": -1.4826721125440034,
+        "days_ge_5pct": 0,
+        "n_days": 39,
+        "exit_reasons": {
+          "take_profit": 32,
+          "stop_loss": 20,
+          "swing_exit": 20,
+          "backtest_end": 2
+        },
+        "wins": 50,
+        "win_rate_ci95_low_pct": 56.26529887491834,
+        "win_rate_ci95_high_pct": 77.13592509223565
+      },
+      "selected": {
+        "by_strategy": {
+          "swing": {
+            "trades": 5,
+            "avg_r": -0.19885095535752256,
+            "total_pnl": -50.11335234548583,
+            "win_rate": 40.0
+          }
+        },
+        "trades": 5,
+        "win_rate": 40.0,
+        "total_pnl": -50.11335234548583,
+        "return_pct": -0.4926363640438363,
+        "expectancy": -10.022670469097166,
+        "avg_r": -0.19885095535752256,
+        "profit_factor": 0.2988867821291529,
+        "max_dd_pct": -0.5486147995232565,
+        "mean_daily_pct": -0.04934762894824418,
+        "best_day_pct": 0.0,
+        "worst_day_pct": -0.20293673221352115,
+        "days_ge_5pct": 0,
+        "n_days": 10,
+        "exit_reasons": {
+          "swing_exit": 1,
+          "backtest_end": 4
+        },
+        "wins": 2,
+        "win_rate_ci95_low_pct": 11.762077423264783,
+        "win_rate_ci95_high_pct": 76.9275718723987
+      },
+      "baseline": {
+        "by_strategy": {
+          "swing": {
+            "trades": 5,
+            "avg_r": -0.19885095535752254,
+            "total_pnl": -49.8965973688812,
+            "win_rate": 40.0
+          }
+        },
+        "trades": 5,
+        "win_rate": 40.0,
+        "total_pnl": -49.8965973688812,
+        "return_pct": -0.49263636404383626,
+        "expectancy": -9.97931947377624,
+        "avg_r": -0.19885095535752254,
+        "profit_factor": 0.29888678212915293,
+        "max_dd_pct": -0.5486147995232579,
+        "mean_daily_pct": -0.04934762894824418,
+        "best_day_pct": 0.0,
+        "worst_day_pct": -0.20293673221352115,
+        "days_ge_5pct": 0,
+        "n_days": 10,
+        "exit_reasons": {
+          "swing_exit": 1,
+          "backtest_end": 4
+        },
+        "wins": 2,
+        "win_rate_ci95_low_pct": 11.762077423264783,
+        "win_rate_ci95_high_pct": 76.9275718723987
+      },
+      "fixed_size": {
+        "by_strategy": {
+          "swing": {
+            "trades": 5,
+            "avg_r": -0.19885095535752256,
+            "total_pnl": -102.70612788360522,
+            "win_rate": 40.0
+          }
+        },
+        "trades": 5,
+        "win_rate": 40.0,
+        "total_pnl": -102.70612788360522,
+        "return_pct": -1.0028471701730193,
+        "expectancy": -20.541225576721043,
+        "avg_r": -0.19885095535752256,
+        "profit_factor": 0.29886447099703317,
+        "max_dd_pct": -1.1160945964521019,
+        "mean_daily_pct": -0.1006335108567713,
+        "best_day_pct": 0.0,
+        "worst_day_pct": -0.415331031709143,
+        "days_ge_5pct": 0,
+        "n_days": 10,
+        "exit_reasons": {
+          "swing_exit": 1,
+          "backtest_end": 4
+        },
+        "wins": 2,
+        "win_rate_ci95_low_pct": 11.762077423264783,
+        "win_rate_ci95_high_pct": 76.9275718723987
+      }
+    },
+    {
+      "fold": 3,
+      "train_start": "2026-06-11",
+      "train_end_exclusive": "2026-08-21",
+      "test_start": "2026-08-21",
+      "test_end_exclusive": "2026-09-04",
+      "eligible_candidates": 4,
+      "candidate_train_results": [
+        {
+          "candidate_index": 0,
+          "params": {
+            "entry_rsi_min": 55.0,
+            "entry_rsi_max": 70.0,
+            "entry_adx_min": 30.0,
+            "require_uptrend": true,
+            "require_atr_stop": true,
+            "stock_entry_cutoff": "12:00:00",
+            "eod_close_stocks": false,
+            "swing_enabled": true,
+            "swing_rsi2_max": 5.0,
+            "swing_stop_pct": 0.1,
+            "swing_max_hold_days": 10,
+            "swing_entry_bars": 6,
+            "swing_position_size_pct": 0.1,
+            "swing_exit_mode": "eod",
+            "crypto_min_vol_ratio": 1.2,
+            "crypto_require_btc_uptrend": true,
+            "take_profit_r_mult": 0.5,
+            "trail_trigger_r": 1.5,
+            "trail_distance_r": 1.5,
+            "position_size_pct": 0.15,
+            "max_positions": 8,
+            "risk_per_trade_pct": 0.005,
+            "max_portfolio_risk_pct": 0.025,
+            "crypto_max_capital_pct": 0.3,
+            "fee_slippage_pct": 0.001,
+            "sec_fee_rate": 2.78e-05,
+            "finra_taf_per_share": 0.000166,
+            "finra_taf_cap": 8.3,
+            "starting_capital": 10000.0,
+            "max_hold_bars": null,
+            "leverage": 1.0,
+            "margin_call_loss": 0.9
+          },
+          "metrics": {
+            "by_strategy": {
+              "momentum": {
+                "trades": 76,
+                "avg_r": -0.01904799750303618,
+                "total_pnl": -39.07856112849284,
+                "win_rate": 72.36842105263158
+              },
+              "swing": {
+                "trades": 33,
+                "avg_r": 0.0888935894579535,
+                "total_pnl": 113.61898379281928,
+                "win_rate": 72.72727272727273
+              }
+            },
+            "trades": 109,
+            "win_rate": 72.47706422018348,
+            "total_pnl": 74.5404226643264,
+            "return_pct": 0.745404226643264,
+            "expectancy": 0.683857088663545,
+            "avg_r": 0.01363156552185061,
+            "profit_factor": 1.0772622029386743,
+            "max_dd_pct": -3.2356281321783675,
+            "mean_daily_pct": 0.01653314992865428,
+            "best_day_pct": 3.1642040135544836,
+            "worst_day_pct": -1.4826689280829308,
+            "days_ge_5pct": 0,
+            "n_days": 49,
+            "exit_reasons": {
+              "take_profit": 62,
+              "stop_loss": 24,
+              "swing_exit": 19,
+              "backtest_end": 4
+            },
+            "wins": 79,
+            "win_rate_ci95_low_pct": 63.43577958258896,
+            "win_rate_ci95_high_pct": 79.9879766432689
+          },
+          "eligible": false,
+          "rejection_reasons": [
+            "profit_factor_below_minimum"
+          ],
+          "rank": null
+        },
+        {
+          "candidate_index": 1,
+          "params": {
+            "entry_rsi_min": 55.0,
+            "entry_rsi_max": 70.0,
+            "entry_adx_min": 30.0,
+            "require_uptrend": true,
+            "require_atr_stop": false,
+            "stock_entry_cutoff": "12:00:00",
+            "eod_close_stocks": false,
+            "swing_enabled": true,
+            "swing_rsi2_max": 5.0,
+            "swing_stop_pct": 0.1,
+            "swing_max_hold_days": 10,
+            "swing_entry_bars": 6,
+            "swing_position_size_pct": 0.1,
+            "swing_exit_mode": "eod",
+            "crypto_min_vol_ratio": 1.2,
+            "crypto_require_btc_uptrend": true,
+            "take_profit_r_mult": 0.5,
+            "trail_trigger_r": 1.5,
+            "trail_distance_r": 1.5,
+            "position_size_pct": 0.15,
+            "max_positions": 8,
+            "risk_per_trade_pct": 0.005,
+            "max_portfolio_risk_pct": 0.025,
+            "crypto_max_capital_pct": 0.3,
+            "fee_slippage_pct": 0.001,
+            "sec_fee_rate": 2.78e-05,
+            "finra_taf_per_share": 0.000166,
+            "finra_taf_cap": 8.3,
+            "starting_capital": 10000.0,
+            "max_hold_bars": null,
+            "leverage": 1.0,
+            "margin_call_loss": 0.9
+          },
+          "metrics": {
+            "by_strategy": {
+              "momentum": {
+                "trades": 188,
+                "avg_r": -0.09116151768417115,
+                "total_pnl": -450.1449318450633,
+                "win_rate": 67.02127659574468
+              },
+              "swing": {
+                "trades": 35,
+                "avg_r": 0.1110922100700323,
+                "total_pnl": 103.25400115042143,
+                "win_rate": 74.28571428571429
+              }
+            },
+            "trades": 223,
+            "win_rate": 68.16143497757847,
+            "total_pnl": -346.89093069464195,
+            "return_pct": -3.4689093069464194,
+            "expectancy": -1.5555647116351656,
+            "avg_r": -0.05941765906804055,
+            "profit_factor": 0.8311472614048176,
+            "max_dd_pct": -6.27055617258736,
+            "mean_daily_pct": -0.0706128456871657,
+            "best_day_pct": 2.3492561068457096,
+            "worst_day_pct": -1.258698672881342,
+            "days_ge_5pct": 0,
+            "n_days": 49,
+            "exit_reasons": {
+              "take_profit": 135,
+              "stop_loss": 64,
+              "swing_exit": 19,
+              "backtest_end": 5
+            },
+            "wins": 152,
+            "win_rate_ci95_low_pct": 61.78384460591503,
+            "win_rate_ci95_high_pct": 73.92391376466841
+          },
+          "eligible": false,
+          "rejection_reasons": [
+            "nonpositive_net_pnl",
+            "max_drawdown_exceeded",
+            "profit_factor_below_minimum"
+          ],
+          "rank": null
+        },
+        {
+          "candidate_index": 2,
+          "params": {
+            "entry_rsi_min": 55.0,
+            "entry_rsi_max": 70.0,
+            "entry_adx_min": 30.0,
+            "require_uptrend": true,
+            "require_atr_stop": true,
+            "stock_entry_cutoff": "12:00:00",
+            "eod_close_stocks": false,
+            "swing_enabled": true,
+            "swing_rsi2_max": 5.0,
+            "swing_stop_pct": 0.1,
+            "swing_max_hold_days": 10,
+            "swing_entry_bars": 6,
+            "swing_position_size_pct": 0.1,
+            "swing_exit_mode": "eod",
+            "crypto_min_vol_ratio": 1.2,
+            "crypto_require_btc_uptrend": true,
+            "take_profit_r_mult": 1.0,
+            "trail_trigger_r": 1.5,
+            "trail_distance_r": 1.5,
+            "position_size_pct": 0.15,
+            "max_positions": 8,
+            "risk_per_trade_pct": 0.005,
+            "max_portfolio_risk_pct": 0.025,
+            "crypto_max_capital_pct": 0.3,
+            "fee_slippage_pct": 0.001,
+            "sec_fee_rate": 2.78e-05,
+            "finra_taf_per_share": 0.000166,
+            "finra_taf_cap": 8.3,
+            "starting_capital": 10000.0,
+            "max_hold_bars": null,
+            "leverage": 1.0,
+            "margin_call_loss": 0.9
+          },
+          "metrics": {
+            "by_strategy": {
+              "momentum": {
+                "trades": 46,
+                "avg_r": 0.2013241680694006,
+                "total_pnl": 301.8747371144369,
+                "win_rate": 63.04347826086957
+              },
+              "swing": {
+                "trades": 33,
+                "avg_r": 0.1160231489743857,
+                "total_pnl": 136.26796106290243,
+                "win_rate": 72.72727272727273
+              }
+            },
+            "trades": 79,
+            "win_rate": 67.08860759493672,
+            "total_pnl": 438.1426981773393,
+            "return_pct": 4.3814269817733935,
+            "expectancy": 5.546110103510624,
+            "avg_r": 0.16569209680186275,
+            "profit_factor": 1.5142601852692514,
+            "max_dd_pct": -2.4374426103846982,
+            "mean_daily_pct": 0.08941184886277666,
+            "best_day_pct": 3.1916430159192766,
+            "worst_day_pct": -1.4826721125440034,
+            "days_ge_5pct": 0,
+            "n_days": 49,
+            "exit_reasons": {
+              "take_profit": 32,
+              "stop_loss": 20,
+              "swing_exit": 23,
+              "backtest_end": 4
+            },
+            "wins": 53,
+            "win_rate_ci95_low_pct": 56.146576692359154,
+            "win_rate_ci95_high_pct": 76.44579961820298
+          },
+          "eligible": true,
+          "rejection_reasons": [],
+          "rank": 1
+        },
+        {
+          "candidate_index": 3,
+          "params": {
+            "entry_rsi_min": 55.0,
+            "entry_rsi_max": 70.0,
+            "entry_adx_min": 30.0,
+            "require_uptrend": true,
+            "require_atr_stop": false,
+            "stock_entry_cutoff": "12:00:00",
+            "eod_close_stocks": false,
+            "swing_enabled": true,
+            "swing_rsi2_max": 5.0,
+            "swing_stop_pct": 0.1,
+            "swing_max_hold_days": 10,
+            "swing_entry_bars": 6,
+            "swing_position_size_pct": 0.1,
+            "swing_exit_mode": "eod",
+            "crypto_min_vol_ratio": 1.2,
+            "crypto_require_btc_uptrend": true,
+            "take_profit_r_mult": 1.0,
+            "trail_trigger_r": 1.5,
+            "trail_distance_r": 1.5,
+            "position_size_pct": 0.15,
+            "max_positions": 8,
+            "risk_per_trade_pct": 0.005,
+            "max_portfolio_risk_pct": 0.025,
+            "crypto_max_capital_pct": 0.3,
+            "fee_slippage_pct": 0.001,
+            "sec_fee_rate": 2.78e-05,
+            "finra_taf_per_share": 0.000166,
+            "finra_taf_cap": 8.3,
+            "starting_capital": 10000.0,
+            "max_hold_bars": null,
+            "leverage": 1.0,
+            "margin_call_loss": 0.9
+          },
+          "metrics": {
+            "by_strategy": {
+              "momentum": {
+                "trades": 108,
+                "avg_r": 0.02151455385965892,
+                "total_pnl": 99.67262854106752,
+                "win_rate": 54.629629629629626
+              },
+              "swing": {
+                "trades": 32,
+                "avg_r": 0.1121363553575426,
+                "total_pnl": 147.10394322215885,
+                "win_rate": 71.875
+              }
+            },
+            "trades": 140,
+            "win_rate": 58.57142857142858,
+            "total_pnl": 246.77657176322637,
+            "return_pct": 2.4677657176322634,
+            "expectancy": 1.7626897983087597,
+            "avg_r": 0.0422281084877466,
+            "profit_factor": 1.1443297827416696,
+            "max_dd_pct": -5.146202623550514,
+            "mean_daily_pct": 0.05276607074500351,
+            "best_day_pct": 3.309397891659316,
+            "worst_day_pct": -1.301823442097827,
+            "days_ge_5pct": 0,
+            "n_days": 49,
+            "exit_reasons": {
+              "take_profit": 62,
+              "stop_loss": 50,
+              "swing_exit": 22,
+              "backtest_end": 6
+            },
+            "wins": 82,
+            "win_rate_ci95_low_pct": 50.289207618387344,
+            "win_rate_ci95_high_pct": 66.39582894670845
+          },
+          "eligible": false,
+          "rejection_reasons": [
+            "max_drawdown_exceeded",
+            "profit_factor_below_minimum"
+          ],
+          "rank": null
+        },
+        {
+          "candidate_index": 4,
+          "params": {
+            "entry_rsi_min": 55.0,
+            "entry_rsi_max": 70.0,
+            "entry_adx_min": 30.0,
+            "require_uptrend": true,
+            "require_atr_stop": true,
+            "stock_entry_cutoff": "12:00:00",
+            "eod_close_stocks": false,
+            "swing_enabled": true,
+            "swing_rsi2_max": 5.0,
+            "swing_stop_pct": 0.1,
+            "swing_max_hold_days": 10,
+            "swing_entry_bars": 6,
+            "swing_position_size_pct": 0.1,
+            "swing_exit_mode": "eod",
+            "crypto_min_vol_ratio": 1.2,
+            "crypto_require_btc_uptrend": true,
+            "take_profit_r_mult": 1.5,
+            "trail_trigger_r": 1.5,
+            "trail_distance_r": 1.5,
+            "position_size_pct": 0.15,
+            "max_positions": 8,
+            "risk_per_trade_pct": 0.005,
+            "max_portfolio_risk_pct": 0.025,
+            "crypto_max_capital_pct": 0.3,
+            "fee_slippage_pct": 0.001,
+            "sec_fee_rate": 2.78e-05,
+            "finra_taf_per_share": 0.000166,
+            "finra_taf_cap": 8.3,
+            "starting_capital": 10000.0,
+            "max_hold_bars": null,
+            "leverage": 1.0,
+            "margin_call_loss": 0.9
+          },
+          "metrics": {
+            "by_strategy": {
+              "momentum": {
+                "trades": 42,
+                "avg_r": 0.4523168546376133,
+                "total_pnl": 624.1400098416923,
+                "win_rate": 54.761904761904766
+              },
+              "swing": {
+                "trades": 33,
+                "avg_r": 0.14763202650442503,
+                "total_pnl": 168.50247161362796,
+                "win_rate": 72.72727272727273
+              }
+            },
+            "trades": 75,
+            "win_rate": 62.66666666666667,
+            "total_pnl": 792.6424814553205,
+            "return_pct": 7.926424814553205,
+            "expectancy": 10.568566419404274,
+            "avg_r": 0.3182555302590103,
+            "profit_factor": 1.8412453288858206,
+            "max_dd_pct": -2.4374454089439315,
+            "mean_daily_pct": 0.15864036684608585,
+            "best_day_pct": 3.538666603721863,
+            "worst_day_pct": -1.4826721047647373,
+            "days_ge_5pct": 0,
+            "n_days": 49,
+            "exit_reasons": {
+              "take_profit": 26,
+              "stop_loss": 22,
+              "swing_exit": 23,
+              "backtest_end": 4
+            },
+            "wins": 47,
+            "win_rate_ci95_low_pct": 51.3549651144567,
+            "win_rate_ci95_high_pct": 72.7440308759789
+          },
+          "eligible": true,
+          "rejection_reasons": [],
+          "rank": 2
+        },
+        {
+          "candidate_index": 5,
+          "params": {
+            "entry_rsi_min": 55.0,
+            "entry_rsi_max": 70.0,
+            "entry_adx_min": 30.0,
+            "require_uptrend": true,
+            "require_atr_stop": false,
+            "stock_entry_cutoff": "12:00:00",
+            "eod_close_stocks": false,
+            "swing_enabled": true,
+            "swing_rsi2_max": 5.0,
+            "swing_stop_pct": 0.1,
+            "swing_max_hold_days": 10,
+            "swing_entry_bars": 6,
+            "swing_position_size_pct": 0.1,
+            "swing_exit_mode": "eod",
+            "crypto_min_vol_ratio": 1.2,
+            "crypto_require_btc_uptrend": true,
+            "take_profit_r_mult": 1.5,
+            "trail_trigger_r": 1.5,
+            "trail_distance_r": 1.5,
+            "position_size_pct": 0.15,
+            "max_positions": 8,
+            "risk_per_trade_pct": 0.005,
+            "max_portfolio_risk_pct": 0.025,
+            "crypto_max_capital_pct": 0.3,
+            "fee_slippage_pct": 0.001,
+            "sec_fee_rate": 2.78e-05,
+            "finra_taf_per_share": 0.000166,
+            "finra_taf_cap": 8.3,
+            "starting_capital": 10000.0,
+            "max_hold_bars": null,
+            "leverage": 1.0,
+            "margin_call_loss": 0.9
+          },
+          "metrics": {
+            "by_strategy": {
+              "momentum": {
+                "trades": 91,
+                "avg_r": -0.025031038848268624,
+                "total_pnl": -100.57499457571122,
+                "win_rate": 42.857142857142854
+              },
+              "swing": {
+                "trades": 34,
+                "avg_r": 0.15854836799557812,
+                "total_pnl": 237.77272188803795,
+                "win_rate": 73.52941176470588
+              }
+            },
+            "trades": 125,
+            "win_rate": 51.2,
+            "total_pnl": 137.1977273123268,
+            "return_pct": 1.371977273123268,
+            "expectancy": 1.0975818184986144,
+            "avg_r": 0.024902559813257674,
+            "profit_factor": 1.070319432906708,
+            "max_dd_pct": -6.4890819488480105,
+            "mean_daily_pct": 0.031025680209848257,
+            "best_day_pct": 3.2208012067487912,
+            "worst_day_pct": -1.6086951275745554,
+            "days_ge_5pct": 0,
+            "n_days": 49,
+            "exit_reasons": {
+              "stop_loss": 53,
+              "take_profit": 41,
+              "swing_exit": 24,
+              "backtest_end": 7
+            },
+            "wins": 64,
+            "win_rate_ci95_low_pct": 42.53306690009912,
+            "win_rate_ci95_high_pct": 59.79537615500091
+          },
+          "eligible": false,
+          "rejection_reasons": [
+            "max_drawdown_exceeded",
+            "profit_factor_below_minimum",
+            "win_rate_below_minimum"
+          ],
+          "rank": null
+        },
+        {
+          "candidate_index": 6,
+          "params": {
+            "entry_rsi_min": 55.0,
+            "entry_rsi_max": 70.0,
+            "entry_adx_min": 30.0,
+            "require_uptrend": true,
+            "require_atr_stop": true,
+            "stock_entry_cutoff": "12:00:00",
+            "eod_close_stocks": false,
+            "swing_enabled": true,
+            "swing_rsi2_max": 5.0,
+            "swing_stop_pct": 0.1,
+            "swing_max_hold_days": 10,
+            "swing_entry_bars": 6,
+            "swing_position_size_pct": 0.1,
+            "swing_exit_mode": "eod",
+            "crypto_min_vol_ratio": 1.2,
+            "crypto_require_btc_uptrend": true,
+            "take_profit_r_mult": 2.0,
+            "trail_trigger_r": 1.5,
+            "trail_distance_r": 1.5,
+            "position_size_pct": 0.15,
+            "max_positions": 8,
+            "risk_per_trade_pct": 0.005,
+            "max_portfolio_risk_pct": 0.025,
+            "crypto_max_capital_pct": 0.3,
+            "fee_slippage_pct": 0.001,
+            "sec_fee_rate": 2.78e-05,
+            "finra_taf_per_share": 0.000166,
+            "finra_taf_cap": 8.3,
+            "starting_capital": 10000.0,
+            "max_hold_bars": null,
+            "leverage": 1.0,
+            "margin_call_loss": 0.9
+          },
+          "metrics": {
+            "by_strategy": {
+              "momentum": {
+                "trades": 37,
+                "avg_r": 0.585081287597687,
+                "total_pnl": 751.2654161948225,
+                "win_rate": 48.64864864864865
+              },
+              "swing": {
+                "trades": 31,
+                "avg_r": 0.08426051241023966,
+                "total_pnl": 128.436108481379,
+                "win_rate": 70.96774193548387
+              }
+            },
+            "trades": 68,
+            "win_rate": 58.82352941176471,
+            "total_pnl": 879.7015246762012,
+            "return_pct": 8.797015246762012,
+            "expectancy": 12.936787127591193,
+            "avg_r": 0.3567659342034095,
+            "profit_factor": 2.036539273304671,
+            "max_dd_pct": -2.4330783602204833,
+            "mean_daily_pct": 0.17508217554094696,
+            "best_day_pct": 3.3066528042082988,
+            "worst_day_pct": -1.482684243477228,
+            "days_ge_5pct": 0,
+            "n_days": 49,
+            "exit_reasons": {
+              "take_profit": 18,
+              "stop_loss": 19,
+              "trail_stop": 3,
+              "swing_exit": 24,
+              "backtest_end": 4
+            },
+            "wins": 40,
+            "win_rate_ci95_low_pct": 46.961466753105384,
+            "win_rate_ci95_high_pct": 69.7419802494816
+          },
+          "eligible": true,
+          "rejection_reasons": [],
+          "rank": 3
+        },
+        {
+          "candidate_index": 7,
+          "params": {
+            "entry_rsi_min": 55.0,
+            "entry_rsi_max": 70.0,
+            "entry_adx_min": 30.0,
+            "require_uptrend": true,
+            "require_atr_stop": false,
+            "stock_entry_cutoff": "12:00:00",
+            "eod_close_stocks": false,
+            "swing_enabled": true,
+            "swing_rsi2_max": 5.0,
+            "swing_stop_pct": 0.1,
+            "swing_max_hold_days": 10,
+            "swing_entry_bars": 6,
+            "swing_position_size_pct": 0.1,
+            "swing_exit_mode": "eod",
+            "crypto_min_vol_ratio": 1.2,
+            "crypto_require_btc_uptrend": true,
+            "take_profit_r_mult": 2.0,
+            "trail_trigger_r": 1.5,
+            "trail_distance_r": 1.5,
+            "position_size_pct": 0.15,
+            "max_positions": 8,
+            "risk_per_trade_pct": 0.005,
+            "max_portfolio_risk_pct": 0.025,
+            "crypto_max_capital_pct": 0.3,
+            "fee_slippage_pct": 0.001,
+            "sec_fee_rate": 2.78e-05,
+            "finra_taf_per_share": 0.000166,
+            "finra_taf_cap": 8.3,
+            "starting_capital": 10000.0,
+            "max_hold_bars": null,
+            "leverage": 1.0,
+            "margin_call_loss": 0.9
+          },
+          "metrics": {
+            "by_strategy": {
+              "momentum": {
+                "trades": 79,
+                "avg_r": 0.0041312334030667195,
+                "total_pnl": 161.28310618767833,
+                "win_rate": 39.24050632911392
+              },
+              "swing": {
+                "trades": 31,
+                "avg_r": 0.08337148867663526,
+                "total_pnl": 122.06963156905692,
+                "win_rate": 70.96774193548387
+              }
+            },
+            "trades": 110,
+            "win_rate": 48.18181818181818,
+            "total_pnl": 283.3527377567352,
+            "return_pct": 2.833527377567352,
+            "expectancy": 2.575933979606684,
+            "avg_r": 0.026462578071072405,
+            "profit_factor": 1.170112046923088,
+            "max_dd_pct": -5.797252256353152,
+            "mean_daily_pct": 0.061066674692093446,
+            "best_day_pct": 4.117440365569691,
+            "worst_day_pct": -1.3990016344424316,
+            "days_ge_5pct": 0,
+            "n_days": 49,
+            "exit_reasons": {
+              "stop_loss": 48,
+              "take_profit": 25,
+              "trail_stop": 6,
+              "swing_exit": 24,
+              "backtest_end": 7
+            },
+            "wins": 53,
+            "win_rate_ci95_low_pct": 39.064279126942544,
+            "win_rate_ci95_high_pct": 57.42206245595985
+          },
+          "eligible": false,
+          "rejection_reasons": [
+            "max_drawdown_exceeded",
+            "profit_factor_below_minimum",
+            "win_rate_below_minimum"
+          ],
+          "rank": null
+        },
+        {
+          "candidate_index": 8,
+          "params": {
+            "entry_rsi_min": 55.0,
+            "entry_rsi_max": 70.0,
+            "entry_adx_min": 30.0,
+            "require_uptrend": true,
+            "require_atr_stop": true,
+            "stock_entry_cutoff": "12:00:00",
+            "eod_close_stocks": false,
+            "swing_enabled": true,
+            "swing_rsi2_max": 5.0,
+            "swing_stop_pct": 0.1,
+            "swing_max_hold_days": 10,
+            "swing_entry_bars": 6,
+            "swing_position_size_pct": 0.1,
+            "swing_exit_mode": "eod",
+            "crypto_min_vol_ratio": 1.2,
+            "crypto_require_btc_uptrend": true,
+            "take_profit_r_mult": 3.0,
+            "trail_trigger_r": 1.5,
+            "trail_distance_r": 1.5,
+            "position_size_pct": 0.15,
+            "max_positions": 8,
+            "risk_per_trade_pct": 0.005,
+            "max_portfolio_risk_pct": 0.025,
+            "crypto_max_capital_pct": 0.3,
+            "fee_slippage_pct": 0.001,
+            "sec_fee_rate": 2.78e-05,
+            "finra_taf_per_share": 0.000166,
+            "finra_taf_cap": 8.3,
+            "starting_capital": 10000.0,
+            "max_hold_bars": null,
+            "leverage": 1.0,
+            "margin_call_loss": 0.9
+          },
+          "metrics": {
+            "by_strategy": {
+              "momentum": {
+                "trades": 34,
+                "avg_r": 0.6483123819811198,
+                "total_pnl": 764.5194729243025,
+                "win_rate": 47.05882352941176
+              },
+              "swing": {
+                "trades": 31,
+                "avg_r": 0.08426051241023969,
+                "total_pnl": 128.8204580476716,
+                "win_rate": 70.96774193548387
+              }
+            },
+            "trades": 65,
+            "win_rate": 58.46153846153847,
+            "total_pnl": 893.3399309719741,
+            "return_pct": 8.933399309719741,
+            "expectancy": 13.74369124572268,
+            "avg_r": 0.3793030288011615,
+            "profit_factor": 2.134995312013462,
+            "max_dd_pct": -2.72470869039183,
+            "mean_daily_pct": 0.17920513677245137,
+            "best_day_pct": 4.5427456232499,
+            "worst_day_pct": -1.6046482599248568,
+            "days_ge_5pct": 0,
+            "n_days": 49,
+            "exit_reasons": {
+              "trail_stop": 9,
+              "take_profit": 11,
+              "stop_loss": 17,
+              "swing_exit": 24,
+              "backtest_end": 4
+            },
+            "wins": 38,
+            "win_rate_ci95_low_pct": 46.33898487349736,
+            "win_rate_ci95_high_pct": 69.63975844257739
+          },
+          "eligible": true,
+          "rejection_reasons": [],
+          "rank": 4
+        },
+        {
+          "candidate_index": 9,
+          "params": {
+            "entry_rsi_min": 55.0,
+            "entry_rsi_max": 70.0,
+            "entry_adx_min": 30.0,
+            "require_uptrend": true,
+            "require_atr_stop": false,
+            "stock_entry_cutoff": "12:00:00",
+            "eod_close_stocks": false,
+            "swing_enabled": true,
+            "swing_rsi2_max": 5.0,
+            "swing_stop_pct": 0.1,
+            "swing_max_hold_days": 10,
+            "swing_entry_bars": 6,
+            "swing_position_size_pct": 0.1,
+            "swing_exit_mode": "eod",
+            "crypto_min_vol_ratio": 1.2,
+            "crypto_require_btc_uptrend": true,
+            "take_profit_r_mult": 3.0,
+            "trail_trigger_r": 1.5,
+            "trail_distance_r": 1.5,
+            "position_size_pct": 0.15,
+            "max_positions": 8,
+            "risk_per_trade_pct": 0.005,
+            "max_portfolio_risk_pct": 0.025,
+            "crypto_max_capital_pct": 0.3,
+            "fee_slippage_pct": 0.001,
+            "sec_fee_rate": 2.78e-05,
+            "finra_taf_per_share": 0.000166,
+            "finra_taf_cap": 8.3,
+            "starting_capital": 10000.0,
+            "max_hold_bars": null,
+            "leverage": 1.0,
+            "margin_call_loss": 0.9
+          },
+          "metrics": {
+            "by_strategy": {
+              "momentum": {
+                "trades": 75,
+                "avg_r": -0.11157531059489059,
+                "total_pnl": -151.64974794439357,
+                "win_rate": 33.33333333333333
+              },
+              "swing": {
+                "trades": 31,
+                "avg_r": 0.08337148867663526,
+                "total_pnl": 127.65699502340144,
+                "win_rate": 70.96774193548387
+              }
+            },
+            "trades": 106,
+            "win_rate": 44.339622641509436,
+            "total_pnl": -23.99275292099206,
+            "return_pct": -0.2399275292099206,
+            "expectancy": -0.22634672566973643,
+            "avg_r": -0.0545625674117085,
+            "profit_factor": 0.9855295634302628,
+            "max_dd_pct": -8.322178736038301,
+            "mean_daily_pct": -0.0006287931072662701,
+            "best_day_pct": 4.735927349912483,
+            "worst_day_pct": -1.8328230385705524,
+            "days_ge_5pct": 0,
+            "n_days": 49,
+            "exit_reasons": {
+              "stop_loss": 49,
+              "trail_stop": 13,
+              "take_profit": 13,
+              "swing_exit": 24,
+              "backtest_end": 7
+            },
+            "wins": 47,
+            "win_rate_ci95_low_pct": 35.24508136976131,
+            "win_rate_ci95_high_pct": 53.83008193484405
+          },
+          "eligible": false,
+          "rejection_reasons": [
+            "nonpositive_net_pnl",
+            "max_drawdown_exceeded",
+            "profit_factor_below_minimum",
+            "win_rate_below_minimum"
+          ],
+          "rank": null
+        }
+      ],
+      "selected_params": {
+        "entry_rsi_min": 55.0,
+        "entry_rsi_max": 70.0,
+        "entry_adx_min": 30.0,
+        "require_uptrend": true,
+        "require_atr_stop": true,
+        "stock_entry_cutoff": "12:00:00",
+        "eod_close_stocks": false,
+        "swing_enabled": true,
+        "swing_rsi2_max": 5.0,
+        "swing_stop_pct": 0.1,
+        "swing_max_hold_days": 10,
+        "swing_entry_bars": 6,
+        "swing_position_size_pct": 0.1,
+        "swing_exit_mode": "eod",
+        "crypto_min_vol_ratio": 1.2,
+        "crypto_require_btc_uptrend": true,
+        "take_profit_r_mult": 1.0,
+        "trail_trigger_r": 1.5,
+        "trail_distance_r": 1.5,
+        "position_size_pct": 0.15,
+        "max_positions": 8,
+        "risk_per_trade_pct": 0.005,
+        "max_portfolio_risk_pct": 0.025,
+        "crypto_max_capital_pct": 0.3,
+        "fee_slippage_pct": 0.001,
+        "sec_fee_rate": 2.78e-05,
+        "finra_taf_per_share": 0.000166,
+        "finra_taf_cap": 8.3,
+        "starting_capital": 10000.0,
+        "max_hold_bars": null,
+        "leverage": 1.0,
+        "margin_call_loss": 0.9
+      },
+      "selected_train_metrics": {
+        "by_strategy": {
+          "momentum": {
+            "trades": 46,
+            "avg_r": 0.2013241680694006,
+            "total_pnl": 301.8747371144369,
+            "win_rate": 63.04347826086957
+          },
+          "swing": {
+            "trades": 33,
+            "avg_r": 0.1160231489743857,
+            "total_pnl": 136.26796106290243,
+            "win_rate": 72.72727272727273
+          }
+        },
+        "trades": 79,
+        "win_rate": 67.08860759493672,
+        "total_pnl": 438.1426981773393,
+        "return_pct": 4.3814269817733935,
+        "expectancy": 5.546110103510624,
+        "avg_r": 0.16569209680186275,
+        "profit_factor": 1.5142601852692514,
+        "max_dd_pct": -2.4374426103846982,
+        "mean_daily_pct": 0.08941184886277666,
+        "best_day_pct": 3.1916430159192766,
+        "worst_day_pct": -1.4826721125440034,
+        "days_ge_5pct": 0,
+        "n_days": 49,
+        "exit_reasons": {
+          "take_profit": 32,
+          "stop_loss": 20,
+          "swing_exit": 23,
+          "backtest_end": 4
+        },
+        "wins": 53,
+        "win_rate_ci95_low_pct": 56.146576692359154,
+        "win_rate_ci95_high_pct": 76.44579961820298
+      },
+      "selected": {
+        "by_strategy": {
+          "momentum": {
+            "trades": 4,
+            "avg_r": 0.3860318165357106,
+            "total_pnl": 47.98791885816396,
+            "win_rate": 75.0
+          },
+          "swing": {
+            "trades": 16,
+            "avg_r": 0.07153983455610155,
+            "total_pnl": 48.02452110151651,
+            "win_rate": 75.0
+          }
+        },
+        "trades": 20,
+        "win_rate": 75.0,
+        "total_pnl": 96.01243995968046,
+        "return_pct": 0.9485173879778545,
+        "expectancy": 4.800621997984023,
+        "avg_r": 0.13443823095202337,
+        "profit_factor": 1.9080255023660733,
+        "max_dd_pct": -0.9201507533066918,
+        "mean_daily_pct": 0.09474350084333949,
+        "best_day_pct": 0.5622401547953793,
+        "worst_day_pct": -0.32797716352397366,
+        "days_ge_5pct": 0,
+        "n_days": 10,
+        "exit_reasons": {
+          "swing_exit": 9,
+          "take_profit": 3,
+          "stop_loss": 2,
+          "backtest_end": 6
+        },
+        "wins": 15,
+        "win_rate_ci95_low_pct": 53.1299122381256,
+        "win_rate_ci95_high_pct": 88.81382985923342
+      },
+      "baseline": {
+        "by_strategy": {
+          "momentum": {
+            "trades": 2,
+            "avg_r": 0.8574633103004281,
+            "total_pnl": 54.91916705141112,
+            "win_rate": 50.0
+          },
+          "swing": {
+            "trades": 16,
+            "avg_r": 0.07153983455610155,
+            "total_pnl": 47.84546109933912,
+            "win_rate": 75.0
+          }
+        },
+        "trades": 18,
+        "win_rate": 72.22222222222221,
+        "total_pnl": 102.76462815075024,
+        "return_pct": 1.0196332063688367,
+        "expectancy": 5.709146008375013,
+        "avg_r": 0.15886466519436007,
+        "profit_factor": 1.991764063389478,
+        "max_dd_pct": -1.1069493057222757,
+        "mean_daily_pct": 0.10197057993078684,
+        "best_day_pct": 0.5977681108397359,
+        "worst_day_pct": -0.32797716352396256,
+        "days_ge_5pct": 0,
+        "n_days": 10,
+        "exit_reasons": {
+          "swing_exit": 9,
+          "stop_loss": 2,
+          "take_profit": 1,
+          "backtest_end": 6
+        },
+        "wins": 13,
+        "win_rate_ci95_low_pct": 49.12734343970254,
+        "win_rate_ci95_high_pct": 87.500246620446
+      },
+      "fixed_size": {
+        "by_strategy": {
+          "momentum": {
+            "trades": 2,
+            "avg_r": 0.8574633103004281,
+            "total_pnl": 55.98082663916675,
+            "win_rate": 50.0
+          },
+          "swing": {
+            "trades": 19,
+            "avg_r": 0.10934401317261518,
+            "total_pnl": 215.5435660620837,
+            "win_rate": 78.94736842105263
+          }
+        },
+        "trades": 21,
+        "win_rate": 76.19047619047619,
+        "total_pnl": 271.52439270125046,
+        "return_pct": 2.6780861514025136,
+        "expectancy": 12.929732985773832,
+        "avg_r": 0.18059347004193074,
+        "profit_factor": 2.398342945761657,
+        "max_dd_pct": -1.8335385660044008,
+        "mean_daily_pct": 0.26686023671517844,
+        "best_day_pct": 1.5359840044002704,
+        "worst_day_pct": -0.87197147198248,
+        "days_ge_5pct": 0,
+        "n_days": 10,
+        "exit_reasons": {
+          "swing_exit": 10,
+          "stop_loss": 2,
+          "take_profit": 1,
+          "backtest_end": 8
+        },
+        "wins": 16,
+        "win_rate_ci95_low_pct": 54.90882631704924,
+        "win_rate_ci95_high_pct": 89.37198697736353
+      }
+    }
+  ],
+  "out_of_sample": {
+    "selected": {
+      "by_strategy": {
+        "momentum": {
+          "trades": 4,
+          "avg_r": 0.3860318165357106,
+          "total_pnl": 47.98791885816396,
+          "win_rate": 75.0
+        },
+        "swing": {
+          "trades": 32,
+          "avg_r": 0.11115135026393608,
+          "total_pnl": 170.39456688102064,
+          "win_rate": 71.875
+        }
+      },
+      "trades": 36,
+      "win_rate": 72.22222222222221,
+      "total_pnl": 218.3824857391846,
+      "return_pct": 2.183824857391846,
+      "expectancy": 6.066180159421794,
+      "avg_r": 0.14169362429413324,
+      "profit_factor": 2.2202152253191327,
+      "max_dd_pct": -1.7690229960535846,
+      "mean_daily_pct": 0.0744722559597603,
+      "best_day_pct": 3.409607344765986,
+      "worst_day_pct": -1.5890642846126846,
+      "days_ge_5pct": 0,
+      "n_days": 30,
+      "exit_reasons": {
+        "stop_loss": 3,
+        "take_profit": 5,
+        "swing_exit": 16,
+        "backtest_end": 12
+      },
+      "wins": 26,
+      "win_rate_ci95_low_pct": 56.00751000260289,
+      "win_rate_ci95_high_pct": 84.1516620598654
+    },
+    "baseline": {
+      "by_strategy": {
+        "momentum": {
+          "trades": 2,
+          "avg_r": 0.8574633103004281,
+          "total_pnl": 54.91916705141112,
+          "win_rate": 50.0
+        },
+        "swing": {
+          "trades": 31,
+          "avg_r": 0.06275980164562094,
+          "total_pnl": 126.43328158826297,
+          "win_rate": 70.96774193548387
+        }
+      },
+      "trades": 33,
+      "win_rate": 69.6969696969697,
+      "total_pnl": 181.3524486396741,
+      "return_pct": 1.813524486396741,
+      "expectancy": 5.495528746656791,
+      "avg_r": 0.11092365065500319,
+      "profit_factor": 2.027293991620727,
+      "max_dd_pct": -1.7690229960535846,
+      "mean_daily_pct": 0.06201615932139637,
+      "best_day_pct": 3.0083229656753696,
+      "worst_day_pct": -1.5890642846126846,
+      "days_ge_5pct": 0,
+      "n_days": 30,
+      "exit_reasons": {
+        "stop_loss": 3,
+        "swing_exit": 17,
+        "backtest_end": 12,
+        "take_profit": 1
+      },
+      "wins": 23,
+      "win_rate_ci95_low_pct": 52.661864854199436,
+      "win_rate_ci95_high_pct": 82.62446857594641
+    },
+    "fixed_size": {
+      "by_strategy": {
+        "momentum": {
+          "trades": 2,
+          "avg_r": 0.8574633103004281,
+          "total_pnl": 55.98082663916675,
+          "win_rate": 50.0
+        },
+        "swing": {
+          "trades": 36,
+          "avg_r": 0.09651649671846702,
+          "total_pnl": 354.2910652436559,
+          "win_rate": 75.0
+        }
+      },
+      "trades": 38,
+      "win_rate": 73.68421052631578,
+      "total_pnl": 410.2718918828227,
+      "return_pct": 4.102718918828227,
+      "expectancy": 10.79662873375849,
+      "avg_r": 0.13656632901225438,
+      "profit_factor": 1.919719599195963,
+      "max_dd_pct": -5.531363820666843,
+      "mean_daily_pct": 0.15158524740766546,
+      "best_day_pct": 8.694987344951489,
+      "worst_day_pct": -5.180698678317464,
+      "days_ge_5pct": 1,
+      "n_days": 30,
+      "exit_reasons": {
+        "stop_loss": 3,
+        "swing_exit": 20,
+        "backtest_end": 14,
+        "take_profit": 1
+      },
+      "wins": 28,
+      "win_rate_ci95_low_pct": 57.99115381253364,
+      "win_rate_ci95_high_pct": 85.02837874520186
+    }
+  },
+  "notes": [
+    "Selection ranks training candidates by win_rate_ci95_low_pct, then win_rate, then return_pct, then max_dd_pct (descending), subject to the exact stated selection constraints.",
+    "Win-rate intervals are descriptive per-trade binomial intervals assuming independence; correlated trades and strategy search can overstate confidence. They do not predict future win rates.",
+    "A cash fold means insufficient positive training evidence, not a proven edge.",
+    "fixed_size uses the same corrected simulator with both risk caps disabled.",
+    "Static present-day universe; survivorship bias is not eliminated.",
+    "Historical earnings exclusions are not replayed from OHLCV caches.",
+    "Slippage is modeled; crypto venue fees, funding and market impact are not.",
+    "Short, previously researched histories do not prove future profitability."
+  ],
+  "policy": {
+    "name": "High win rate with net-profit and loss limits",
+    "objective": "win_rate",
+    "min_trades": 50,
+    "min_win_rate": 55.0,
+    "min_profit_factor": 1.2,
+    "max_drawdown": 5.0,
+    "folds": 3,
+    "take_profit_r_multiples": [
+      0.5,
+      1.0,
+      1.5,
+      2.0,
+      3.0
+    ],
+    "atr_gate": "both",
+    "selection": "Rank the 95% Wilson lower bound of net winning trades on training data only. Keep current ADX and trailing settings fixed.",
+    "fallback": "Hold cash for each test block without a qualifying training candidate. Cash has no win rate.",
+    "promotion": "Do not automatically apply a training winner. Require at least 50 subsequent test trades, positive net profit, profit factor >= 1.2, win rate >= 55%, and drawdown <= 5%; then forward-test in paper trading.",
+    "execution": {
+      "max_notional_per_momentum_position_pct": 15,
+      "max_notional_per_swing_position_pct": 10,
+      "max_initial_loss_per_trade_pct": 0.5,
+      "max_aggregate_initial_loss_pct": 2.5,
+      "leverage": 1,
+      "allow_adding_to_existing_symbol": false,
+      "record_and_resolve_partial_fills": true
+    },
+    "limitations": "This is a research selection policy, not a forecast or automatic broker configuration. Confidence intervals assume independent trades; correlated trades and repeated searches weaken inference. Stops can fill beyond their levels."
+  },
+  "paper_testing_eligible": false,
+  "deployment_decision": "Insufficient test evidence: do not promote a replacement strategy.",
+  "data": {
+    "cache_date": "20260903",
+    "days_requested": 59,
+    "symbols": [
+      "AAPL",
+      "ABBV",
+      "AMAT",
+      "AMD",
+      "AMZN",
+      "ARM",
+      "AVGO",
+      "BAC",
+      "BIIB",
+      "BNTX",
+      "C",
+      "COIN",
+      "CVX",
+      "DIS",
+      "GOOGL",
+      "GS",
+      "HAL",
+      "HOOD",
+      "INTC",
+      "IWM",
+      "JPM",
+      "KLAC",
+      "LCID",
+      "LRCX",
+      "LYFT",
+      "META",
+      "MRNA",
+      "MRVL",
+      "MS",
+      "MSFT",
+      "MSTR",
+      "MU",
+      "NFLX",
+      "NKE",
+      "NVDA",
+      "OXY",
+      "PFE",
+      "PINS",
+      "PLTR",
+      "QCOM",
+      "QQQ",
+      "RBLX",
+      "RIVN",
+      "SBUX",
+      "SCHW",
+      "SLB",
+      "SMCI",
+      "SNAP",
+      "SOXL",
+      "SPXL",
+      "SPY",
+      "TECL",
+      "TNA",
+      "TQQQ",
+      "TSLA",
+      "UBER",
+      "UDOW",
+      "UPRO",
+      "UVXY",
+      "WFC",
+      "XOM"
+    ],
+    "missing_symbols": [],
+    "first_bar": "2026-06-11 09:30:00-04:00",
+    "last_bar": "2026-09-03 13:50:00-04:00",
+    "coverage": {
+      "AAPL": {
+        "bars": 4577,
+        "first_bar": "2026-06-11 09:30:00-04:00",
+        "last_bar": "2026-09-03 13:50:00-04:00"
+      },
+      "ABBV": {
+        "bars": 4577,
+        "first_bar": "2026-06-11 09:30:00-04:00",
+        "last_bar": "2026-09-03 13:50:00-04:00"
+      },
+      "AMAT": {
+        "bars": 4577,
+        "first_bar": "2026-06-11 09:30:00-04:00",
+        "last_bar": "2026-09-03 13:50:00-04:00"
+      },
+      "AMD": {
+        "bars": 4577,
+        "first_bar": "2026-06-11 09:30:00-04:00",
+        "last_bar": "2026-09-03 13:50:00-04:00"
+      },
+      "AMZN": {
+        "bars": 4577,
+        "first_bar": "2026-06-11 09:30:00-04:00",
+        "last_bar": "2026-09-03 13:50:00-04:00"
+      },
+      "ARM": {
+        "bars": 4577,
+        "first_bar": "2026-06-11 09:30:00-04:00",
+        "last_bar": "2026-09-03 13:50:00-04:00"
+      },
+      "AVGO": {
+        "bars": 4577,
+        "first_bar": "2026-06-11 09:30:00-04:00",
+        "last_bar": "2026-09-03 13:50:00-04:00"
+      },
+      "BAC": {
+        "bars": 4577,
+        "first_bar": "2026-06-11 09:30:00-04:00",
+        "last_bar": "2026-09-03 13:50:00-04:00"
+      },
+      "BIIB": {
+        "bars": 4534,
+        "first_bar": "2026-06-11 09:30:00-04:00",
+        "last_bar": "2026-09-03 13:45:00-04:00"
+      },
+      "BNTX": {
+        "bars": 4525,
+        "first_bar": "2026-06-11 09:30:00-04:00",
+        "last_bar": "2026-09-03 13:45:00-04:00"
+      },
+      "C": {
+        "bars": 4577,
+        "first_bar": "2026-06-11 09:30:00-04:00",
+        "last_bar": "2026-09-03 13:50:00-04:00"
+      },
+      "COIN": {
+        "bars": 4577,
+        "first_bar": "2026-06-11 09:30:00-04:00",
+        "last_bar": "2026-09-03 13:50:00-04:00"
+      },
+      "CVX": {
+        "bars": 4577,
+        "first_bar": "2026-06-11 09:30:00-04:00",
+        "last_bar": "2026-09-03 13:50:00-04:00"
+      },
+      "DIS": {
+        "bars": 4577,
+        "first_bar": "2026-06-11 09:30:00-04:00",
+        "last_bar": "2026-09-03 13:50:00-04:00"
+      },
+      "GOOGL": {
+        "bars": 4577,
+        "first_bar": "2026-06-11 09:30:00-04:00",
+        "last_bar": "2026-09-03 13:50:00-04:00"
+      },
+      "GS": {
+        "bars": 4577,
+        "first_bar": "2026-06-11 09:30:00-04:00",
+        "last_bar": "2026-09-03 13:50:00-04:00"
+      },
+      "HAL": {
+        "bars": 4577,
+        "first_bar": "2026-06-11 09:30:00-04:00",
+        "last_bar": "2026-09-03 13:50:00-04:00"
+      },
+      "HOOD": {
+        "bars": 4577,
+        "first_bar": "2026-06-11 09:30:00-04:00",
+        "last_bar": "2026-09-03 13:50:00-04:00"
+      },
+      "INTC": {
+        "bars": 4577,
+        "first_bar": "2026-06-11 09:30:00-04:00",
+        "last_bar": "2026-09-03 13:50:00-04:00"
+      },
+      "IWM": {
+        "bars": 4577,
+        "first_bar": "2026-06-11 09:30:00-04:00",
+        "last_bar": "2026-09-03 13:50:00-04:00"
+      },
+      "JPM": {
+        "bars": 4577,
+        "first_bar": "2026-06-11 09:30:00-04:00",
+        "last_bar": "2026-09-03 13:50:00-04:00"
+      },
+      "KLAC": {
+        "bars": 4577,
+        "first_bar": "2026-06-11 09:30:00-04:00",
+        "last_bar": "2026-09-03 13:50:00-04:00"
+      },
+      "LCID": {
+        "bars": 4570,
+        "first_bar": "2026-06-11 09:30:00-04:00",
+        "last_bar": "2026-09-03 13:50:00-04:00"
+      },
+      "LRCX": {
+        "bars": 4577,
+        "first_bar": "2026-06-11 09:30:00-04:00",
+        "last_bar": "2026-09-03 13:50:00-04:00"
+      },
+      "LYFT": {
+        "bars": 4577,
+        "first_bar": "2026-06-11 09:30:00-04:00",
+        "last_bar": "2026-09-03 13:50:00-04:00"
+      },
+      "META": {
+        "bars": 4577,
+        "first_bar": "2026-06-11 09:30:00-04:00",
+        "last_bar": "2026-09-03 13:50:00-04:00"
+      },
+      "MRNA": {
+        "bars": 4577,
+        "first_bar": "2026-06-11 09:30:00-04:00",
+        "last_bar": "2026-09-03 13:50:00-04:00"
+      },
+      "MRVL": {
+        "bars": 4577,
+        "first_bar": "2026-06-11 09:30:00-04:00",
+        "last_bar": "2026-09-03 13:50:00-04:00"
+      },
+      "MS": {
+        "bars": 4577,
+        "first_bar": "2026-06-11 09:30:00-04:00",
+        "last_bar": "2026-09-03 13:50:00-04:00"
+      },
+      "MSFT": {
+        "bars": 4577,
+        "first_bar": "2026-06-11 09:30:00-04:00",
+        "last_bar": "2026-09-03 13:50:00-04:00"
+      },
+      "MSTR": {
+        "bars": 4577,
+        "first_bar": "2026-06-11 09:30:00-04:00",
+        "last_bar": "2026-09-03 13:50:00-04:00"
+      },
+      "MU": {
+        "bars": 4577,
+        "first_bar": "2026-06-11 09:30:00-04:00",
+        "last_bar": "2026-09-03 13:50:00-04:00"
+      },
+      "NFLX": {
+        "bars": 4577,
+        "first_bar": "2026-06-11 09:30:00-04:00",
+        "last_bar": "2026-09-03 13:50:00-04:00"
+      },
+      "NKE": {
+        "bars": 4577,
+        "first_bar": "2026-06-11 09:30:00-04:00",
+        "last_bar": "2026-09-03 13:50:00-04:00"
+      },
+      "NVDA": {
+        "bars": 4577,
+        "first_bar": "2026-06-11 09:30:00-04:00",
+        "last_bar": "2026-09-03 13:50:00-04:00"
+      },
+      "OXY": {
+        "bars": 4577,
+        "first_bar": "2026-06-11 09:30:00-04:00",
+        "last_bar": "2026-09-03 13:50:00-04:00"
+      },
+      "PFE": {
+        "bars": 4577,
+        "first_bar": "2026-06-11 09:30:00-04:00",
+        "last_bar": "2026-09-03 13:50:00-04:00"
+      },
+      "PINS": {
+        "bars": 4577,
+        "first_bar": "2026-06-11 09:30:00-04:00",
+        "last_bar": "2026-09-03 13:50:00-04:00"
+      },
+      "PLTR": {
+        "bars": 4577,
+        "first_bar": "2026-06-11 09:30:00-04:00",
+        "last_bar": "2026-09-03 13:50:00-04:00"
+      },
+      "QCOM": {
+        "bars": 4577,
+        "first_bar": "2026-06-11 09:30:00-04:00",
+        "last_bar": "2026-09-03 13:50:00-04:00"
+      },
+      "QQQ": {
+        "bars": 4577,
+        "first_bar": "2026-06-11 09:30:00-04:00",
+        "last_bar": "2026-09-03 13:50:00-04:00"
+      },
+      "RBLX": {
+        "bars": 4577,
+        "first_bar": "2026-06-11 09:30:00-04:00",
+        "last_bar": "2026-09-03 13:50:00-04:00"
+      },
+      "RIVN": {
+        "bars": 4577,
+        "first_bar": "2026-06-11 09:30:00-04:00",
+        "last_bar": "2026-09-03 13:50:00-04:00"
+      },
+      "SBUX": {
+        "bars": 4577,
+        "first_bar": "2026-06-11 09:30:00-04:00",
+        "last_bar": "2026-09-03 13:50:00-04:00"
+      },
+      "SCHW": {
+        "bars": 4577,
+        "first_bar": "2026-06-11 09:30:00-04:00",
+        "last_bar": "2026-09-03 13:50:00-04:00"
+      },
+      "SLB": {
+        "bars": 4577,
+        "first_bar": "2026-06-11 09:30:00-04:00",
+        "last_bar": "2026-09-03 13:50:00-04:00"
+      },
+      "SMCI": {
+        "bars": 4577,
+        "first_bar": "2026-06-11 09:30:00-04:00",
+        "last_bar": "2026-09-03 13:50:00-04:00"
+      },
+      "SNAP": {
+        "bars": 4577,
+        "first_bar": "2026-06-11 09:30:00-04:00",
+        "last_bar": "2026-09-03 13:50:00-04:00"
+      },
+      "SOXL": {
+        "bars": 4577,
+        "first_bar": "2026-06-11 09:30:00-04:00",
+        "last_bar": "2026-09-03 13:50:00-04:00"
+      },
+      "SPXL": {
+        "bars": 4576,
+        "first_bar": "2026-06-11 09:30:00-04:00",
+        "last_bar": "2026-09-03 13:45:00-04:00"
+      },
+      "SPY": {
+        "bars": 4577,
+        "first_bar": "2026-06-11 09:30:00-04:00",
+        "last_bar": "2026-09-03 13:50:00-04:00"
+      },
+      "TECL": {
+        "bars": 4565,
+        "first_bar": "2026-06-11 09:30:00-04:00",
+        "last_bar": "2026-09-03 13:50:00-04:00"
+      },
+      "TNA": {
+        "bars": 4576,
+        "first_bar": "2026-06-11 09:30:00-04:00",
+        "last_bar": "2026-09-03 13:45:00-04:00"
+      },
+      "TQQQ": {
+        "bars": 4577,
+        "first_bar": "2026-06-11 09:30:00-04:00",
+        "last_bar": "2026-09-03 13:50:00-04:00"
+      },
+      "TSLA": {
+        "bars": 4577,
+        "first_bar": "2026-06-11 09:30:00-04:00",
+        "last_bar": "2026-09-03 13:50:00-04:00"
+      },
+      "UBER": {
+        "bars": 4577,
+        "first_bar": "2026-06-11 09:30:00-04:00",
+        "last_bar": "2026-09-03 13:50:00-04:00"
+      },
+      "UDOW": {
+        "bars": 4576,
+        "first_bar": "2026-06-11 09:30:00-04:00",
+        "last_bar": "2026-09-03 13:50:00-04:00"
+      },
+      "UPRO": {
+        "bars": 4577,
+        "first_bar": "2026-06-11 09:30:00-04:00",
+        "last_bar": "2026-09-03 13:50:00-04:00"
+      },
+      "UVXY": {
+        "bars": 4577,
+        "first_bar": "2026-06-11 09:30:00-04:00",
+        "last_bar": "2026-09-03 13:50:00-04:00"
+      },
+      "WFC": {
+        "bars": 4577,
+        "first_bar": "2026-06-11 09:30:00-04:00",
+        "last_bar": "2026-09-03 13:50:00-04:00"
+      },
+      "XOM": {
+        "bars": 4577,
+        "first_bar": "2026-06-11 09:30:00-04:00",
+        "last_bar": "2026-09-03 13:50:00-04:00"
+      }
+    }
+  },
+  "code_version": "2026-09-15",
+  "signal_config": {
+    "STOP_LOSS_PCT": 0.02,
+    "ATR_GATE_MULT": 0.7,
+    "CRYPTO_BREAKOUT_BARS": 96,
+    "RSI_PERIOD": 14,
+    "EMA_FAST": 9,
+    "EMA_MID": 21,
+    "EMA_SLOW": 50,
+    "ATR_PERIOD": 14,
+    "ADX_PERIOD": 14,
+    "MACD_FAST": 12,
+    "MACD_SLOW": 26,
+    "MACD_SIGNAL_PERIOD": 9,
+    "BB_PERIOD": 20,
+    "BB_STD": 2.0,
+    "VOLUME_LOOKBACK": 20,
+    "MIN_PRICE": 5.0,
+    "MIN_AVG_DAILY_VOLUME": 500000,
+    "MAX_DATA_AGE_MINUTES": 15
+  }
+}

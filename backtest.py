@@ -52,9 +52,19 @@ def main():
     assets.add_argument("--stocks-only", action="store_true")
     assets.add_argument("--crypto-only", action="store_true")
     p.add_argument("--walk-forward", action="store_true", help="Select on earlier data and evaluate next blocks")
+    p.add_argument("--policy", choices=("high-win-rate",),
+                   help="Use the risk-constrained high-win-rate research policy (implies walk-forward)")
     p.add_argument("--folds", type=int, default=3)
     p.add_argument("--min-trades", type=int, default=20, help="Minimum train trades before selecting a candidate")
     p.add_argument("--max-drawdown", type=float, default=10.0, help="Maximum train drawdown percent")
+    p.add_argument("--objective", choices=("return", "win_rate"), default="return",
+                   help="Walk-forward ranking: net return or conservative net win-rate estimate")
+    p.add_argument("--min-profit-factor", type=float, default=1.0,
+                   help="Minimum training gross profits / gross losses, after modeled costs")
+    p.add_argument("--min-win-rate", type=float, default=0.0,
+                   help="Minimum training percentage of trades profitable after costs")
+    p.add_argument("--atr-gate", choices=("configured", "on", "off", "both"), default="configured",
+                   help="Stock ATR entry gate; 'both' compares enabled/disabled without changing stop width")
     p.add_argument("--cache-date", help="Replay a trusted local YYYYMMDD snapshot without network")
     p.add_argument("--report", type=Path, help="Write a reproducible JSON validation report")
     p.add_argument("--sweep", action="store_true", help="Run a parameter grid")
@@ -74,6 +84,21 @@ def main():
                    help="Disable the RSI(2) swing entry family (momentum only)")
     p.add_argument("--top", type=int, default=15, help="Rows to show in sweep table")
     args = p.parse_args()
+    policy = None
+    if args.policy:
+        policy = json.loads((Path(__file__).parent / "policies" / f"{args.policy}.json").read_text())
+        args.walk_forward = True
+        args.objective = policy["objective"]
+        # Explicit CLI overrides are retained and recorded in the report.
+        supplied = {arg.split("=", 1)[0] for arg in sys.argv[1:] if arg.startswith("--")}
+        for option, field in (("--min-trades", "min_trades"), ("--min-win-rate", "min_win_rate"),
+                              ("--min-profit-factor", "min_profit_factor"),
+                              ("--max-drawdown", "max_drawdown"), ("--folds", "folds"),
+                              ("--atr-gate", "atr_gate")):
+            if option not in supplied:
+                setattr(args, field, policy[field])
+        if args.tp is None:
+            args.tp = policy["take_profit_r_multiples"]
     if args.cache_date:
         try:
             datetime.strptime(args.cache_date, "%Y%m%d")
@@ -83,6 +108,12 @@ def main():
         p.error("--cache-date cannot be combined with --refresh")
     if args.report and not args.walk_forward:
         p.error("--report requires --walk-forward")
+    if args.objective != "return" and not args.walk_forward:
+        p.error("--objective win_rate requires --walk-forward")
+    if args.atr_gate == "both" and not (args.walk_forward or args.sweep):
+        p.error("--atr-gate both requires --walk-forward or --sweep")
+    if not 1 <= args.min_profit_factor < float("inf") or not 0 <= args.min_win_rate <= 100:
+        p.error("Require finite min-profit-factor >= 1 and min-win-rate in [0,100]")
     if args.folds < 1 or args.min_trades < 1 or not 0 < args.max_drawdown < 100:
         p.error("Require positive folds/min-trades and max-drawdown in (0,100)")
 
@@ -132,28 +163,56 @@ def main():
     if args.sweep or args.walk_forward:
         triggers = args.trigger or ([config.PROFIT_TRAIL_TRIGGER_R] if args.walk_forward else [1.0, 1.5, 99.0])
         distances = args.distance or ([config.PROFIT_TRAIL_DISTANCE_R] if args.walk_forward else [1.0, 1.5])
-        tps = args.tp or [2.0, 3.0, 6.0]
-        adxs = args.adx or ([config.ENTRY_ADX_MIN] if not stocks else [25.0, 30.0, 35.0])
+        tps = args.tp or ([0.5, 1.0, 1.5, 2.0, 3.0] if args.objective == "win_rate"
+                         else [2.0, 3.0, 6.0])
+        adxs = args.adx or ([config.ENTRY_ADX_MIN] if policy or not stocks else [25.0, 30.0, 35.0])
     else:
         triggers = args.trigger or [config.PROFIT_TRAIL_TRIGGER_R]
         distances = args.distance or [config.PROFIT_TRAIL_DISTANCE_R]
         tps = args.tp or [config.TAKE_PROFIT_R_MULT]
         adxs = args.adx or [config.ENTRY_ADX_MIN]
 
-    grid = list(itertools.product(adxs, tps, triggers, distances))
+    gates = {"configured": [config.REQUIRE_ATR_STOP], "on": [True],
+             "off": [False], "both": [True, False]}[args.atr_gate]
+    grid = list(itertools.product(adxs, tps, triggers, distances, gates))
     baseline = SimParams(require_uptrend=config.REQUIRE_DAILY_UPTREND and not args.no_regime,
+                         eod_close_stocks=config.EOD_CLOSE_STOCKS or args.eod_close,
+                         swing_enabled=config.SWING_ENABLED and not args.no_swing,
                          leverage=config.LEVERAGE, margin_call_loss=config.MARGIN_CALL_LOSS)
+    if policy:
+        limits = policy["execution"]
+        def risk_cap(configured, key):
+            cap = limits[key] / 100
+            return min(configured, cap) if configured > 0 else cap
+        baseline = replace(
+            baseline, leverage=limits["leverage"],
+            position_size_pct=min(baseline.position_size_pct, limits["max_notional_per_momentum_position_pct"] / 100),
+            swing_position_size_pct=min(baseline.swing_position_size_pct, limits["max_notional_per_swing_position_pct"] / 100),
+            risk_per_trade_pct=risk_cap(baseline.risk_per_trade_pct, "max_initial_loss_per_trade_pct"),
+            max_portfolio_risk_pct=risk_cap(baseline.max_portfolio_risk_pct, "max_aggregate_initial_loss_pct"),
+        )
     if args.walk_forward:
         from src.validation import walk_forward, json_safe
         candidates = [replace(baseline, entry_adx_min=adx, take_profit_r_mult=tp,
-                              trail_trigger_r=trig, trail_distance_r=dist)
-                      for adx, tp, trig, dist in grid]
+                              trail_trigger_r=trig, trail_distance_r=dist, require_atr_stop=gate)
+                      for adx, tp, trig, dist, gate in grid]
         try:
             report = walk_forward(frames, candidates, baseline, folds=args.folds,
                                   min_trades=args.min_trades, max_drawdown_pct=args.max_drawdown,
+                                  objective=args.objective, min_profit_factor=args.min_profit_factor,
+                                  min_win_rate=args.min_win_rate,
                                   progress=lambda message: console.print(f"[dim]{message}[/dim]"))
         except ValueError as exc:
             p.error(str(exc))
+        if policy:
+            report["policy"] = policy
+            m = report["out_of_sample"]["selected"]
+            qualifies = (m["trades"] >= 50 and m["total_pnl"] > 0 and m["profit_factor"] >= 1.2
+                         and m["win_rate"] >= 55 and m["max_dd_pct"] >= -5)
+            report["paper_testing_eligible"] = qualifies
+            report["deployment_decision"] = (
+                "Eligible for forward paper testing; settings are not automatically applied."
+                if qualifies else "Insufficient test evidence: do not promote a replacement strategy.")
         report["data"] = {"cache_date": args.cache_date, "days_requested": args.days,
                           "symbols": sorted(frames),
                           "missing_symbols": sorted(set(stocks + crypto) - set(frames)),
@@ -161,7 +220,7 @@ def main():
                           "last_bar": str(max(t for f in frames.values() for t in f.ts))}
         report["code_version"] = config.VERSION
         report["signal_config"] = {name: getattr(config, name) for name in (
-            "STOP_LOSS_PCT", "CRYPTO_BREAKOUT_BARS", "RSI_PERIOD", "EMA_FAST", "EMA_MID",
+            "STOP_LOSS_PCT", "ATR_GATE_MULT", "CRYPTO_BREAKOUT_BARS", "RSI_PERIOD", "EMA_FAST", "EMA_MID",
             "EMA_SLOW", "ATR_PERIOD", "ADX_PERIOD", "MACD_FAST", "MACD_SLOW",
             "MACD_SIGNAL_PERIOD", "BB_PERIOD", "BB_STD", "VOLUME_LOOKBACK",
             "MIN_PRICE", "MIN_AVG_DAILY_VOLUME", "MAX_DATA_AGE_MINUTES")}
@@ -171,7 +230,8 @@ def main():
         }
         for name, metrics in report["out_of_sample"].items():
             console.print(f"{name}: {metrics['trades']} trades, return {metrics['return_pct']:+.2f}%, "
-                          f"drawdown {metrics['max_dd_pct']:.2f}%, net R {metrics['avg_r']:+.3f}")
+                          f"win rate {metrics['win_rate']:.1f}%, drawdown {metrics['max_dd_pct']:.2f}%, "
+                          f"net R {metrics['avg_r']:+.3f}")
         for fold in report["folds"]:
             choice = "CASH" if fold["selected_params"] is None else "trained candidate"
             console.print(f"Fold {fold['fold']}: {fold['test_start']} to {fold['test_end_exclusive']} "
@@ -184,12 +244,11 @@ def main():
             console.print(f"Report: {args.report.resolve()}")
         return
     results = []
-    for n, (adx, tp, trig, dist) in enumerate(grid, 1):
+    for n, (adx, tp, trig, dist, gate) in enumerate(grid, 1):
         params = replace(baseline, entry_adx_min=adx, take_profit_r_mult=tp,
                            trail_trigger_r=trig, trail_distance_r=dist,
-                           require_uptrend=not args.no_regime,
-                           eod_close_stocks=args.eod_close,
-                           swing_enabled=not args.no_swing)
+                           require_atr_stop=gate,
+                           require_uptrend=baseline.require_uptrend)
         if len(grid) > 1:
             console.print(f"[dim]  {n}/{len(grid)}  {escape(params.label())}[/dim]")
         res = simulate(frames, params)
@@ -206,7 +265,7 @@ def main():
     tbl = Table(title=f"Parameter sweep — top {min(args.top, len(results))} "
                       f"of {len(results)} by expectancy/trade",
                 box=box.SIMPLE_HEAVY)
-    for col in ("ADX>", "TP (R)", "Trig (R)", "Dist (R)", "Trades",
+    for col in ("ADX>", "TP (R)", "Trig (R)", "Dist (R)", "ATR gate", "Trades",
                 "Win %", "PnL $", "Ret %", "Exp $/tr", "Avg R", "PF", "MaxDD %"):
         tbl.add_column(col, justify="right")
     for params, _res, m in results[:args.top]:
@@ -214,6 +273,7 @@ def main():
         tbl.add_row(
             f"{params.entry_adx_min:g}", f"{params.take_profit_r_mult:g}",
             f"{params.trail_trigger_r:g}", f"{params.trail_distance_r:g}",
+            "on" if params.require_atr_stop else "off",
             str(m["trades"]), f"{m['win_rate']:.0f}",
             f"{m['total_pnl']:+,.0f}", f"{m['return_pct']:+.1f}",
             f"{m['expectancy']:+.2f}", f"{m['avg_r']:+.2f}",

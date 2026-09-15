@@ -25,7 +25,7 @@ def _env(name: str, default: str) -> str:
 # Deploy stamp — bump when cutting a release (shown at bot startup, in the
 # dashboard header, and in /api/status) so "which code is running?" is
 # always answerable at a glance.
-VERSION = "2026-09-03"
+VERSION = "2026-09-15"
 
 # --- Capital & Risk ---
 # Historical research below used the older simulator. Its entry-bar exit,

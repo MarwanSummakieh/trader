@@ -1,5 +1,29 @@
 # Patch Notes
 
+## 2026-09-15 — Win-rate policy and execution recovery
+
+- Added `backtest.py --policy high-win-rate`: train-only Wilson win-rate
+  ranking with minimum trade count, net profitability, profit factor and
+  drawdown constraints. Reports contain every rejection and frozen fold choice.
+- Corrected swing/overnight simulation: removed duplicate exit processing,
+  restored next-open then intrabar ordering, honored EOD configuration,
+  enforced entry freshness/windows, and restored strategy-specific risk sizing.
+- Restored live risk-based quantities and immutable initial stop risk while
+  retaining swing strategy tags in existing ledgers.
+- Canceled entries with executed shares remain tracked for liquidation;
+  unresolved broker exposure prevents duplicate entries. Monitoring precedes
+  scans, entry windows are rechecked before submission, and swing exit levels
+  survive empty afternoon scans within their Eastern-time session.
+- The corrected three-fold research selected a 1R target each time, with
+  72.22% wins and +2.18% return across 36 test trades. This is below the
+  required 50 test trades; no replacement settings are automatically promoted.
+  See [the report](reports/high-win-rate-policy.md). Earlier research figures
+  require recomputation with this simulator.
+- Read-only diagnosis found three AMAT shares in the paper broker versus two
+  in the dashboard. A canceled partial fill accounts for the additional share;
+  the observed bracket covered two. Updating code does not retroactively repair
+  that account/ledger mismatch.
+
 ## 2026-09-03 — Overnight holds, a looser volatility gate, and an RSI(2) swing entry
 
 ### Changed

@@ -1,10 +1,35 @@
 # Trader
 
-An automated intraday momentum trading bot for US equities, executing through
+An automated momentum and swing trading bot for US equities, executing through
 [Alpaca](https://alpaca.markets) paper trading with server-side bracket
-orders, a live web dashboard, and a backtest engine that every strategy rule
-was validated against. A second, independent instance trades crypto 24/7
+orders, a live web dashboard, and a backtest engine for evaluating strategy rules.
+A second, independent instance trades crypto 24/7
 with its own $1,000 ledger on the internal fill simulator.
+
+## High-win-rate policy (2026-09-15)
+
+The [research policy](policies/high-win-rate.json) ranks net win rates using a
+95% Wilson lower bound. Each training candidate must have at least 50 trades,
+55% winning trades after costs, profit factor of 1.2, positive net profit, and
+drawdown of at most 5%. It tests targets from 0.5R to 3R with the momentum
+volatility gate on and off, keeping ADX and trailing settings fixed. Selection
+uses earlier dates only; an unqualified test block stays in cash. Cash has no win rate.
+
+```bash
+python backtest.py --stocks-only --policy high-win-rate --cache-date 20260903 --report reports/high-win-rate.json
+```
+
+The policy produces a report; it does not submit orders or automatically change
+broker settings. A high win rate can still lose money. Read the
+[evaluation and execution diagnosis](reports/high-win-rate-policy.md) before
+using a replacement strategy. Previously recorded backtest claims below require
+recalculation with the September 15 simulator corrections.
+
+The execution corrections restore risk-based sizing for momentum and swing
+trades, preserve initial stop risk in the ledger, track canceled orders with
+partial fills, retry their liquidation across restarts, and check positions
+before scanning for new entries. These changes require deployment; they do not
+retroactively reconcile an existing broker/ledger quantity mismatch.
 
 **🔴 Live:** [trader.marwansummakieh.me](https://trader.marwansummakieh.me)
 (stocks) · [/crypto](https://trader.marwansummakieh.me/crypto) (crypto)

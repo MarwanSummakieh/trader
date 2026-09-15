@@ -21,8 +21,10 @@ Alpaca notes:
 from __future__ import annotations
 
 import logging
+import math
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from datetime import datetime
 from typing import Optional, Protocol
 
 import requests
@@ -39,6 +41,14 @@ class Fill:
     price: float
     qty: float
     reason: Optional[str] = None
+    # Canceled brackets can contain real partial fills with canceled exit
+    # legs. The portfolio must record these shares before winding them down.
+    requires_liquidation: bool = False
+    filled_at: Optional[str] = None
+
+
+class PendingEntryError(RuntimeError):
+    """The durable entry intent must be retained until the broker resolves it."""
 
 
 class Broker(Protocol):
@@ -148,7 +158,7 @@ class AlpacaBroker:
 
     # ── Broker interface ───────────────────────────────────────────────────
 
-    def open(self, ticker, qty, entry_hint, stop, tp):
+    def open(self, ticker, qty, entry_hint, stop, tp, *, client_order_id=None):
         if "-USD" in ticker:
             logger.warning("AlpacaBroker is stocks-only, refusing %s", ticker)
             return None
@@ -156,7 +166,22 @@ class AlpacaBroker:
         if whole_qty < 1:
             logger.warning("OPEN %s skipped — %.2f shares rounds to 0", ticker, qty)
             return None
-        status, order = self._req("POST", "/v2/orders", json={
+        # The ledger may have missed an earlier fill (including a canceled
+        # partial bracket). Never add another order over broker exposure or
+        # an unresolved order, and fail closed if either lookup is unknown.
+        position_status, _ = self._req("GET", f"/v2/positions/{ticker}")
+        if position_status != 404:
+            logger.error("OPEN %s blocked — broker position exists or is unknown",
+                         ticker)
+            return None
+        orders_status, orders = self._req("GET", "/v2/orders", params={
+            "status": "open", "symbols": ticker,
+        })
+        if orders_status != 200 or not isinstance(orders, list) or orders:
+            logger.error("OPEN %s blocked — open orders exist or are unknown",
+                         ticker)
+            return None
+        payload = {
             "symbol": ticker,
             "qty": str(whole_qty),
             "side": "buy",
@@ -168,24 +193,43 @@ class AlpacaBroker:
             "order_class": "bracket",
             "take_profit": {"limit_price": f"{tp:.2f}"},
             "stop_loss": {"stop_price": f"{stop:.2f}"},
-        })
+        }
+        if client_order_id:
+            payload["client_order_id"] = client_order_id
+        status, order = self._req("POST", "/v2/orders", json=payload)
         if status != 200 or not order:
+            if status == 0 or status >= 500 or status == 408 or "client_order_id" in str(order):
+                raise PendingEntryError(f"OPEN {ticker}: submission outcome is unknown")
             return None
         filled = self._poll_filled(order["id"])
         if filled is None:
-            # Never leave an un-tracked order behind: cancel, then re-check —
-            # the fill may have raced the cancel.
+            return self._resolve_entry(order)
+        return self._resolve_entry(filled)
+
+    def _resolve_entry(self, order):
+        terminal = {"filled", "canceled", "expired", "rejected"}
+        if order.get("status") not in terminal:
             self._req("DELETE", f"/v2/orders/{order['id']}")
-            status, body = self._req("GET", f"/v2/orders/{order['id']}")
-            if status == 200 and body and body.get("status") == "filled":
-                filled = body
-            else:
-                if body and body.get("status") == "partially_filled":
-                    logger.error("OPEN %s partially filled then canceled — "
-                                 "flattening", ticker)
-                    self.close(ticker, entry_hint, "partial_fill_flatten")
-                return None
-        return Fill(float(filled["filled_avg_price"]), float(filled["filled_qty"]))
+            status, order = self._req("GET", f"/v2/orders/{order['id']}")
+            if status != 200 or not isinstance(order, dict):
+                raise PendingEntryError("entry cancellation is unresolved: broker lookup failed")
+        if order.get("status") not in terminal:
+            raise PendingEntryError("entry cancellation is unresolved; retained for reconciliation")
+        qty = float(order.get("filled_qty") or 0)
+        if qty == 0 and order["status"] != "filled":
+            return None
+        price = float(order.get("filled_avg_price") or 0)
+        if not math.isfinite(qty) or not math.isfinite(price) or qty <= 0 or price <= 0:
+            raise PendingEntryError("Entry fill has invalid price or quantity")
+        return Fill(price, qty, requires_liquidation=order["status"] != "filled",
+                    filled_at=order.get("filled_at") or order.get("submitted_at") or order.get("created_at"))
+
+    def recover_entry(self, client_order_id):
+        status, order = self._req("GET", "/v2/orders:by_client_order_id",
+                                  params={"client_order_id": client_order_id})
+        if status != 200 or not isinstance(order, dict):
+            raise PendingEntryError("Entry intent remains unresolved; no order will be resubmitted")
+        return self._resolve_entry(order)
 
     def raise_stop(self, ticker, new_stop):
         stop_orders = [o for o in self._open_orders(ticker)
@@ -205,7 +249,7 @@ class AlpacaBroker:
             return False
         return None                # transport/API error — unknown
 
-    def detect_exit(self, ticker):
+    def detect_exit(self, ticker, *, expected_qty=None, opened_after=None):
         status, _ = self._req("GET", f"/v2/positions/{ticker}")
         if status == 200:
             return None            # still open
@@ -214,10 +258,35 @@ class AlpacaBroker:
         # Position is gone: find the exit fill among recent closed orders.
         status, orders = self._req("GET", "/v2/orders", params={
             "status": "closed", "symbols": ticker,
-            "direction": "desc", "limit": 20,
+            "direction": "desc", "limit": 500 if expected_qty is not None else 20,
         })
         if status != 200 or not isinstance(orders, list):
             return None
+        if expected_qty is not None:
+            # Include executed quantities from canceled liquidation orders too.
+            # Reconcile the entire trade, never value all shares at the last fill.
+            sells = []
+            try:
+                for order in orders:
+                    if order.get("side") != "sell" or float(order.get("filled_qty") or 0) <= 0:
+                        continue
+                    stamp = order.get("filled_at") or order.get("updated_at")
+                    if not stamp or not opened_after:
+                        return None  # cannot safely associate this execution
+                    if datetime.fromisoformat(stamp.replace("Z", "+00:00")) < datetime.fromisoformat(opened_after):
+                        continue
+                    sells.append(order)
+                qty = sum(float(order["filled_qty"]) for order in sells)
+                if not math.isclose(qty, expected_qty, rel_tol=1e-8) or qty <= 0:
+                    return None
+                value = sum(float(order["filled_qty"]) * float(order["filled_avg_price"]) for order in sells)
+                if not math.isfinite(value) or value <= 0:
+                    return None
+                reason = {"stop": "stop_loss", "limit": "take_profit"}.get(sells[0].get("type"), "manual_close")
+                return Fill(value / qty, qty, reason,
+                            filled_at=max(order.get("filled_at") or order["updated_at"] for order in sells))
+            except (ValueError, TypeError, KeyError):
+                return None
         for o in orders:
             if o.get("side") == "sell" and o.get("status") == "filled":
                 reason = {"stop": "stop_loss", "limit": "take_profit"}.get(
@@ -228,12 +297,27 @@ class AlpacaBroker:
                      "will retry next cycle", ticker)
         return None
 
-    def close(self, ticker, price_hint, reason):
+    def close(self, ticker, price_hint, reason, *, expected_qty=None, opened_after=None):
+        def confirmed_liquidation():
+            fill = self.detect_exit(ticker, expected_qty=expected_qty, opened_after=opened_after)
+            # Market-order history cannot infer the strategy's reason. Keep
+            # the requested label while retaining an actual bracket exit label.
+            return replace(fill, reason=reason) if fill and fill.reason == "manual_close" else fill
+
+        status, orders = self._req("GET", "/v2/orders", params={"status": "open", "symbols": ticker})
+        if status != 200 or not isinstance(orders, list):
+            return None
+        existing = [order for order in orders if order.get("side") == "sell" and order.get("type") == "market"]
+        if existing:
+            # A prior liquidation can still be partially filled. Preserve that
+            # order instead of canceling its remainder and losing its average.
+            self._poll_filled(existing[0]["id"])
+            return confirmed_liquidation()
         self._cancel_open_orders(ticker)   # bracket legs would reject the sell
         status, order = self._req("DELETE", f"/v2/positions/{ticker}")
         if status == 404:
             # Already flat (e.g. a bracket leg raced us) — reconcile instead.
-            return self.detect_exit(ticker)
+            return self.detect_exit(ticker, expected_qty=expected_qty, opened_after=opened_after)
         if status != 200 or not order:
             return None
         filled = self._poll_filled(order["id"])
@@ -241,6 +325,8 @@ class AlpacaBroker:
             logger.error("CLOSE %s: liquidation order not filled in time — "
                          "will retry next cycle", ticker)
             return None
+        if expected_qty is not None:
+            return confirmed_liquidation()
         return Fill(float(filled["filled_avg_price"]),
                     float(filled["filled_qty"]), reason)
 

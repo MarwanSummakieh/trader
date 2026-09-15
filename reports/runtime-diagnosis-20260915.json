@@ -1,0 +1,87 @@
+{
+  "observation_window_utc": {
+    "start": "2026-09-15T16:53:59Z",
+    "end": "2026-09-15T16:59:03Z"
+  },
+  "access": "Read-only public dashboard GETs and configured Alpaca paper API GETs. No orders or ledgers changed.",
+  "dashboard": {
+    "source": "https://trader.marwansummakieh.me/api/status",
+    "version": "2026-09-03",
+    "position_count": 1,
+    "max_positions": 8,
+    "capital": 10377.38,
+    "available_capital": 9472.38,
+    "closed_trades": 128,
+    "closed_trade_win_rate_pct": 49.22,
+    "realized_pnl": 377.38,
+    "position": {
+      "source": "https://trader.marwansummakieh.me/api/positions",
+      "ticker": "AMAT",
+      "strategy": "swing",
+      "quantity": 2,
+      "entry_price": 452.50,
+      "current_price": 418.80,
+      "unrealized_pnl": -67.40,
+      "unrealized_pnl_pct": -7.45,
+      "stop_loss": 408.141,
+      "take_profit": 589.537
+    },
+    "latest_scan": {
+      "source": "https://trader.marwansummakieh.me/api/scans",
+      "timestamp": "2026-09-15T18:49:01.902747+02:00",
+      "rows_inspected": 25,
+      "rows_with_low_atr_no_entry_signal": 25,
+      "entry_windows_at_observation": "After momentum noon ET cutoff and swing 10:00 ET cutoff."
+    }
+  },
+  "broker": {
+    "endpoint": "https://paper-api.alpaca.markets",
+    "account_mode": "paper",
+    "account_status": "ACTIVE",
+    "trading_blocked": false,
+    "account_blocked": false,
+    "position": {
+      "ticker": "AMAT",
+      "quantity": 3,
+      "avg_entry_price": 452.333333,
+      "current_price": 418.63,
+      "unrealized_pnl": -101.109999
+    },
+    "entries": [
+      {
+        "submitted_at": "2026-09-04T13:36:35.325920Z",
+        "final_status": "canceled",
+        "requested_quantity": 2,
+        "filled_quantity": 1,
+        "filled_avg_price": 452.00,
+        "exit_legs_status": "canceled"
+      },
+      {
+        "submitted_at": "2026-09-04T13:41:48.389636Z",
+        "final_status": "filled",
+        "requested_quantity": 2,
+        "filled_quantity": 2,
+        "filled_avg_price": 452.50,
+        "exit_legs": [
+          {"type": "limit", "status": "new", "quantity": 2, "limit_price": 589.54, "time_in_force": "gtc"},
+          {"type": "stop", "status": "held", "quantity": 2, "stop_price": 408.14, "time_in_force": "gtc"}
+        ]
+      }
+    ]
+  },
+  "findings": [
+    "The dashboard undercounts the AMAT broker position by one share.",
+    "A canceled entry executed one share at 452.00; its bracket exit legs were canceled. A later two-share bracket matches the ledger entry.",
+    "The observed remaining two-share bracket does not cover the third share. Account and ledger reconciliation is required before treating the dashboard as authoritative.",
+    "The source's timeout branch checked status == partially_filled, so canceled orders with positive filled_qty were silently discarded. This matches the observed AMAT order sequence.",
+    "Slots and available capital do not explain the single holding. Displayed scans report the volatility gate and observation occurred after both entry cutoffs.",
+    "The deployment's swing strategy intentionally uses a roughly 10 percent stop and overnight holding. Its entry is September 4; the loss alone has not crossed the observed stop.",
+    "The local pre-update ledgers contain no open trades and are stale: latest stock-ledger close July 5, stock scan June 30, crypto scan July 22. They do not represent deployment state.",
+    "Read-only remote main source inspection also found an undefined quantity in Portfolio.open_position after partial strategy integration; whether the running September 3 image contains that later source defect cannot be established from public endpoints."
+  ],
+  "limitations": [
+    "Prices are snapshots from separate sequential requests and naturally differ.",
+    "Broker response records were redacted to remove order identifiers, account identifiers and credentials.",
+    "No claim is made that the deployment was updated or the existing AMAT discrepancy was repaired."
+  ]
+}

@@ -52,7 +52,10 @@ class TradingBot:
         self._last_monitor: Optional[datetime] = None
         self._last_display: Optional[datetime] = None
         self._last_analyses: list = []
+        self._stock_exit_levels: dict[str, float] = {}
+        self._stock_exit_levels_session = None
         self._eod_closed_today = False
+        self._eod_session_date = None
 
     # ── Time helpers ───────────────────────────────────────────────────────
 
@@ -83,13 +86,38 @@ class TradingBot:
 
     # ── Actions ────────────────────────────────────────────────────────────
 
+    def _session_exit_levels(self, now: datetime) -> dict[str, float]:
+        """Daily stock levels survive empty/crypto scans within their ET date.
+        Clear them before either caching or consuming a different session."""
+        session = now.astimezone(ET).date()
+        if self._stock_exit_levels_session != session:
+            self._stock_exit_levels = {}
+            self._stock_exit_levels_session = session
+        return self._stock_exit_levels
+
     def run_scan(self, stocks: list[str], crypto: list[str]):
         console.print("[cyan]Scanning universe...[/cyan]", end=" ")
+        scan_started_at = self._now()
         analyses = scan_universe(stocks, crypto)
         self._last_analyses = analyses
         self._last_scan = self._now()
+        levels = self._session_exit_levels(self._last_scan)
+        # Do not label a scan that crossed ET midnight as the next day's
+        # daily data. A new same-session scan must establish its levels.
+        if scan_started_at.astimezone(ET).date() == self._last_scan.astimezone(ET).date():
+            for analysis in analyses:
+                level = getattr(analysis, "swing_exit_level", float("nan"))
+                if analysis.asset_type == "stock" and math.isfinite(level):
+                    levels[analysis.ticker] = level
         self.ledger.save_scan_results(analyses)
         console.print(f"[cyan]{len(analyses)} symbols analysed[/cyan]")
+
+        # Universe downloads can outlast the monitor interval. Process due
+        # exits before deploying more capital from the completed scan.
+        if self._due(self._last_monitor, config.MONITOR_INTERVAL_SECS):
+            self.run_monitor()
+        if self.eod_close_due():
+            self.run_eod_close()
 
         candidates = get_buy_candidates(analyses, self.portfolio.open_tickers)
         if not candidates:
@@ -98,25 +126,40 @@ class TradingBot:
 
         console.print(f"[green]{len(candidates)} candidate(s) → opening positions[/green]")
         for analysis in candidates:
+            # Earlier entries can wait on broker fills. Recheck the window
+            # at submission time rather than relying on candidate time.
+            if analysis.asset_type == "stock":
+                now = self._now()
+                cutoff = (config.SWING_ENTRY_CUTOFF if analysis.strategy == "swing"
+                          else config.STOCK_ENTRY_CUTOFF)
+                if (now.weekday() >= 5 or not config.MARKET_OPEN <= now.time()
+                        < min(cutoff, config.EOD_CLOSE_TIME)):
+                    logger.info("SKIP %s: entry window ended before submission",
+                                analysis.ticker)
+                    continue
             if not self.portfolio.can_open():
                 break
             trade = self.portfolio.open_position(analysis)
             if trade:
-                _print_open(analysis)
+                if trade.is_open:
+                    _print_open(analysis)
+                else:
+                    _print_close(trade)
 
     def run_monitor(self):
+        # An entry can have an unresolved broker order without any ledger
+        # position yet. Reconcile these before the empty-position shortcut.
+        self.portfolio.reconcile_pending_entries()
         trades = self.portfolio.open_trades
         if not trades:
             self._last_monitor = self._now()
             return
         prices = get_current_prices([t.ticker for t in trades])
-        # Swing rule-exit levels come from the latest scan (they only change
-        # once per session, so a scan from earlier today is current).
-        levels = {
-            a.ticker: a.swing_exit_level for a in self._last_analyses
-            if a.asset_type == "stock" and not math.isnan(a.swing_exit_level)
-        }
-        closed = self.portfolio.check_exits(prices, swing_levels=levels)
+        now = self._now()
+        # Stock scans stop at 15:45, exactly when swing exits become active.
+        # Their valid daily levels must survive later empty/crypto scans.
+        levels = self._session_exit_levels(now)
+        closed = self.portfolio.check_exits(prices, swing_levels=levels, now=now)
         for t in closed:
             _print_close(t)
         self._last_monitor = self._now()
@@ -261,6 +304,26 @@ class TradingBot:
 
     # ── Main loop ──────────────────────────────────────────────────────────
 
+    def _run_cycle(self):
+        now = self._now()
+        # Reset even when the process missed premarket while sleeping.
+        if self._eod_session_date != now.date():
+            self._eod_closed_today = False
+            self._eod_session_date = now.date()
+
+        # Entry/scanner failures must never starve due exit checks.
+        if self._due(self._last_monitor, config.MONITOR_INTERVAL_SECS):
+            self.run_monitor()
+        if self.eod_close_due():
+            self.run_eod_close()
+        if self._due(self._last_scan, config.SCAN_INTERVAL_SECS):
+            stocks_to_scan, crypto_to_scan = universes_to_scan(
+                self._market_open() and not self._past_eod()
+            )
+            self.run_scan(stocks_to_scan, crypto_to_scan)
+        if self._due(self._last_display, config.DISPLAY_INTERVAL_SECS):
+            self.display()
+
     def run(self):
         assets = [name for name, on in (("stocks", config.ENABLE_STOCKS),
                                         ("crypto", config.ENABLE_CRYPTO)) if on]
@@ -283,28 +346,7 @@ class TradingBot:
 
         while True:
             try:
-                now = self._now()
-
-                # Reset EOD flag before the next session opens
-                if now.time() < config.MARKET_OPEN:
-                    self._eod_closed_today = False
-
-                # EOD stock liquidation (day-trading mode only)
-                if self.eod_close_due():
-                    self.run_eod_close()
-
-                if self._due(self._last_scan, config.SCAN_INTERVAL_SECS):
-                    stocks_to_scan, crypto_to_scan = universes_to_scan(
-                        self._market_open() and not self._past_eod()
-                    )
-                    self.run_scan(stocks_to_scan, crypto_to_scan)
-
-                if self._due(self._last_monitor, config.MONITOR_INTERVAL_SECS):
-                    self.run_monitor()
-
-                if self._due(self._last_display, config.DISPLAY_INTERVAL_SECS):
-                    self.display()
-
+                self._run_cycle()
                 time.sleep(10)
 
             except KeyboardInterrupt:

@@ -22,7 +22,7 @@ import logging
 import math
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, field
-from datetime import datetime, time as dtime
+from datetime import datetime, time as dtime, timedelta
 from pathlib import Path
 from typing import Optional
 
@@ -231,16 +231,12 @@ def build_signal_frame(
         liquid = prior_daily(daily["Volume"].rolling(20).mean()) >= config.MIN_AVG_DAILY_VOLUME
         score[~liquid.to_numpy()] = -1
 
-    # Swing features from completed daily bars (shift(1): a session only
-    # ever sees the previous close). NaN comparisons are False -> fail closed.
+    # Use the latest strictly earlier daily bar, even when today's daily row
+    # is missing. Mapping shifted rows would miss that last completed session.
     d_close = daily["Close"]
-    d_rsi2 = ind.rsi(d_close, 2).shift(1)
-    d_reg = (d_close > d_close.rolling(200).mean()).shift(1)
-    d_lvl = (d_close.rolling(4).mean()).shift(1)
-    rsi2_col = dates.map(dict(zip(d_dates, d_rsi2.values))).ffill().to_numpy(float)
-    reg_col = dates.map(dict(zip(d_dates, d_reg.values))).ffill()
-    reg_col = np.where(reg_col.isna().to_numpy(), False, reg_col.to_numpy()).astype(bool)
-    lvl_col = dates.map(dict(zip(d_dates, d_lvl.values))).ffill().to_numpy(float)
+    rsi2_col = prior_daily(ind.rsi(d_close, 2)).to_numpy(float)
+    reg_col = prior_daily((d_close > d_close.rolling(200).mean()).astype(float)).fillna(0).to_numpy(bool)
+    lvl_col = prior_daily(d_close.rolling(4).mean()).to_numpy(float)
     date_arr = dates.to_numpy()
     new_day = np.r_[True, date_arr[1:] != date_arr[:-1]]
     day_idx = np.cumsum(new_day) - 1
@@ -291,7 +287,7 @@ class SimParams:
     swing_max_hold_days: int = config.SWING_MAX_HOLD_DAYS
     swing_entry_bars: int = config.SWING_ENTRY_BARS
     swing_position_size_pct: float = config.SWING_POSITION_SIZE_PCT
-    swing_exit_mode: str = "eod"     # "eod": rule checked at the 15:50 close; "intraday": every bar
+    swing_exit_mode: str = "eod"     # "eod": completed bars from 15:45; "intraday": every bar
     # Crypto entry rule (mirrors src.scanner._crypto_entry_ok)
     crypto_min_vol_ratio: float = config.CRYPTO_MIN_VOL_RATIO
     crypto_require_btc_uptrend: bool = config.CRYPTO_REQUIRE_BTC_UPTREND
@@ -414,7 +410,8 @@ def simulate(frames: dict[str, SignalData], params: SimParams) -> SimResult:
         if not open_only:
             pos.last_close = c
 
-        if pos.asset_type == "stock" and (ts.time() >= EOD_T or ts.date() != pos.entry_ts.date()):
+        if (params.eod_close_stocks and pos.asset_type == "stock"
+                and (ts.time() >= EOD_T or ts.date() != pos.entry_ts.date())):
             close(pos, ts, o, "eod_close")
             return
         # Broker liquidation level: loss = margin_call_loss * margin.
@@ -436,6 +433,21 @@ def simulate(frames: dict[str, SignalData], params: SimParams) -> SimResult:
             close(pos, ts, o, "take_profit")
             return
         if open_only:
+            if pos.strategy == "swing" and ts.date() != pos.entry_ts.date():
+                held = (int(f.day_idx[i] - f.day_idx[pos.entry_i]) if f.day_idx is not None
+                        else int(np.busday_count(pos.entry_ts.date(), ts.date())))
+                k = i - 1
+                end_of_session = EOD_T <= ts.time() <= config.MARKET_CLOSE
+                completed_eod_bar = EOD_T <= f.ts[k].time() < config.MARKET_CLOSE
+                fresh = (ts - f.ts[k]).total_seconds() <= config.MAX_DATA_AGE_MINUTES * 60
+                check_rule = params.swing_exit_mode == "intraday" or (end_of_session and completed_eod_bar)
+                if (held >= 1 and check_rule and fresh and f.date[k] == f.date[i]
+                        and f.swing_exit_level is not None and np.isfinite(f.swing_exit_level[k])
+                        and f.close[k] > f.swing_exit_level[k]):
+                    close(pos, ts, o, "swing_exit")
+                    return
+                if held >= params.swing_max_hold_days and end_of_session:
+                    close(pos, ts, o, "time_exit")
             return
         if l <= eff_stop:
             close(pos, ts, eff_stop, stop_reason)
@@ -457,69 +469,14 @@ def simulate(frames: dict[str, SignalData], params: SimParams) -> SimResult:
     for ts in all_ts:
         t_time = ts.time()
         exited = set()
+        # Only already-known market-open gaps can free a slot for another
+        # entry at this timestamp. Intrabar highs/lows are inspected later.
         for tk in list(open_pos):
-            f = frames[tk]
-            i = f.ts_pos.get(ts)
-            pos = open_pos[tk]
-            if i is None:
-                continue
-            if i <= pos.entry_i:
-                continue  # entry bar itself — first check next bar
-            o, h, l, c = f.open[i], f.high[i], f.low[i], f.close[i]
-            pos.last_close = c
-
-            if (params.eod_close_stocks and pos.asset_type == "stock"
-                    and t_time >= EOD_T):
-                close(pos, ts, o, "eod_close")
-                continue
-            if pos.strategy == "swing":
-                # Rule exits decided on the previous bar's close, filled at
-                # this bar's open (a market order). Sessions after entry only.
-                held = f.day_idx[i] - f.day_idx[pos.entry_i]
-                if held >= 1:
-                    k = i - 1
-                    lvl = f.swing_exit_level[k]
-                    above = (not math.isnan(lvl)) and f.close[k] > lvl
-                    check = f.is_last_bar[i] if params.swing_exit_mode == "eod" else True
-                    if check and above and f.day_idx[k] == f.day_idx[i]:
-                        close(pos, ts, o, "swing_exit")
-                        continue
-                    if held >= params.swing_max_hold_days and f.is_last_bar[i]:
-                        close(pos, ts, o, "time_exit")
-                        continue
-            # Broker liquidation level: loss = margin_call_loss * margin.
-            # Sits far below the stop at low leverage; above it when levered
-            # enough that the margin runs out before the stop is reached.
-            mc_price = pos.entry_px * (1 - params.margin_call_loss / params.leverage)
-            eff_stop = max(pos.stop, mc_price)
-            if pos.stop >= pos.entry_px:
-                stop_reason = "trail_stop"
-            elif mc_price > pos.stop:
-                stop_reason = "margin_call"
-            else:
-                stop_reason = "stop_loss"
-            # Stop first (pessimistic when both stop and target are touched)
-            if o <= eff_stop:
-                close(pos, ts, o, stop_reason)
-                continue
-            if l <= eff_stop:
-                close(pos, ts, eff_stop, stop_reason)
-                continue
-            if o >= pos.tp:
-                close(pos, ts, o, "take_profit")
-                continue
-            if h >= pos.tp:
-                close(pos, ts, pos.tp, "take_profit")
-                continue
-            if params.max_hold_bars is not None and i - pos.entry_i >= params.max_hold_bars:
-                close(pos, ts, c, "time_exit")
-                continue
-            # Trailing update from this bar's close, effective next bar
-            gain = c - pos.entry_px
-            if pos.r > 0 and gain >= params.trail_trigger_r * pos.r:
-                new_stop = c - params.trail_distance_r * pos.r
-                if new_stop > pos.stop:
-                    pos.stop = new_stop
+            i = frames[tk].ts_pos.get(ts)
+            if i is not None:
+                check_exit(tk, ts, i, open_only=True)
+                if tk not in open_pos:
+                    exited.add(tk)
 
         # ── Entries (signal from the previous completed bar) ──────────────
         candidates: list[tuple[int, str, int, str]] = []  # (score, ticker, row, strategy)
@@ -531,6 +488,8 @@ def simulate(frames: dict[str, SignalData], params: SimParams) -> SimResult:
             if i is None or i == 0:
                 continue
             j = i - 1  # signal bar
+            if (ts - f.ts[j]).total_seconds() > config.MAX_DATA_AGE_MINUTES * 60:
+                continue
             strat = "momentum" if f.asset_type == "stock" else "crypto"
             if f.signal is not None:
                 if not f.signal[j]:
@@ -557,14 +516,22 @@ def simulate(frames: dict[str, SignalData], params: SimParams) -> SimResult:
                 else:
                     continue
             if f.asset_type == "stock":
+                if not config.MARKET_OPEN <= t_time < config.MARKET_CLOSE:
+                    continue
                 # No late entries. With EOD liquidation on, nothing may open
                 # at/after the flatten time; with it off the only cutoff is
                 # the configured one (None = any bar of the session). Swing
                 # entries have their own (morning) window instead.
                 cutoff = params.stock_entry_cutoff
-                if cutoff is None and params.eod_close_stocks:
-                    cutoff = EOD_T
+                if params.eod_close_stocks:
+                    cutoff = min(cutoff or EOD_T, EOD_T)
+                    if t_time >= EOD_T:
+                        continue
                 if strat != "swing" and cutoff is not None and t_time >= cutoff:
+                    continue
+                swing_cutoff = (datetime.combine(ts.date(), config.MARKET_OPEN)
+                                + timedelta(minutes=5 * params.swing_entry_bars)).time()
+                if strat == "swing" and t_time >= swing_cutoff:
                     continue
                 if f.date[j] != f.date[i]:   # signal must be same session
                     continue
@@ -597,7 +564,8 @@ def simulate(frames: dict[str, SignalData], params: SimParams) -> SimResult:
             )
             qty = position_quantity(
                 capital=capital, available=avail, entry=entry_fill, stop=stop, target=tp,
-                leverage=params.leverage, position_pct=params.position_size_pct,
+                leverage=params.leverage,
+                position_pct=(params.swing_position_size_pct if strat == "swing" else params.position_size_pct),
                 risk_pct=params.risk_per_trade_pct,
                 portfolio_risk_pct=params.max_portfolio_risk_pct,
                 open_risk=reserved_risk, slippage=fee,

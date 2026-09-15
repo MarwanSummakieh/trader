@@ -267,6 +267,7 @@ def swing_frame():
 
 SWING = SimParams(fee_slippage_pct=0.0, starting_capital=10_000.0,
                   position_size_pct=0.15, swing_position_size_pct=0.10,
+                  risk_per_trade_pct=0.0, max_portfolio_risk_pct=0.0,
                   eod_close_stocks=False, swing_enabled=True, swing_rsi2_max=5.0,
                   swing_stop_pct=0.10, swing_max_hold_days=10, swing_entry_bars=6,
                   sec_fee_rate=0.0, finra_taf_per_share=0.0, finra_taf_cap=0.0)
@@ -287,15 +288,35 @@ def test_engine_swing_time_exit():
     f.swing_exit_level[:] = 999.0                    # never above the level
     p = SimParams(**{**SWING.__dict__, "swing_max_hold_days": 1})
     (t,) = simulate({"TEST": f}, p).trades
-    assert t.reason == "time_exit" and t.exit_px == 104.5
+    # The maximum holding period is known at the first available EOD bar;
+    # it must not wait for knowledge of which bar is the session's last.
+    assert t.reason == "time_exit" and t.exit_px == 104.0
 
 
 def test_engine_swing_respects_window_and_flag():
     f = swing_frame()
     p = SimParams(**{**SWING.__dict__, "swing_entry_bars": 1})
-    # bar 0 is the signal bar (bar_idx 0 < 1 ok) -> still enters at bar 1
-    assert len(simulate({"TEST": f}, p).trades) == 1
+    # The next-open fill is exactly at 9:35, outside a one-bar entry window.
+    assert simulate({"TEST": f}, p).trades == []
     f.bar_idx[f.day_idx == 0] = 6                     # every day-1 bar is past the window
     assert simulate({"TEST": f}, SWING).trades == []
     f = swing_frame()
     assert simulate({"TEST": f}, SimParams(**{**SWING.__dict__, "swing_enabled": False})).trades == []
+
+
+def test_engine_swing_exit_waits_for_completed_session_end_bar():
+    f = swing_frame()
+    # A 15:40 close is too early for the EOD rule. The completed 15:45
+    # close can drive an exit at the 15:50 open. Session-last markers must
+    # have no influence, since they describe bars not yet observed.
+    f.ts[4] = f.ts[4].replace(hour=15, minute=40)
+    f.ts[5] = f.ts[5].replace(hour=15, minute=45)
+    f.ts[6] = f.ts[6].replace(hour=15, minute=50)
+    f.ts_pos = {timestamp: i for i, timestamp in enumerate(f.ts)}
+    f.close[4] = 104.0
+    f.high[4] = 105.0
+    f.is_last_bar[:] = True
+    trade = simulate({"TEST": f}, SWING).trades[0]
+    assert trade.reason == "swing_exit"
+    assert trade.exit_ts.time() == dtime(15, 50)
+    assert trade.exit_px == 104.5
