@@ -20,6 +20,7 @@ def srv(tmp_path, monkeypatch):
     monkeypatch.setenv("CRYPTO_DB_PATH", str(tmp_path / "crypto.db"))
     monkeypatch.setenv("STARTING_CAPITAL", "10000")
     monkeypatch.setenv("CRYPTO_STARTING_CAPITAL", "1000")
+    monkeypatch.setenv("BROKER", "paper")
     importlib.reload(config)
     sys.modules.pop("server", None)
     server = importlib.import_module("server")
@@ -98,3 +99,87 @@ def test_crypto_page_serves_the_spa(srv):
         assert r.status_code == 200
         assert "text/html" in r.headers["content-type"]
         assert 'id="nav-crypto"' in r.text   # instance switcher present
+
+
+def _alpaca(srv, monkeypatch, positions, *, available=True, orders=None):
+    from src.broker import AlpacaBroker
+    server, _ = srv
+    broker = AlpacaBroker("test-key", "test-secret")
+    account = {"equity": "99612.25", "cash": "98000", "buying_power": "398449",
+               "last_equity": "99500", "currency": "USD", "status": "ACTIVE"}
+
+    def request(method, path, **kwargs):
+        assert method == "GET", "Dashboard must never submit or change an order"
+        if not available:
+            return 0, None
+        return 200, {"/v2/account": account, "/v2/positions": positions,
+                     "/v2/orders": orders or []}[path]
+
+    monkeypatch.setattr(broker, "_req", request)
+    server._stock_portfolio.broker = broker
+    monkeypatch.setattr(server, "get_current_prices", lambda tickers: pytest.fail(
+        "Alpaca dashboard must use broker valuations"))
+
+
+def test_alpaca_equity_and_phantom_ledger_position_are_distinct(srv, monkeypatch):
+    server, client = srv
+    server._stock_ledger.open_trade(
+        ticker="AMAT", asset_type="stock", entry_price=452.5, quantity=2,
+        stop_loss=408.14, take_profit=589.54, signals=[])
+    _alpaca(srv, monkeypatch, [])
+    response = client.get("/api/status")
+    assert response.status_code == 200
+    status = response.json()
+    assert status["capital"] == 10000
+    assert status["equity"] == 99612.25
+    assert status["valuation_source"] == "alpaca"
+    assert status["position_count"] == 0
+    assert status["ledger_position_count"] == 1
+    assert status["account"]["entry_blocked"] is True
+    assert status["account"]["issues"][0]["code"] == "missing_at_broker"
+    assert client.get("/api/positions").json() == []
+    assert len(server._stock_ledger.get_open_trades()) == 1
+    assert "test-secret" not in response.text
+
+
+def test_alpaca_positions_use_broker_quantity_cost_and_marks(srv, monkeypatch):
+    server, client = srv
+    server._stock_ledger.open_trade(
+        ticker="AMAT", asset_type="stock", entry_price=452.5, quantity=2,
+        stop_loss=408.14, take_profit=589.54, signals=[])
+    _alpaca(srv, monkeypatch, [{
+        "symbol": "AMAT", "side": "long", "qty": "3", "avg_entry_price": "452.33",
+        "current_price": "438.52", "market_value": "1315.56", "unrealized_pl": "-41.43",
+    }, {"symbol": "SPY", "side": "long", "qty": "1", "avg_entry_price": "600",
+        "current_price": "610", "market_value": "610", "unrealized_pl": "10"}])
+    positions = client.get("/api/positions").json()
+    assert positions[0]["quantity"] == 3
+    assert positions[0]["entry_price"] == 452.33
+    assert positions[0]["current_price"] == 438.52
+    assert positions[0]["unrealized_pnl"] == -41.43
+    assert positions[0]["stop_loss"] is None
+    assert positions[0]["ledger_matched"] is False
+    assert positions[1]["ticker"] == "SPY"
+    assert positions[1]["id"] is None
+    assert client.get("/api/status").json()["unrealized_pnl"] == -31.43
+
+
+def test_alpaca_unavailable_does_not_fallback_to_simulated_money(srv, monkeypatch):
+    _, client = srv
+    _alpaca(srv, monkeypatch, [], available=False)
+    status = client.get("/api/status").json()
+    assert status["equity"] is None
+    assert status["unrealized_pnl"] is None
+    assert status["position_count"] is None
+    assert status["available_capital"] == 0
+    assert status["account"]["status"] == "unavailable"
+    assert status["account"]["entry_blocked"] is True
+
+
+def test_crypto_remains_simulated_with_alpaca_stock_account(srv, monkeypatch):
+    _, client = srv
+    _alpaca(srv, monkeypatch, [])
+    status = client.get("/api/crypto/status").json()
+    assert status["valuation_source"] == "simulator"
+    assert status["equity"] == 1000
+    assert status["account"]["mode"] == "simulated"

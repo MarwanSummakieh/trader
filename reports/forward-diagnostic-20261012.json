@@ -1,0 +1,977 @@
+{
+  "created_at_utc": "2026-10-12T09:34:07.721161+00:00",
+  "cache_date": "20261012",
+  "signal_config": {
+    "STOP_LOSS_PCT": 0.02,
+    "ATR_GATE_MULT": 0.7,
+    "RSI_PERIOD": 14,
+    "EMA_FAST": 9,
+    "EMA_MID": 21,
+    "EMA_SLOW": 50,
+    "ATR_PERIOD": 14,
+    "ADX_PERIOD": 14,
+    "MACD_FAST": 12,
+    "MACD_SLOW": 26,
+    "MACD_SIGNAL_PERIOD": 9,
+    "BB_PERIOD": 20,
+    "BB_STD": 2.0,
+    "VOLUME_LOOKBACK": 20,
+    "MIN_PRICE": 5.0,
+    "MIN_AVG_DAILY_VOLUME": 500000,
+    "MAX_DATA_AGE_MINUTES": 15,
+    "CRYPTO_BREAKOUT_BARS": 96,
+    "MARKET_OPEN": "09:30:00",
+    "MARKET_CLOSE": "16:00:00",
+    "EOD_CLOSE_TIME": "15:45:00"
+  },
+  "source_sha256_before": {
+    "reports/research_forward_20261012.py": "345f1dfddbd5852a25b8f9a410859e3066a2274c3a38141c244a795089dc2c1e",
+    "reports/research_friction_20261012.py": "2f3e331b434bb0a0314ffa742206203c5d552cc9fe113b4cb5bee193d2c7dbfc",
+    "src/backtest.py": "a7851c762268ab9375c255e9a4277041c63288852129c81e7da436910b63f9db",
+    "src/analyzer.py": "4f88e4312b471a80c00cbb62ad5386e02e7d58b1a943944b31ce8c8a0c6334c5",
+    "src/indicators.py": "adb969aae3a5e883729be590d91e90b88f9bb33b82b90f6901e7c78aa57959b2",
+    "src/risk.py": "196bca679f1084c0d10d20c5f76efc49d6247601d95d47a22d5a017285a24d6e",
+    "src/fees.py": "acbc2699489a040a1f61b3837c5eb60ca48653b234e2c9685ea4f47e261f8d74",
+    "src/universe.py": "6c71d467bbde714dda34ac68b17e1d302eb34b61cf506bc3bf362ad32ec30b28"
+  },
+  "test_start_inclusive": "2026-09-04",
+  "test_end_exclusive": "2026-10-12",
+  "method": "Fixed preexisting rules on previously unexamined post-September-3 prices; flat start, one terminal liquidation, no selection or parameter search",
+  "python_version": "3.11.15 (main, Jun 23 2026, 15:20:37) [MSC v.1944 64 bit (AMD64)]",
+  "pandas_version": "3.0.3",
+  "numpy_version": "2.4.6",
+  "markets": {
+    "stock": {
+      "requested_symbols": [
+        "AAPL",
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "GOOGL",
+        "META",
+        "TSLA",
+        "AVGO",
+        "AMD",
+        "INTC",
+        "QCOM",
+        "MU",
+        "AMAT",
+        "LRCX",
+        "KLAC",
+        "SMCI",
+        "ARM",
+        "MRVL",
+        "PLTR",
+        "HOOD",
+        "COIN",
+        "MSTR",
+        "RBLX",
+        "SNAP",
+        "PINS",
+        "RIVN",
+        "LCID",
+        "JPM",
+        "BAC",
+        "GS",
+        "MS",
+        "WFC",
+        "C",
+        "SCHW",
+        "XOM",
+        "CVX",
+        "OXY",
+        "HAL",
+        "SLB",
+        "MRNA",
+        "BNTX",
+        "PFE",
+        "ABBV",
+        "BIIB",
+        "NFLX",
+        "DIS",
+        "NKE",
+        "SBUX",
+        "UBER",
+        "LYFT",
+        "TQQQ",
+        "SOXL",
+        "UPRO",
+        "SPXL",
+        "TECL",
+        "TNA",
+        "UDOW",
+        "UVXY",
+        "SPY",
+        "QQQ",
+        "IWM"
+      ],
+      "missing_symbols": [],
+      "source_data_coverage": {
+        "AAPL": {
+          "bars": 4602,
+          "first_bar": "2026-07-20 09:30:00-04:00",
+          "last_bar": "2026-10-09 15:55:00-04:00",
+          "daily_bars": 501,
+          "cache_sha256": "e2cd3d6f8a137a19faabba713d1de5352a2e33bbc2048f6505dcb522ec304ae6"
+        },
+        "MSFT": {
+          "bars": 4602,
+          "first_bar": "2026-07-20 09:30:00-04:00",
+          "last_bar": "2026-10-09 15:55:00-04:00",
+          "daily_bars": 501,
+          "cache_sha256": "dc2d9bfe40f4ba58ccd7fd8bd984640bc5c9ec3ea40bbe1ac664601da578e342"
+        },
+        "NVDA": {
+          "bars": 4602,
+          "first_bar": "2026-07-20 09:30:00-04:00",
+          "last_bar": "2026-10-09 15:55:00-04:00",
+          "daily_bars": 501,
+          "cache_sha256": "8d92c584591af5240fae7846a0bb6c066e998cdbd095c77302536e70bf1112a7"
+        },
+        "AMZN": {
+          "bars": 4602,
+          "first_bar": "2026-07-20 09:30:00-04:00",
+          "last_bar": "2026-10-09 15:55:00-04:00",
+          "daily_bars": 501,
+          "cache_sha256": "e57bdaa2e8041632d97aef5372c17bbc6d67e43bf46176cfd454ee4d0a135bd3"
+        },
+        "GOOGL": {
+          "bars": 4602,
+          "first_bar": "2026-07-20 09:30:00-04:00",
+          "last_bar": "2026-10-09 15:55:00-04:00",
+          "daily_bars": 501,
+          "cache_sha256": "97fdaf2bda8e4bf4946b04f3133ac93daf42dffb3af0d2d32956166d133dd142"
+        },
+        "META": {
+          "bars": 4602,
+          "first_bar": "2026-07-20 09:30:00-04:00",
+          "last_bar": "2026-10-09 15:55:00-04:00",
+          "daily_bars": 501,
+          "cache_sha256": "d144c9dca161078a2cf207130228bb0a15c2b286a22823ba4a1fe6ab2d152b60"
+        },
+        "TSLA": {
+          "bars": 4602,
+          "first_bar": "2026-07-20 09:30:00-04:00",
+          "last_bar": "2026-10-09 15:55:00-04:00",
+          "daily_bars": 501,
+          "cache_sha256": "b2e1454e3d480ad721141d56c170b79ccd66a8acccf11a5d89d1d5ed9763bc75"
+        },
+        "AVGO": {
+          "bars": 4602,
+          "first_bar": "2026-07-20 09:30:00-04:00",
+          "last_bar": "2026-10-09 15:55:00-04:00",
+          "daily_bars": 501,
+          "cache_sha256": "95db8296d3d58fde180e15cb71cf04d4414248580ab422459cd404eff15b5977"
+        },
+        "AMD": {
+          "bars": 4602,
+          "first_bar": "2026-07-20 09:30:00-04:00",
+          "last_bar": "2026-10-09 15:55:00-04:00",
+          "daily_bars": 501,
+          "cache_sha256": "f50d9e8a106fd5768217738d3487e69388b46da914a093961688fbef5e5fe58e"
+        },
+        "INTC": {
+          "bars": 4602,
+          "first_bar": "2026-07-20 09:30:00-04:00",
+          "last_bar": "2026-10-09 15:55:00-04:00",
+          "daily_bars": 501,
+          "cache_sha256": "188dc6ee0c98fb01f2d99a4d4d2a6b621f5c286a0a5f59d8605fecb4e55d1469"
+        },
+        "QCOM": {
+          "bars": 4602,
+          "first_bar": "2026-07-20 09:30:00-04:00",
+          "last_bar": "2026-10-09 15:55:00-04:00",
+          "daily_bars": 501,
+          "cache_sha256": "ce893272e21b5eba931cfc20aad25fbca78928a0d78914ae1a52373d3bd9bec3"
+        },
+        "MU": {
+          "bars": 4602,
+          "first_bar": "2026-07-20 09:30:00-04:00",
+          "last_bar": "2026-10-09 15:55:00-04:00",
+          "daily_bars": 501,
+          "cache_sha256": "e89a1c4c2ae511a2610c6b922a5e3284fcf078c60b99b68936747c32675b6c00"
+        },
+        "AMAT": {
+          "bars": 4602,
+          "first_bar": "2026-07-20 09:30:00-04:00",
+          "last_bar": "2026-10-09 15:55:00-04:00",
+          "daily_bars": 501,
+          "cache_sha256": "a840b2846e05a2b482c2538ce63a03c7211c81c4d7035475b32d00c5482621c0"
+        },
+        "LRCX": {
+          "bars": 4602,
+          "first_bar": "2026-07-20 09:30:00-04:00",
+          "last_bar": "2026-10-09 15:55:00-04:00",
+          "daily_bars": 501,
+          "cache_sha256": "e33f76a1f1f4507c5c89048e640d55e4cb5cac1d7171715965d0bafa2ef27744"
+        },
+        "KLAC": {
+          "bars": 4602,
+          "first_bar": "2026-07-20 09:30:00-04:00",
+          "last_bar": "2026-10-09 15:55:00-04:00",
+          "daily_bars": 501,
+          "cache_sha256": "d431c891ad044b6474780a2b2ae8654e6130b12475149ce815a429e76f150b54"
+        },
+        "SMCI": {
+          "bars": 4602,
+          "first_bar": "2026-07-20 09:30:00-04:00",
+          "last_bar": "2026-10-09 15:55:00-04:00",
+          "daily_bars": 501,
+          "cache_sha256": "0f8128f811308f0917c8ac4fc8946d4b8df5f5d542fbab1342e3473b0542550e"
+        },
+        "ARM": {
+          "bars": 4602,
+          "first_bar": "2026-07-20 09:30:00-04:00",
+          "last_bar": "2026-10-09 15:55:00-04:00",
+          "daily_bars": 501,
+          "cache_sha256": "3e8095a2abeddd37993b75242d59992d25d79b5df7b73fe1318606b13f14fa25"
+        },
+        "MRVL": {
+          "bars": 4602,
+          "first_bar": "2026-07-20 09:30:00-04:00",
+          "last_bar": "2026-10-09 15:55:00-04:00",
+          "daily_bars": 501,
+          "cache_sha256": "78427acc0284769aab438436691881801e946ad7f47e35fac4bfd59f02d0ab65"
+        },
+        "PLTR": {
+          "bars": 4602,
+          "first_bar": "2026-07-20 09:30:00-04:00",
+          "last_bar": "2026-10-09 15:55:00-04:00",
+          "daily_bars": 501,
+          "cache_sha256": "952af72f8203dd574e1b86f95cb941693c6bad57e26c38db3f99a5a3446651e5"
+        },
+        "HOOD": {
+          "bars": 4602,
+          "first_bar": "2026-07-20 09:30:00-04:00",
+          "last_bar": "2026-10-09 15:55:00-04:00",
+          "daily_bars": 501,
+          "cache_sha256": "192e6ce19dcf9dbfc9de1fbce47fb8f87f7385efac3242f6dd97f824be46d87b"
+        },
+        "COIN": {
+          "bars": 4602,
+          "first_bar": "2026-07-20 09:30:00-04:00",
+          "last_bar": "2026-10-09 15:55:00-04:00",
+          "daily_bars": 501,
+          "cache_sha256": "83fe0ba787255f66f1a7941bd35218b8ab7cebeb9aaf8ae75a40d5e69a5f37ad"
+        },
+        "MSTR": {
+          "bars": 4602,
+          "first_bar": "2026-07-20 09:30:00-04:00",
+          "last_bar": "2026-10-09 15:55:00-04:00",
+          "daily_bars": 501,
+          "cache_sha256": "95d5f51ea3c8c947199af2e50b34029d967e6282b7b7d04b0fa3d58f94230442"
+        },
+        "RBLX": {
+          "bars": 4602,
+          "first_bar": "2026-07-20 09:30:00-04:00",
+          "last_bar": "2026-10-09 15:55:00-04:00",
+          "daily_bars": 501,
+          "cache_sha256": "9869460b1fdf812b15e4f987da1c08fa0fb732a22b894717e3dc59da613a6ef4"
+        },
+        "SNAP": {
+          "bars": 4602,
+          "first_bar": "2026-07-20 09:30:00-04:00",
+          "last_bar": "2026-10-09 15:55:00-04:00",
+          "daily_bars": 501,
+          "cache_sha256": "e67294ae91f246ebeae8fd4cbf15fefb04b3afcf9682e589dd70f6374c585b22"
+        },
+        "PINS": {
+          "bars": 4602,
+          "first_bar": "2026-07-20 09:30:00-04:00",
+          "last_bar": "2026-10-09 15:55:00-04:00",
+          "daily_bars": 501,
+          "cache_sha256": "3a17d7007e8e29edfa584948bf5346464e322b5a0865a6c6c0384177d8e3f953"
+        },
+        "RIVN": {
+          "bars": 4602,
+          "first_bar": "2026-07-20 09:30:00-04:00",
+          "last_bar": "2026-10-09 15:55:00-04:00",
+          "daily_bars": 501,
+          "cache_sha256": "124eee595ff0b4cf20ae11bc65f4322b6b84b6066468a8ad7351c71ec10ed8b6"
+        },
+        "LCID": {
+          "bars": 4602,
+          "first_bar": "2026-07-20 09:30:00-04:00",
+          "last_bar": "2026-10-09 15:55:00-04:00",
+          "daily_bars": 501,
+          "cache_sha256": "9fc30119c5d33e8b8c892823f44a8e35206a97656e5a3257b0f6fdab04f6b644"
+        },
+        "JPM": {
+          "bars": 4602,
+          "first_bar": "2026-07-20 09:30:00-04:00",
+          "last_bar": "2026-10-09 15:55:00-04:00",
+          "daily_bars": 501,
+          "cache_sha256": "bd0a93d228ef7a8c66ebc30ea71759e63ed7a374ad48b88ef5ff09f66fd25ec6"
+        },
+        "BAC": {
+          "bars": 4602,
+          "first_bar": "2026-07-20 09:30:00-04:00",
+          "last_bar": "2026-10-09 15:55:00-04:00",
+          "daily_bars": 501,
+          "cache_sha256": "2e7b52a83ea453c376eab7c0c3e26ae559b3e73ea7fe023528bdb503e6c7f676"
+        },
+        "GS": {
+          "bars": 4602,
+          "first_bar": "2026-07-20 09:30:00-04:00",
+          "last_bar": "2026-10-09 15:55:00-04:00",
+          "daily_bars": 501,
+          "cache_sha256": "d7f2e59a974d5c671d4af0e162382f2547e59551072279dc5a4e0cf9909f6403"
+        },
+        "MS": {
+          "bars": 4602,
+          "first_bar": "2026-07-20 09:30:00-04:00",
+          "last_bar": "2026-10-09 15:55:00-04:00",
+          "daily_bars": 501,
+          "cache_sha256": "1a7b24590d4846a3fe9535daf743994de0f659a4a5cd5fb44a54fead602dc637"
+        },
+        "WFC": {
+          "bars": 4602,
+          "first_bar": "2026-07-20 09:30:00-04:00",
+          "last_bar": "2026-10-09 15:55:00-04:00",
+          "daily_bars": 501,
+          "cache_sha256": "07ba81ced7374a861b8c3cc88b25f0f1e6349cbebd6eeb937a1c671006b16dd1"
+        },
+        "C": {
+          "bars": 4602,
+          "first_bar": "2026-07-20 09:30:00-04:00",
+          "last_bar": "2026-10-09 15:55:00-04:00",
+          "daily_bars": 501,
+          "cache_sha256": "18a6df0b034a7f1da402d15aff6e63638e99add0f75c41167612c46608923cc6"
+        },
+        "SCHW": {
+          "bars": 4602,
+          "first_bar": "2026-07-20 09:30:00-04:00",
+          "last_bar": "2026-10-09 15:55:00-04:00",
+          "daily_bars": 501,
+          "cache_sha256": "ed87b33ea87f2fe39966c309e9e5be875d425d8538030b8a9a28edd01ff7a2e9"
+        },
+        "XOM": {
+          "bars": 4602,
+          "first_bar": "2026-07-20 09:30:00-04:00",
+          "last_bar": "2026-10-09 15:55:00-04:00",
+          "daily_bars": 501,
+          "cache_sha256": "5391cc6d444231f9949d9029e4a5806734bcd8bd83d151e455b67914846e5f44"
+        },
+        "CVX": {
+          "bars": 4602,
+          "first_bar": "2026-07-20 09:30:00-04:00",
+          "last_bar": "2026-10-09 15:55:00-04:00",
+          "daily_bars": 501,
+          "cache_sha256": "388794ccdbccc7749e4a9df548d3892f4ea35f29ef597cdec0605a3a033a4f3d"
+        },
+        "OXY": {
+          "bars": 4602,
+          "first_bar": "2026-07-20 09:30:00-04:00",
+          "last_bar": "2026-10-09 15:55:00-04:00",
+          "daily_bars": 501,
+          "cache_sha256": "688797acf2eccb5d07aaaca6d02973d1cd4410689da8ededc60a2c808dd08370"
+        },
+        "HAL": {
+          "bars": 4602,
+          "first_bar": "2026-07-20 09:30:00-04:00",
+          "last_bar": "2026-10-09 15:55:00-04:00",
+          "daily_bars": 501,
+          "cache_sha256": "af3e3be7f8c95efdf9c1acc5d4ad953806f8b4bdc945c96eef0eae1dc2b1e297"
+        },
+        "SLB": {
+          "bars": 4602,
+          "first_bar": "2026-07-20 09:30:00-04:00",
+          "last_bar": "2026-10-09 15:55:00-04:00",
+          "daily_bars": 501,
+          "cache_sha256": "61dccedb1667326ceb278bf39388265618aba0da46dd065dd5652109996bc00c"
+        },
+        "MRNA": {
+          "bars": 4602,
+          "first_bar": "2026-07-20 09:30:00-04:00",
+          "last_bar": "2026-10-09 15:55:00-04:00",
+          "daily_bars": 501,
+          "cache_sha256": "f1f6588d5108448bbc0d76f13045ae8a5ff75a5a2b587ed4c1fa8dc7afc0df9b"
+        },
+        "BNTX": {
+          "bars": 4565,
+          "first_bar": "2026-07-20 09:30:00-04:00",
+          "last_bar": "2026-10-09 15:55:00-04:00",
+          "daily_bars": 501,
+          "cache_sha256": "c0b39fe6c899fa97872c227e97d19e49dac9464062de65fc7324788fa60a8f7c"
+        },
+        "PFE": {
+          "bars": 4602,
+          "first_bar": "2026-07-20 09:30:00-04:00",
+          "last_bar": "2026-10-09 15:55:00-04:00",
+          "daily_bars": 501,
+          "cache_sha256": "9bb9df994907a6e0e2a33fc69534b6969f813653cb68b29b2b36009af7441d68"
+        },
+        "ABBV": {
+          "bars": 4602,
+          "first_bar": "2026-07-20 09:30:00-04:00",
+          "last_bar": "2026-10-09 15:55:00-04:00",
+          "daily_bars": 501,
+          "cache_sha256": "b2d28409391bab796c1397a7d464b6e80df7e8d95ecf2ef5478529e208aecaaf"
+        },
+        "BIIB": {
+          "bars": 4556,
+          "first_bar": "2026-07-20 09:30:00-04:00",
+          "last_bar": "2026-10-09 15:55:00-04:00",
+          "daily_bars": 501,
+          "cache_sha256": "c92f84312cef11bebf178626a45d024c4c4ad5f66f0685b7b4584e6cb9e69fa4"
+        },
+        "NFLX": {
+          "bars": 4602,
+          "first_bar": "2026-07-20 09:30:00-04:00",
+          "last_bar": "2026-10-09 15:55:00-04:00",
+          "daily_bars": 501,
+          "cache_sha256": "0cd1d5fca8730d59cd3c04b4f86dd6f9ad00b660196290f637b776d8802c70fb"
+        },
+        "DIS": {
+          "bars": 4602,
+          "first_bar": "2026-07-20 09:30:00-04:00",
+          "last_bar": "2026-10-09 15:55:00-04:00",
+          "daily_bars": 501,
+          "cache_sha256": "30aa68240686e9f5f868346841b56bb1356f0217d80b5b071886222830fa43b6"
+        },
+        "NKE": {
+          "bars": 4602,
+          "first_bar": "2026-07-20 09:30:00-04:00",
+          "last_bar": "2026-10-09 15:55:00-04:00",
+          "daily_bars": 501,
+          "cache_sha256": "7a6b55879297ada2d95e6727e39f9fc9ea69a5a0ebe79d78705a5433615924ab"
+        },
+        "SBUX": {
+          "bars": 4602,
+          "first_bar": "2026-07-20 09:30:00-04:00",
+          "last_bar": "2026-10-09 15:55:00-04:00",
+          "daily_bars": 501,
+          "cache_sha256": "b6c4bf59ad3797e135906562bbce3788c42517d407c25c99fe0bbdd9b0a02e02"
+        },
+        "UBER": {
+          "bars": 4602,
+          "first_bar": "2026-07-20 09:30:00-04:00",
+          "last_bar": "2026-10-09 15:55:00-04:00",
+          "daily_bars": 501,
+          "cache_sha256": "5d45d45fb317d54cc053d50689d96f8c61173d5375bbfb92767559ac066bceb7"
+        },
+        "LYFT": {
+          "bars": 4602,
+          "first_bar": "2026-07-20 09:30:00-04:00",
+          "last_bar": "2026-10-09 15:55:00-04:00",
+          "daily_bars": 501,
+          "cache_sha256": "2d3112f2e9886a084a3c0ceec0f7a168fce88a69eada4304f0f0fcfd0a1183b0"
+        },
+        "TQQQ": {
+          "bars": 4602,
+          "first_bar": "2026-07-20 09:30:00-04:00",
+          "last_bar": "2026-10-09 15:55:00-04:00",
+          "daily_bars": 501,
+          "cache_sha256": "0c52ce3d873a67ae0157f7f0f347a2305e4e5d6316d258adc994e8c36ad1e90f"
+        },
+        "SOXL": {
+          "bars": 4602,
+          "first_bar": "2026-07-20 09:30:00-04:00",
+          "last_bar": "2026-10-09 15:55:00-04:00",
+          "daily_bars": 501,
+          "cache_sha256": "3c378e693c477958991086ea19b7506b1980e27fc5cab78f6741e4c5eb339d59"
+        },
+        "UPRO": {
+          "bars": 4602,
+          "first_bar": "2026-07-20 09:30:00-04:00",
+          "last_bar": "2026-10-09 15:55:00-04:00",
+          "daily_bars": 501,
+          "cache_sha256": "93330029104a6149623789afc3fe1976b91b64432c4b51da29f4f2384e4ee991"
+        },
+        "SPXL": {
+          "bars": 4602,
+          "first_bar": "2026-07-20 09:30:00-04:00",
+          "last_bar": "2026-10-09 15:55:00-04:00",
+          "daily_bars": 501,
+          "cache_sha256": "025a8656e4020ce423fe12e650235fbd2a3a08cbf8264cf4330ee7284f75b4e8"
+        },
+        "TECL": {
+          "bars": 4556,
+          "first_bar": "2026-07-20 09:30:00-04:00",
+          "last_bar": "2026-10-09 15:55:00-04:00",
+          "daily_bars": 501,
+          "cache_sha256": "f8d97ad408d841310f74d100afe3a028925764c108cd85be6c2be44a5f9c34c6"
+        },
+        "TNA": {
+          "bars": 4602,
+          "first_bar": "2026-07-20 09:30:00-04:00",
+          "last_bar": "2026-10-09 15:55:00-04:00",
+          "daily_bars": 501,
+          "cache_sha256": "38a7cabd8f14fa262d82df1bf2bfd272306cb06e5f02f666f0ba29ff345c431d"
+        },
+        "UDOW": {
+          "bars": 4601,
+          "first_bar": "2026-07-20 09:30:00-04:00",
+          "last_bar": "2026-10-09 15:55:00-04:00",
+          "daily_bars": 501,
+          "cache_sha256": "041da2a16b87e0e773e87637d3a106aad0bb94e006caaa04a80aa72bdf761063"
+        },
+        "UVXY": {
+          "bars": 4602,
+          "first_bar": "2026-07-20 09:30:00-04:00",
+          "last_bar": "2026-10-09 15:55:00-04:00",
+          "daily_bars": 501,
+          "cache_sha256": "d3c02ab53e092d205642e4a747b0291248636eee12cc3aa1639f773a1b842f4a"
+        },
+        "SPY": {
+          "bars": 4602,
+          "first_bar": "2026-07-20 09:30:00-04:00",
+          "last_bar": "2026-10-09 15:55:00-04:00",
+          "daily_bars": 501,
+          "cache_sha256": "9cc0b0f3bf41d1185d4fc7ed1756c08bc155a7ddaf57b121807d816c34409ae7"
+        },
+        "QQQ": {
+          "bars": 4602,
+          "first_bar": "2026-07-20 09:30:00-04:00",
+          "last_bar": "2026-10-09 15:55:00-04:00",
+          "daily_bars": 501,
+          "cache_sha256": "e705b84e834b8f6da37a7cbb4fb4f215479b8d753f33ff75ccc0bc04f98c9ba8"
+        },
+        "IWM": {
+          "bars": 4602,
+          "first_bar": "2026-07-20 09:30:00-04:00",
+          "last_bar": "2026-10-09 15:55:00-04:00",
+          "daily_bars": 501,
+          "cache_sha256": "a51696d50ecdf7a17a4eac3aea46b02cf2a9cf800d0e0c926c9bcada425321ef"
+        }
+      },
+      "test_symbols": 61,
+      "test_first_bar": "2026-09-04 09:30:00-04:00",
+      "test_last_bar": "2026-10-09 15:55:00-04:00",
+      "results": [
+        {
+          "name": "existing_3R",
+          "params": {
+            "entry_rsi_min": 55.0,
+            "entry_rsi_max": 70.0,
+            "entry_adx_min": 30.0,
+            "require_uptrend": true,
+            "require_atr_stop": true,
+            "stock_entry_cutoff": "12:00:00",
+            "eod_close_stocks": false,
+            "swing_enabled": true,
+            "swing_rsi2_max": 5.0,
+            "swing_stop_pct": 0.1,
+            "swing_max_hold_days": 10,
+            "swing_entry_bars": 6,
+            "swing_position_size_pct": 0.1,
+            "swing_exit_mode": "eod",
+            "crypto_min_vol_ratio": 1.2,
+            "crypto_require_btc_uptrend": true,
+            "take_profit_r_mult": 3.0,
+            "trail_trigger_r": 1.5,
+            "trail_distance_r": 1.5,
+            "position_size_pct": 0.15,
+            "max_positions": 8,
+            "risk_per_trade_pct": 0.005,
+            "max_portfolio_risk_pct": 0.025,
+            "crypto_max_capital_pct": 0.3,
+            "fee_slippage_pct": 0.001,
+            "crypto_taker_fee_pct": 0.0,
+            "sec_fee_rate": 2.78e-05,
+            "finra_taf_per_share": 0.000166,
+            "finra_taf_cap": 8.3,
+            "starting_capital": 10000.0,
+            "max_hold_bars": null,
+            "leverage": 1.0,
+            "margin_call_loss": 0.9
+          },
+          "metrics": {
+            "by_strategy": {
+              "momentum": {
+                "trades": 10,
+                "avg_r": 0.030264324697717494,
+                "total_pnl": 7.1956078089965985,
+                "win_rate": 40.0
+              },
+              "swing": {
+                "trades": 21,
+                "avg_r": -0.04143645935591986,
+                "total_pnl": -52.82287032312462,
+                "win_rate": 57.14285714285714
+              }
+            },
+            "trades": 31,
+            "win_rate": 51.61290322580645,
+            "total_pnl": -45.627262514128034,
+            "return_pct": -0.4562726251412803,
+            "expectancy": -1.471847177875098,
+            "avg_r": -0.018307174177327197,
+            "profit_factor": 0.8836340574648447,
+            "max_dd_pct": -2.045461210819887,
+            "mean_daily_pct": -0.017946418855733448,
+            "best_day_pct": 0.7460834334323874,
+            "worst_day_pct": -0.48790046494876504,
+            "days_ge_5pct": 0,
+            "n_days": 25,
+            "exit_reasons": {
+              "stop_loss": 7,
+              "swing_exit": 16,
+              "trail_stop": 2,
+              "time_exit": 1,
+              "take_profit": 2,
+              "backtest_end": 3
+            }
+          },
+          "busted": false,
+          "explicit_entry_fees": 0.0,
+          "explicit_total_fees": 0.7156468576087026
+        },
+        {
+          "name": "previously_selected_1R",
+          "params": {
+            "entry_rsi_min": 55.0,
+            "entry_rsi_max": 70.0,
+            "entry_adx_min": 30.0,
+            "require_uptrend": true,
+            "require_atr_stop": true,
+            "stock_entry_cutoff": "12:00:00",
+            "eod_close_stocks": false,
+            "swing_enabled": true,
+            "swing_rsi2_max": 5.0,
+            "swing_stop_pct": 0.1,
+            "swing_max_hold_days": 10,
+            "swing_entry_bars": 6,
+            "swing_position_size_pct": 0.1,
+            "swing_exit_mode": "eod",
+            "crypto_min_vol_ratio": 1.2,
+            "crypto_require_btc_uptrend": true,
+            "take_profit_r_mult": 1,
+            "trail_trigger_r": 1.5,
+            "trail_distance_r": 1.5,
+            "position_size_pct": 0.15,
+            "max_positions": 8,
+            "risk_per_trade_pct": 0.005,
+            "max_portfolio_risk_pct": 0.025,
+            "crypto_max_capital_pct": 0.3,
+            "fee_slippage_pct": 0.001,
+            "crypto_taker_fee_pct": 0.0,
+            "sec_fee_rate": 2.78e-05,
+            "finra_taf_per_share": 0.000166,
+            "finra_taf_cap": 8.3,
+            "starting_capital": 10000.0,
+            "max_hold_bars": null,
+            "leverage": 1.0,
+            "margin_call_loss": 0.9
+          },
+          "metrics": {
+            "by_strategy": {
+              "momentum": {
+                "trades": 12,
+                "avg_r": 0.05852395847726516,
+                "total_pnl": 25.706245700767024,
+                "win_rate": 58.333333333333336
+              },
+              "swing": {
+                "trades": 21,
+                "avg_r": -0.04289111128675174,
+                "total_pnl": -54.73602317972414,
+                "win_rate": 57.14285714285714
+              }
+            },
+            "trades": 33,
+            "win_rate": 57.57575757575758,
+            "total_pnl": -29.02977747895712,
+            "return_pct": -0.2902977747895712,
+            "expectancy": -0.8796902266350642,
+            "avg_r": -0.006012904099836522,
+            "profit_factor": 0.9188028499292383,
+            "max_dd_pct": -1.4005394541418,
+            "mean_daily_pct": -0.01136146251603698,
+            "best_day_pct": 0.4782117593279178,
+            "worst_day_pct": -0.48790046494876504,
+            "days_ge_5pct": 0,
+            "n_days": 25,
+            "exit_reasons": {
+              "stop_loss": 6,
+              "swing_exit": 15,
+              "take_profit": 8,
+              "time_exit": 1,
+              "backtest_end": 3
+            }
+          },
+          "busted": false,
+          "explicit_entry_fees": 0.0,
+          "explicit_total_fees": 0.8052750830808056
+        }
+      ]
+    },
+    "crypto": {
+      "requested_symbols": [
+        "BTC-USD",
+        "ETH-USD",
+        "SOL-USD",
+        "BNB-USD",
+        "XRP-USD",
+        "ADA-USD",
+        "AVAX-USD",
+        "DOGE-USD",
+        "LINK-USD",
+        "DOT-USD",
+        "ATOM-USD",
+        "NEAR-USD",
+        "LTC-USD"
+      ],
+      "missing_symbols": [],
+      "source_data_coverage": {
+        "BTC-USD": {
+          "bars": 16811,
+          "first_bar": "2026-08-14 20:00:00-04:00",
+          "last_bar": "2026-10-12 05:25:00-04:00",
+          "daily_bars": 731,
+          "cache_sha256": "3324530777ca672ed1053455aff5f3eb518a05de3d3c9060d8687584e38d8c4b"
+        },
+        "ETH-USD": {
+          "bars": 16811,
+          "first_bar": "2026-08-14 20:00:00-04:00",
+          "last_bar": "2026-10-12 05:25:00-04:00",
+          "daily_bars": 731,
+          "cache_sha256": "40837c2250d57406fcbde46b324f727dae44877b69fa1102d1c6202a8adb991d"
+        },
+        "SOL-USD": {
+          "bars": 16811,
+          "first_bar": "2026-08-14 20:00:00-04:00",
+          "last_bar": "2026-10-12 05:25:00-04:00",
+          "daily_bars": 731,
+          "cache_sha256": "9261b01c8999b843322a1a0e4b8943999d63a0fdb869676b784c4100cd2715c5"
+        },
+        "BNB-USD": {
+          "bars": 16811,
+          "first_bar": "2026-08-14 20:00:00-04:00",
+          "last_bar": "2026-10-12 05:25:00-04:00",
+          "daily_bars": 731,
+          "cache_sha256": "7830182c5be0e8d2360fe03a4d3a74e90d99735cd02ffece567c08db3e8765c6"
+        },
+        "XRP-USD": {
+          "bars": 16811,
+          "first_bar": "2026-08-14 20:00:00-04:00",
+          "last_bar": "2026-10-12 05:25:00-04:00",
+          "daily_bars": 731,
+          "cache_sha256": "2ba245a56ecff30099609090717213dfa29b9ece2da4a6ef3440e31cb50b3091"
+        },
+        "ADA-USD": {
+          "bars": 16811,
+          "first_bar": "2026-08-14 20:00:00-04:00",
+          "last_bar": "2026-10-12 05:25:00-04:00",
+          "daily_bars": 731,
+          "cache_sha256": "02e2ddeb9875b9415c562431760242c715c1e54d9ddb53b02756e34e76a9e4fa"
+        },
+        "AVAX-USD": {
+          "bars": 16811,
+          "first_bar": "2026-08-14 20:00:00-04:00",
+          "last_bar": "2026-10-12 05:25:00-04:00",
+          "daily_bars": 731,
+          "cache_sha256": "2fcfa9d069b5a5adc1d184c258ec1a1b77ea02b24d1ec2bc207b818cf97d564a"
+        },
+        "DOGE-USD": {
+          "bars": 16811,
+          "first_bar": "2026-08-14 20:00:00-04:00",
+          "last_bar": "2026-10-12 05:25:00-04:00",
+          "daily_bars": 731,
+          "cache_sha256": "ce38c8768a23adae5faafb85f557535f4921b8e4391045dd8d46248e1422d285"
+        },
+        "LINK-USD": {
+          "bars": 16811,
+          "first_bar": "2026-08-14 20:00:00-04:00",
+          "last_bar": "2026-10-12 05:25:00-04:00",
+          "daily_bars": 731,
+          "cache_sha256": "4b7c6daae913f4b83dcc5587408dd55db5bd98cb07000afa4d961d15913c8f81"
+        },
+        "DOT-USD": {
+          "bars": 16811,
+          "first_bar": "2026-08-14 20:00:00-04:00",
+          "last_bar": "2026-10-12 05:25:00-04:00",
+          "daily_bars": 731,
+          "cache_sha256": "c999b2a866f0c482d376367e362c3cda949b059718967135688fc67d14533358"
+        },
+        "ATOM-USD": {
+          "bars": 16811,
+          "first_bar": "2026-08-14 20:00:00-04:00",
+          "last_bar": "2026-10-12 05:25:00-04:00",
+          "daily_bars": 731,
+          "cache_sha256": "ec396068a94d4a6f781b231a0706aec33522dc98da3afe31c6d08522204ff120"
+        },
+        "NEAR-USD": {
+          "bars": 16811,
+          "first_bar": "2026-08-14 20:00:00-04:00",
+          "last_bar": "2026-10-12 05:25:00-04:00",
+          "daily_bars": 731,
+          "cache_sha256": "215dac1c927cdcc178fd716b52af554184ec6842de18446d69af730e62679d3c"
+        },
+        "LTC-USD": {
+          "bars": 16811,
+          "first_bar": "2026-08-14 20:00:00-04:00",
+          "last_bar": "2026-10-12 05:25:00-04:00",
+          "daily_bars": 731,
+          "cache_sha256": "18b1a80ebdf4c2a3a48852e75e9e56f63f22bc12bfb8bd45b5cf90ea5333d9c8"
+        }
+      },
+      "test_symbols": 13,
+      "test_first_bar": "2026-09-04 00:00:00-04:00",
+      "test_last_bar": "2026-10-11 23:55:00-04:00",
+      "results": [
+        {
+          "name": "legacy_omitted_commission",
+          "params": {
+            "entry_rsi_min": 55.0,
+            "entry_rsi_max": 70.0,
+            "entry_adx_min": 30.0,
+            "require_uptrend": true,
+            "require_atr_stop": true,
+            "stock_entry_cutoff": "12:00:00",
+            "eod_close_stocks": false,
+            "swing_enabled": true,
+            "swing_rsi2_max": 5.0,
+            "swing_stop_pct": 0.1,
+            "swing_max_hold_days": 10,
+            "swing_entry_bars": 6,
+            "swing_position_size_pct": 0.1,
+            "swing_exit_mode": "eod",
+            "crypto_min_vol_ratio": 1.2,
+            "crypto_require_btc_uptrend": true,
+            "take_profit_r_mult": 3.0,
+            "trail_trigger_r": 1.5,
+            "trail_distance_r": 1.5,
+            "position_size_pct": 0.15,
+            "max_positions": 8,
+            "risk_per_trade_pct": 0.005,
+            "max_portfolio_risk_pct": 0.025,
+            "crypto_max_capital_pct": 1,
+            "fee_slippage_pct": 0.001,
+            "crypto_taker_fee_pct": 0.0,
+            "sec_fee_rate": 2.78e-05,
+            "finra_taf_per_share": 0.000166,
+            "finra_taf_cap": 8.3,
+            "starting_capital": 1000.0,
+            "max_hold_bars": null,
+            "leverage": 1.0,
+            "margin_call_loss": 0.9
+          },
+          "metrics": {
+            "by_strategy": {
+              "crypto": {
+                "trades": 282,
+                "avg_r": 0.14386125106241734,
+                "total_pnl": 129.85000011836786,
+                "win_rate": 43.61702127659575
+              }
+            },
+            "trades": 282,
+            "win_rate": 43.61702127659575,
+            "total_pnl": 129.85000011836786,
+            "return_pct": 12.985000011836787,
+            "expectancy": 0.4604609933275456,
+            "avg_r": 0.14386125106241734,
+            "profit_factor": 1.2469483347016086,
+            "max_dd_pct": -9.411593352072758,
+            "mean_daily_pct": 0.34068616016088366,
+            "best_day_pct": 7.040980690016596,
+            "worst_day_pct": -2.9248274266232888,
+            "days_ge_5pct": 1,
+            "n_days": 38,
+            "exit_reasons": {
+              "stop_loss": 154,
+              "take_profit": 63,
+              "trail_stop": 58,
+              "backtest_end": 7
+            }
+          },
+          "busted": false,
+          "explicit_entry_fees": 0.0,
+          "explicit_total_fees": 0.0
+        },
+        {
+          "name": "explicit_25bps_taker_commission",
+          "params": {
+            "entry_rsi_min": 55.0,
+            "entry_rsi_max": 70.0,
+            "entry_adx_min": 30.0,
+            "require_uptrend": true,
+            "require_atr_stop": true,
+            "stock_entry_cutoff": "12:00:00",
+            "eod_close_stocks": false,
+            "swing_enabled": true,
+            "swing_rsi2_max": 5.0,
+            "swing_stop_pct": 0.1,
+            "swing_max_hold_days": 10,
+            "swing_entry_bars": 6,
+            "swing_position_size_pct": 0.1,
+            "swing_exit_mode": "eod",
+            "crypto_min_vol_ratio": 1.2,
+            "crypto_require_btc_uptrend": true,
+            "take_profit_r_mult": 3.0,
+            "trail_trigger_r": 1.5,
+            "trail_distance_r": 1.5,
+            "position_size_pct": 0.15,
+            "max_positions": 8,
+            "risk_per_trade_pct": 0.005,
+            "max_portfolio_risk_pct": 0.025,
+            "crypto_max_capital_pct": 1,
+            "fee_slippage_pct": 0.001,
+            "crypto_taker_fee_pct": 0.0025,
+            "sec_fee_rate": 2.78e-05,
+            "finra_taf_per_share": 0.000166,
+            "finra_taf_cap": 8.3,
+            "starting_capital": 1000.0,
+            "max_hold_bars": null,
+            "leverage": 1.0,
+            "margin_call_loss": 0.9
+          },
+          "metrics": {
+            "by_strategy": {
+              "crypto": {
+                "trades": 289,
+                "avg_r": -0.0676370200026439,
+                "total_pnl": -71.38959747721097,
+                "win_rate": 38.4083044982699
+              }
+            },
+            "trades": 289,
+            "win_rate": 38.4083044982699,
+            "total_pnl": -71.38959747721097,
+            "return_pct": -7.138959747721096,
+            "expectancy": -0.2470228286408684,
+            "avg_r": -0.0676370200026439,
+            "profit_factor": 0.8726575657576773,
+            "max_dd_pct": -14.315899739563283,
+            "mean_daily_pct": -0.17835312666284117,
+            "best_day_pct": 5.762227837262834,
+            "worst_day_pct": -3.4642591322232685,
+            "days_ge_5pct": 1,
+            "n_days": 38,
+            "exit_reasons": {
+              "stop_loss": 153,
+              "take_profit": 65,
+              "trail_stop": 63,
+              "backtest_end": 8
+            }
+          },
+          "busted": false,
+          "explicit_entry_fees": 91.87788550848803,
+          "explicit_total_fees": 184.0373904995319
+        }
+      ]
+    }
+  },
+  "limitations": [
+    "Short forward historical diagnostic; not a live prospective execution test.",
+    "Present-day static universe introduces survivorship/selection bias.",
+    "Yahoo OHLCV is not the broker's execution/quote feed.",
+    "No historical earnings exclusions, actual bid/ask history, order queues or market impact.",
+    "Current partial October 12 ET session excluded; exits forced at final completed bar.",
+    "Current low-volume Alpaca taker reference is a conservative simulated commission; crypto trades are not routed to Alpaca and historical fee tiers are not reconstructed.",
+    "Stock regulatory rates retain prior report assumptions for comparability.",
+    "No search after examining this window; any later strategy changes need later fresh data."
+  ],
+  "source_sha256_after": {
+    "reports/research_forward_20261012.py": "345f1dfddbd5852a25b8f9a410859e3066a2274c3a38141c244a795089dc2c1e",
+    "reports/research_friction_20261012.py": "2f3e331b434bb0a0314ffa742206203c5d552cc9fe113b4cb5bee193d2c7dbfc",
+    "src/backtest.py": "a7851c762268ab9375c255e9a4277041c63288852129c81e7da436910b63f9db",
+    "src/analyzer.py": "4f88e4312b471a80c00cbb62ad5386e02e7d58b1a943944b31ce8c8a0c6334c5",
+    "src/indicators.py": "adb969aae3a5e883729be590d91e90b88f9bb33b82b90f6901e7c78aa57959b2",
+    "src/risk.py": "196bca679f1084c0d10d20c5f76efc49d6247601d95d47a22d5a017285a24d6e",
+    "src/fees.py": "acbc2699489a040a1f61b3837c5eb60ca48653b234e2c9685ea4f47e261f8d74",
+    "src/universe.py": "6c71d467bbde714dda34ac68b17e1d302eb34b61cf506bc3bf362ad32ec30b28"
+  },
+  "source_files_unchanged_during_run": true
+}

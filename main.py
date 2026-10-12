@@ -108,6 +108,11 @@ def main():
         return
 
     # ── Continuous mode ────────────────────────────────────────────────────
+    if config.ENABLE_STOCKS and config.STOCK_STRATEGY == "monthly_rotation":
+        from paper_rotation import main as rotation_main
+        raise SystemExit(rotation_main(["run"]))
+    if config.ENABLE_STOCKS and config.STOCK_STRATEGY != "legacy":
+        raise SystemExit(f"Unknown STOCK_STRATEGY={config.STOCK_STRATEGY!r}")
     from src.bot import TradingBot
     TradingBot().run()
 

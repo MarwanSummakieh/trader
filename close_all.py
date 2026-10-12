@@ -2,6 +2,7 @@
 """
 Wind down every open ledger trade at current prices (paper-sim fills,
 reason "manual_close"). History and realized PnL are preserved.
+Only supports BROKER=paper; Alpaca history requires confirmed executions.
 
 Use before switching BROKER (e.g. paper -> alpaca): trades opened by the
 simulator have no server-side orders at the new broker, so they can never
@@ -16,6 +17,7 @@ On the docker deployment:
 """
 
 import argparse
+import math
 import os
 import sys
 
@@ -25,20 +27,32 @@ import config
 from src.broker import SimBroker
 from src.data import get_current_prices
 from src.ledger import Ledger
+from src.portfolio import Portfolio
+
+
+def _require_simulator():
+    if config.BROKER != "paper":
+        raise ValueError(
+            "close_all.py only supports BROKER=paper simulator ledgers. "
+            "Alpaca holdings require confirmed broker executions; use "
+            "reconcile_account.py for verified historical fill repair."
+        )
 
 
 def wind_down(ledger: Ledger, prices: dict[str, float]) -> tuple[int, int]:
     """Close every open trade with a price; returns (closed, skipped)."""
+    _require_simulator()
     sim = SimBroker()
+    portfolio = Portfolio(ledger, broker=sim)
     closed = skipped = 0
     for t in ledger.get_open_trades():
         price = prices.get(t.ticker)
-        if price is None:
+        if price is None or not math.isfinite(price) or price <= 0:
             print(f"  SKIP   {t.ticker:<8} — no price available, still open")
             skipped += 1
             continue
         fill = sim.close(t.ticker, price, "manual_close")
-        done = ledger.close_trade(t.id, fill.price, "manual_close")
+        done = portfolio._record_close(t, fill.price, "manual_close")
         print(f"  CLOSED {t.ticker:<8} @ ${fill.price:>10.2f}  "
               f"PnL ${done.pnl:>+8.2f} ({done.pnl_pct:+.2f}%)")
         closed += 1
@@ -49,6 +63,11 @@ def main():
     ap = argparse.ArgumentParser(description="Close all open ledger trades")
     ap.add_argument("--yes", action="store_true", help="skip confirmation")
     args = ap.parse_args()
+
+    try:
+        _require_simulator()
+    except ValueError as exc:
+        ap.error(str(exc))
 
     ledger = Ledger(config.DB_PATH)
     trades = ledger.get_open_trades()

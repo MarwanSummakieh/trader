@@ -160,7 +160,8 @@ def walk_forward(frames, candidates, baseline, *, folds=3, min_trades=20,
                       "fixed_size uses the same corrected simulator with both risk caps disabled.",
                       "Static present-day universe; survivorship bias is not eliminated.",
                       "Historical earnings exclusions are not replayed from OHLCV caches.",
-                      "Slippage is modeled; crypto venue fees, funding and market impact are not.",
+                      "Slippage and configured crypto commissions are modeled; actual venue fee settlement, "
+                      "historical fee tiers, funding and market impact are not.",
                       "Short, previously researched histories do not prove future profitability."]}
 
 

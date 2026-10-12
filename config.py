@@ -25,7 +25,21 @@ def _env(name: str, default: str) -> str:
 # Deploy stamp — bump when cutting a release (shown at bot startup, in the
 # dashboard header, and in /api/status) so "which code is running?" is
 # always answerable at a glance.
-VERSION = "2026-09-15"
+VERSION = "2026-10-12-paper-rotation"
+
+# The NAS stock service pins monthly_rotation for the authorized Alpaca paper
+# trial. Existing local/crypto configurations retain their prior mode.
+STOCK_STRATEGY = _env("STOCK_STRATEGY", "legacy").lower()
+ROTATION_DB_PATH = _env("ROTATION_DB_PATH", "cache/paper-rotation/rotation.db")
+ROTATION_SIGNAL_CACHE = _env("ROTATION_SIGNAL_CACHE", "cache/paper-rotation/signals")
+ROTATION_LOOKBACK_MONTHS = int(_env("ROTATION_LOOKBACK_MONTHS", "6"))
+ROTATION_TOP_N = int(_env("ROTATION_TOP_N", "3"))
+# This distinct ETF strategy has monthly exits and no intraday stop overlay,
+# matching its research hypothesis. Full top-three allocation uses <=1/3 per
+# ETF, whole shares and a purchase-price buffer, with no borrowing. Legacy
+# POSITION_SIZE_PCT and stop-risk budgets below apply only to the legacy bot.
+ROTATION_POSITION_CAP = float(_env("ROTATION_POSITION_CAP", str(1 / 3)))
+ROTATION_POLL_SECONDS = int(_env("ROTATION_POLL_SECONDS", "30"))
 
 # --- Capital & Risk ---
 # Historical research below used the older simulator. Its entry-bar exit,
@@ -87,14 +101,20 @@ MAX_POSITIONS = int(_env("MAX_POSITIONS", "8"))
 
 # Bid/ask spread + slippage on market fills, applied per side (entry fills
 # higher, exit fills lower). 0.001 = 0.1% per side. Alpaca US equities are
-# COMMISSION-FREE, so this now models spread/slippage only — and 0.1% is
-# conservative for the liquid large-caps in this universe (real spreads are
-# usually tighter), so the backtested edge is if anything understated.
+# COMMISSION-FREE, so this models spread/slippage only. A fixed estimate does
+# not establish actual execution costs; liquidity, volatility and order size
+# can produce materially different fills. Crypto commissions are separate.
 FEE_SLIPPAGE_PCT = float(_env("FEE_SLIPPAGE_PCT", "0.001"))
 
+# Simulated crypto commission, charged on entry and exit in addition to spread
+# and slippage. Benchmark: Alpaca's published low-volume taker tier (0.25%).
+# Crypto currently uses SimBroker, not routed Alpaca orders. Set the rate to the
+# intended venue/tier for research; new trades persist it through restart.
+CRYPTO_TAKER_FEE_PCT = float(_env("CRYPTO_TAKER_FEE_PCT", "0.0025"))
+
 # Alpaca regulatory pass-through fees — charged on SELLS only, buys are free.
-# Tiny (cents per trade) but modeled so backtest/paper PnL is honest net of
-# every real cost. Rates change periodically; override via .env when they do.
+# These estimates do not include every account-specific cost. Rates change
+# periodically; override via .env for the intended historical/current schedule.
 #   SEC fee:   a % of sell proceeds (2025 rate ≈ $27.80 per $1M = 0.0000278)
 #   FINRA TAF: per share sold, capped per trade
 ALPACA_SEC_FEE_RATE        = float(_env("ALPACA_SEC_FEE_RATE", "0.0000278"))

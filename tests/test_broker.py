@@ -117,27 +117,28 @@ def test_managed_eod_close_without_price(ledger, clean_config):
 
 # ── Orphaned trades (broker never opened them) ────────────────────────────────
 
-def test_orphan_takes_three_strikes_then_closes_locally(ledger, clean_config):
+def test_orphan_never_invents_a_simulated_exit(ledger, clean_config):
     pf, broker = managed_portfolio(ledger)
     pf.open_position(make_analysis())              # entry 100, tp 115
     broker.position_exists = False                 # broker: "no such position"
 
     assert pf.check_exits({"TEST": 116.0}) == []   # strike 1 — frozen
     assert pf.check_exits({"TEST": 116.0}) == []   # strike 2 — frozen
-    closed = pf.check_exits({"TEST": 116.0})       # strike 3 — local management
-    assert len(closed) == 1
-    assert closed[0].exit_reason == "take_profit"
-    assert closed[0].exit_price == 116.0           # sim fill (fees zeroed)
+    for _ in range(5):
+        assert pf.check_exits({"TEST": 116.0}) == []
+    assert len(pf.open_trades) == 1
+    assert ledger.get_recent_trades() == []
 
 
-def test_orphan_stop_loss_fires_locally(ledger, clean_config):
+def test_orphan_stop_quote_cannot_prove_a_broker_fill(ledger, clean_config):
     pf, broker = managed_portfolio(ledger)
     pf.open_position(make_analysis())              # stop 95
     broker.position_exists = False
     for _ in range(2):
         pf.check_exits({"TEST": 94.0})
     closed = pf.check_exits({"TEST": 94.0})
-    assert closed[0].exit_reason == "stop_loss"
+    assert closed == []
+    assert len(pf.open_trades) == 1
 
 
 def test_real_position_is_never_orphan_closed(ledger, clean_config):
@@ -157,10 +158,11 @@ def test_transport_errors_do_not_advance_or_reset_strikes(ledger, clean_config):
     for _ in range(3):
         assert pf.check_exits({"TEST": 116.0}) == []
     closed = pf.check_exits({"TEST": 116.0})
-    assert len(closed) == 1
+    assert closed == []
+    assert pf._orphan_strikes["TEST"] == 3
 
 
-def test_orphan_trailing_updates_ledger_despite_broker(ledger, clean_config):
+def test_orphan_does_not_claim_a_nonexistent_trailing_stop(ledger, clean_config):
     pf, broker = managed_portfolio(ledger)
     pf.open_position(make_analysis())              # R=5, trigger +7.5
     broker.position_exists = False
@@ -168,11 +170,12 @@ def test_orphan_trailing_updates_ledger_despite_broker(ledger, clean_config):
     pf.check_exits({"TEST": 108.0})                # strikes 1-2: broker path,
     pf.check_exits({"TEST": 108.0})                # refused → stop stays put
     assert pf.open_trades[0].stop_loss == 95.0
-    pf.check_exits({"TEST": 108.0})                # strike 3: sim-managed
-    assert abs(pf.open_trades[0].stop_loss - 100.5) < 1e-9
+    pf.check_exits({"TEST": 108.0})
+    assert pf.open_trades[0].stop_loss == 95.0
+    assert broker.raised == []
 
 
-def test_orphaned_stock_eod_closes_locally(ledger, clean_config):
+def test_orphaned_stock_eod_retains_unresolved_ledger_trade(ledger, clean_config):
     pf, broker = managed_portfolio(ledger)
     pf.open_position(make_analysis("AAPL"))
     broker.position_exists = False
@@ -180,9 +183,8 @@ def test_orphaned_stock_eod_closes_locally(ledger, clean_config):
     for _ in range(3):
         pf.check_exits({"AAPL": 101.0})            # accumulate strikes
     closed = pf.eod_close_stocks({"AAPL": 101.0})
-    assert len(closed) == 1
-    assert closed[0].exit_reason == "eod_close"
-    assert closed[0].exit_price == 101.0           # sim fill, not broker
+    assert closed == []
+    assert len(pf.open_trades) == 1
 
 
 # ── make_broker factory ───────────────────────────────────────────────────────

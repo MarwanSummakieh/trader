@@ -93,6 +93,12 @@ def recovering_broker(ledger, monkeypatch, response):
 
     def request(method, path, json=None, params=None):
         calls.append((method, path, json, params))
+        if path == "/v2/account":
+            return 200, {"equity": "10000", "cash": "10000", "buying_power": "10000"}
+        if path == "/v2/positions":
+            return 200, [{"symbol": trade.ticker, "qty": str(trade.quantity),
+                          "avg_entry_price": str(trade.entry_price)}
+                         for trade in ledger.get_open_trades()]
         if path == "/v2/positions/TEST":
             return 404, None
         if method == "POST":

@@ -1,10 +1,123 @@
 # Trader
 
-An automated momentum and swing trading bot for US equities, executing through
-[Alpaca](https://alpaca.markets) paper trading with server-side bracket
-orders, a live web dashboard, and a backtest engine for evaluating strategy rules.
+A trading research and execution bot with monthly ETF rotation on
+[Alpaca](https://alpaca.markets) paper trading, a live web dashboard, and
+historical and prospective strategy comparisons. Legacy momentum and swing
+rules remain available as a separate execution mode.
 A second, independent instance trades crypto 24/7
 with its own $1,000 ledger on the internal fill simulator.
+
+## Monthly ETF paper strategy (2026-10-12)
+
+The stock Docker service selects `STOCK_STRATEGY=monthly_rotation`. It ranks
+`SPY`, `QQQ`, `IWM`, `EFA`, `EEM`, `TLT`, `IEF`, `GLD`, and `DBC` by their
+six-month adjusted return through the last completed month. Up to three
+positive-momentum ETFs receive one-third of the sleeve each; negative or
+unfilled slots remain in cash. Signals exclude the current month and require
+a complete exchange-session history for every constituent.
+
+The paper sleeve starts with **$10,000**, uses **no leverage**, and caps each
+ETF at **one-third at rebalance**. Weights can drift between rebalances.
+Whole-share sizing, a conservative liquidation-fee reserve and a
+purchase-price buffer leave some residual cash. These details make prospective
+fills differ from the fractional historical model.
+This is a distinct allocation profile from the legacy bot's 15% position cap
+and stop-risk budgets. It exits and changes positions through monthly
+rebalancing; **it has no stop-loss, profit target, or trailing-stop overlay**.
+
+Orders use Alpaca quotes at most 90 seconds old, spreads at most 2%, and
+whole-share IOC limit orders during the broker's regular session. Sizing
+reserves a 1% price buffer; the executable purchase limit is additionally
+bounded by the frozen plan and the current ask plus 0.5%. A separate durable
+book records intent before submission and tracks confirmed cumulative fills,
+including partial fills. Uncertain submissions are recovered by their stable
+client ID across restarts. Unknown account state, unmanaged orders, or
+conflicting ETF ownership pause execution. The executor never adopts or sells
+someone else's holdings and rejects every real-money endpoint, even if
+`ALPACA_ALLOW_LIVE=1` is set.
+
+BBC and Alpaca news supply an experimental current-news guard. The provider
+context is cached for five minutes; unavailable context or a detected risk
+event blocks new purchases while pending-fill reconciliation and planned
+sales continue. Recent publication evidence means at most 72 hours old for
+Alpaca/Benzinga and 48 hours for BBC World; a qualifying headline pauses buys
+for six hours from publication. This guard has **not been historically backtested** and is
+not included in the reported strategy returns. It does not predict news or
+guarantee protection from losses.
+
+The new book is `/app/data/rotation.db` in Docker. The former stock
+`ledger.db` remains preserved as historical evidence. The dashboard shows
+full Alpaca equity and holdings separately from rotation sleeve cash, equity
+and realized P&L. New strategy returns come only from its confirmed fills;
+old intraday profits are not attributed to rotation.
+
+Read the [annual chronological cross-validation](reports/daily-cross-validation-20261012.md)
+for all four ETF and six stock candidates, eight yearly folds, allocation
+sensitivity, and 10/25/50 basis-point cost scenarios. Six-month/top-three was
+selected using each fold's preceding history. Its lower historical drawdown
+does not establish the highest net return: full-allocation SPY and QQQ had
+higher compounded returns over the stitched test years. All this history has
+already been examined. The authorized paper trial collects new evidence;
+historical profits are not a future-profit promise.
+
+```dotenv
+BROKER=alpaca
+ALPACA_BASE_URL=https://paper-api.alpaca.markets
+ALPACA_ALLOW_LIVE=0
+ENABLE_STOCKS=1
+ENABLE_CRYPTO=0
+STOCK_STRATEGY=monthly_rotation
+STARTING_CAPITAL=10000
+LEVERAGE=1.0
+ROTATION_DB_PATH=cache/paper-rotation/rotation.db
+ROTATION_LOOKBACK_MONTHS=6
+ROTATION_TOP_N=3
+ROTATION_POSITION_CAP=0.3333333333333333
+```
+
+Supply the existing paper API key and secret through the untracked `.env`.
+`python paper_rotation.py plan` reads market/account data and writes a separate
+profile/heartbeat without submitting orders. `status` observes execution
+state; `once` submits at most one new order intent; `run` keeps reconciling
+and executing. `python main.py` dispatches to `run` in rotation mode.
+Run only one stock writer on the account. The book and immutable profile
+must survive restarts; changing a frozen profile requires deliberate review.
+
+## Account reconciliation and costs (2026-10-12)
+
+With `BROKER=alpaca`, the stock dashboard now reads equity, cash, buying power,
+holdings and marks from Alpaca. The configured bot allocation and its realized
+ledger P&L remain separately labeled; a $10,000 strategy allocation is separate
+from the full paper account balance. The crypto dashboard remains an independent
+internal simulation. Account changes since the previous close use Alpaca's
+`equity - last_equity`, rather than adding all open gains to today's realized P&L.
+
+Before placing new entries, the bot checks the complete broker account against
+the ledger. Unknown API state, missing or untracked positions, differing share
+quantities or entry costs, unresolved entries and external open orders block
+new entries. Existing holdings are never imported, sold or assigned simulated
+exit prices just to make the books agree. Position sizing stays within the
+configured allocation and available broker cash; a larger Alpaca account does
+not enlarge the bot's allocation.
+
+The October account diagnosis found an omitted canceled-entry partial fill
+and a later sale that the old ledger did not reconcile. The private diagnostic
+is retained locally and excluded from this public repository. Correcting that
+history requires verified fill allocation; replacing dashboard calculations
+alone does not repair old ledger records.
+
+Crypto simulations now charge configurable entry and exit commissions in
+addition to spread/slippage. `CRYPTO_TAKER_FEE_PCT=0.0025` is the default
+low-volume Alpaca taker benchmark; crypto orders still execute internally.
+Each new trade stores its rate and fees, so changing the configuration does
+not rewrite existing trades. Legacy records keep their original zero commission
+assumption. Earlier crypto performance reports therefore need recalculation.
+Read the [October strategy review](reports/strategy-review-20261012.md) for
+cost sensitivity, fresh holdout results and promotion criteria.
+
+Deploy both stock bot and dashboard from the same tested
+`2026-10-12-paper-rotation` release; preserve all persistent databases and
+review account reconciliation after startup. See [deployment](DEPLOY.md).
 
 ## High-win-rate policy (2026-09-15)
 
@@ -34,11 +147,14 @@ retroactively reconcile an existing broker/ledger quantity mismatch.
 **🔴 Live:** [trader.marwansummakieh.me](https://trader.marwansummakieh.me)
 (stocks) · [/crypto](https://trader.marwansummakieh.me/crypto) (crypto)
 
-> ⚠️ This project trades a **paper** (simulated) account. Nothing here is
-> financial advice, and past backtest performance does not predict live
-> results. If you point it at real money, that's on you.
+The rotation executor is restricted to the existing **paper** account.
+Paper fills and historical simulations do not establish future returns.
 
-## How it works
+## Legacy momentum and swing mode
+
+The following intraday rules apply only to `STOCK_STRATEGY=legacy`; they do
+not run alongside monthly rotation in the stock process. Historical claims
+below must be read with the later cost diagnostics and cross-validation.
 
 Every 5 minutes during market hours the bot scans a ~60-symbol universe of
 liquid US stocks and enters positions that pass a backtest-validated momentum
@@ -69,11 +185,10 @@ stop and 10% sizing. On two years of daily bars it earned ~+0.12R per
 trade (R = 10%) with a 68% win rate, and it was the only tested rule still
 positive in the dead-volatility summer of 2026.
 
-Costs are modeled honestly: per-side spread/slippage plus Alpaca's sell-side
-regulatory fees (SEC + FINRA TAF — Alpaca charges no commission). Every rule
-was validated on train/holdout splits with walk-forward checks, net of
-all costs; the full research notes (including everything that was tested
-and rejected) live in [config.py](config.py) and [CHANGELOG.md](CHANGELOG.md).
+Legacy simulations model per-side spread/slippage and estimated sell-side
+SEC and FINRA TAF fees. Later cost and walk-forward diagnostics qualify earlier
+results; the research notes and rejected candidates are recorded in
+[config.py](config.py), [CHANGELOG.md](CHANGELOG.md), and the October reports.
 
 The bot runs as **one instance per asset class**, each with its own ledger
 and capital: the stock instance ($10k, Alpaca bracket orders, session hours)
@@ -104,10 +219,10 @@ and [CHANGELOG.md](CHANGELOG.md).
 | Entry time | During the equity session and before 12:00 US Eastern |
 | Earnings | Outside the configured earnings-reaction window |
 
-The execution process requests liquidation from 15:45 US Eastern and retries
-failed requests. This schedule does not guarantee an executed close at that
-time. The composite technical score orders eligible candidates but is not an
-entry threshold.
+If `EOD_CLOSE_STOCKS=1`, the legacy process requests liquidation from 15:45 US
+Eastern and retries failed requests. The default holds positions overnight.
+Neither setting guarantees an executed close. The composite technical score
+orders eligible candidates but is not an entry threshold.
 
 ### 1.2 Cryptocurrency breakout
 
@@ -139,7 +254,7 @@ reaches `1.5R`, the trailing stop may increase to `price - 1.5R`. Stops cannot
 be lowered. Older records without stored initial risk retain the legacy
 target-based approximation.
 
-Default sizing limits are 15% of capital committed per position, 0.5% of capital
+Legacy sizing limits are 15% of capital committed per position, 0.5% of capital
 in estimated initial downside per trade, and 2.5% in aggregate reserved downside.
 Capital is defined as starting capital plus realized profit or loss. Estimated
 downside includes exit slippage and applicable equity sell fees. Open positions
@@ -250,6 +365,10 @@ with the present results.
 | Component | Function |
 |---|---|
 | [main.py](main.py) | Process lifecycle, scanning, and position monitoring |
+| [paper_rotation.py](paper_rotation.py) | Monthly Alpaca paper lifecycle and frozen profile |
+| [src/strategies.py](src/strategies.py) | Shared causal ETF selection rules |
+| [src/rotation_execution.py](src/rotation_execution.py) | Durable IOC intents, fills and sleeve ownership |
+| [src/rotation_dashboard.py](src/rotation_dashboard.py) | Read-only rotation and full-account dashboard views |
 | [src/analyzer.py](src/analyzer.py) | Indicator estimation and proposed trade levels |
 | [src/scanner.py](src/scanner.py) | Universe evaluation and candidate filtering |
 | [src/risk.py](src/risk.py) | Shared position-sizing constraints |
@@ -260,12 +379,12 @@ with the present results.
 | [src/validation.py](src/validation.py) | Expanding-window parameter selection |
 | [backtest.py](backtest.py) | Evaluation command-line interface |
 | [server.py](server.py) | FastAPI dashboard for both ledgers |
-| [close_all.py](close_all.py) | Explicit liquidation utility |
+| [close_all.py](close_all.py) | Internal simulator liquidation only |
 
-The internal simulator is the default backend. The Alpaca adapter supports
-equity bracket orders and defaults to the paper endpoint. A non-paper endpoint
-requires explicit configuration with `ALPACA_ALLOW_LIVE=1`. Cryptocurrency
-execution uses the internal simulator.
+Local configuration defaults to the legacy simulator unless overridden; the
+supplied NAS Compose stock service selects Alpaca paper rotation. The legacy
+Alpaca adapter supports equity brackets. The rotation adapter rejects live
+endpoints unconditionally. Cryptocurrency execution uses the internal simulator.
 
 Dashboard addresses: [equities](https://trader.marwansummakieh.me) and
 [cryptocurrencies](https://trader.marwansummakieh.me/crypto).
@@ -296,10 +415,11 @@ additionally requires recording the installed package versions.
 ### 5.2 Configuration and processes
 
 Configuration is read from environment variables and an optional, untracked
-`.env` file in the repository root. An internal simulation configuration is:
+`.env` file in the repository root. An internal legacy simulation configuration is:
 
 ```dotenv
 BROKER=paper
+STOCK_STRATEGY=legacy
 ENABLE_STOCKS=1
 ENABLE_CRYPTO=0
 STARTING_CAPITAL=10000
@@ -335,14 +455,14 @@ $env:CRYPTO_MAX_CAPITAL_PCT = '1.0'
 python main.py
 ```
 
-These assignments persist for the lifetime of that shell. Use
+These assignments persist for the lifetime of that shell. In legacy mode, use
 `python main.py --scan-once` for a single scan and `python main.py --stats`
-for ledger statistics. `python close_all.py` requests liquidation of open
-positions.
+for ledger statistics. `python close_all.py` winds down internal simulator
+positions only; it refuses Alpaca mode rather than recording invented fills.
 
 ### 5.3 Historical evaluation
 
-Evaluate the current equity configuration or run parameter selection:
+Evaluate the legacy intraday equity configuration or run parameter selection:
 
 ```bash
 python backtest.py --stocks-only
@@ -370,28 +490,55 @@ values and coverage should be compared with the recorded JSON reports.
 `--max-drawdown` configure chronological evaluation. The CLI otherwise follows
 `ENABLE_STOCKS` and `ENABLE_CRYPTO`.
 
-### 5.4 Verification
+### 5.4 Prospective comparison
+
+The initial October 12 return-focused review evaluates ten bounded daily
+strategy candidates against net-cost benchmarks. It retained the existing
+defaults at that research stage; the later authorized paper trial explicitly
+selects monthly rotation. Read the [initial findings](reports/return-focused-review-20261012.md)
+alongside the [subsequent cross-validation](reports/daily-cross-validation-20261012.md).
+A separate future-only virtual comparison tracks fixed ETF rotation, SPY and
+QQQ with full and capped allocations; it never opens the trading ledger or
+connects to a broker:
+
+```bash
+python shadow_strategy.py init
+python shadow_strategy.py status
+python shadow_strategy.py update --refresh
+```
+
+Initialization starts tomorrow ET and refuses existing state. The journal is
+stored in ignored `cache/rotation-shadow/state.json`; each track uses its own
+hypothetical $10,000. Updates require complete exchange-session data and retain
+earlier marks. A code or calendar-version change requires a new future book.
+These shadow commands do not schedule updates or change broker execution.
+Their hypothetical tracks are separate from the executable paper sleeve.
+
+### 5.5 Verification
 
 ```bash
 python -m pytest
 ```
 
-The 2026-09-06 verification run passed 115 offline tests. Coverage includes entry
+Run the complete offline suite before publishing or deploying. Coverage includes entry
 conditions, sizing, execution timing, fees, trailing stops, ledger migration,
-chronological selection, and dashboard isolation. Passing these tests establishes
+account reconciliation, chronological selection, prospective paper-book
+integrity, exchange calendars, rotation ownership and dashboard isolation.
+Passing these tests establishes
 consistency with tested software contracts; it does not establish an economic
 advantage.
 
-### 5.5 Container deployment
+### 5.6 Container deployment
 
 ```bash
 docker compose up -d --build
 ```
 
-The supplied Compose configuration defines equity and cryptocurrency processes,
+The supplied Compose configuration defines paper ETF and simulated cryptocurrency processes,
 a dashboard on port 5000, and a Cloudflare tunnel service. The tunnel requires
 `CF_TUNNEL_TOKEN` when used. Each trading process uses a separate database in
-the persistent `trader_data` volume. Container replacement preserves records
+the persistent `trader_data` volume. Rotation also preserves its frozen profile,
+heartbeat and monthly signal cache beside `rotation.db`. Container replacement preserves records
 when that volume is retained. Registry-based deployment is documented in
 [DEPLOY.md](DEPLOY.md).
 

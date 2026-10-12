@@ -14,6 +14,8 @@ Fidelity notes (kept deliberately honest):
   never sees its own daily close.
 - Bracket stops and targets are active on the entry bar, after its open.
 - Historical earnings exclusions are not available in the OHLCV cache.
+- Crypto commissions are explicit per-side notional estimates in addition to
+  spread/slippage; actual venue settlement and historical tiers are not replayed.
 """
 
 from __future__ import annotations
@@ -33,7 +35,7 @@ import yfinance as yf
 
 from . import indicators as ind
 from .analyzer import _score
-from .fees import sell_regulatory_fee
+from .fees import crypto_trading_fee, sell_regulatory_fee
 from .risk import position_quantity
 import config
 
@@ -301,6 +303,7 @@ class SimParams:
     max_portfolio_risk_pct: float = config.MAX_PORTFOLIO_RISK_PCT
     crypto_max_capital_pct: float = config.CRYPTO_MAX_CAPITAL_PCT
     fee_slippage_pct: float = config.FEE_SLIPPAGE_PCT
+    crypto_taker_fee_pct: float = config.CRYPTO_TAKER_FEE_PCT
     # Alpaca sell-side regulatory fees (commission is $0); see src/fees.py.
     sec_fee_rate: float = config.ALPACA_SEC_FEE_RATE
     finra_taf_per_share: float = config.ALPACA_FINRA_TAF_PER_SHARE
@@ -344,7 +347,8 @@ class BTTrade:
     exit_ts: object = None
     exit_px: float = 0.0
     reason: str = ""
-    fees: float = 0.0             # sell-side regulatory fees (SEC + FINRA TAF)
+    fees: float = 0.0             # total explicit entry + exit fees
+    entry_fee: float = 0.0        # already debited from simulator cash on entry
 
     @property
     def pnl(self) -> float:
@@ -367,6 +371,7 @@ EOD_T = config.EOD_CLOSE_TIME     # 15:45 ET
 
 
 def simulate(frames: dict[str, SignalData], params: SimParams) -> SimResult:
+    crypto_trading_fee(0.0, 0.0, params.crypto_taker_fee_pct)  # validate cost assumptions
     all_ts = sorted({t for f in frames.values() for t in f.ts})
     tickers = sorted(frames)
 
@@ -394,12 +399,13 @@ def simulate(frames: dict[str, SignalData], params: SimParams) -> SimResult:
         nonlocal capital
         pos.exit_ts = ts
         pos.exit_px = raw_px * (1 - fee)
-        pos.fees = sell_regulatory_fee(
+        pos.fees += sell_regulatory_fee(
             pos.exit_px, pos.qty,
             params.sec_fee_rate, params.finra_taf_per_share, params.finra_taf_cap,
-        ) if pos.asset_type == "stock" else 0.0
+        ) if pos.asset_type == "stock" else crypto_trading_fee(
+            pos.exit_px, pos.qty, params.crypto_taker_fee_pct)
         pos.reason = reason
-        capital += pos.pnl
+        capital += pos.pnl + pos.entry_fee  # entry fee was paid when opening
         closed.append(pos)
         del open_pos[pos.ticker]
 
@@ -557,9 +563,12 @@ def simulate(frames: dict[str, SignalData], params: SimParams) -> SimResult:
                 continue
             reserved_risk = sum(
                 (p.r + max(0.0, p.entry_px - p.r) * fee) * p.qty
+                + p.entry_fee
                 + (sell_regulatory_fee(max(0.0, p.entry_px - p.r), p.qty,
                     params.sec_fee_rate, params.finra_taf_per_share, params.finra_taf_cap)
-                   if p.asset_type == "stock" else 0.0)
+                   if p.asset_type == "stock" else crypto_trading_fee(
+                       max(0.0, p.entry_px - p.r) * (1 - fee), p.qty,
+                       params.crypto_taker_fee_pct))
                 for p in open_pos.values()
             )
             qty = position_quantity(
@@ -571,7 +580,10 @@ def simulate(frames: dict[str, SignalData], params: SimParams) -> SimResult:
                 open_risk=reserved_risk, slippage=fee,
                 sell_fee_per_share=(sell_regulatory_fee(stop, 1.0, params.sec_fee_rate,
                     params.finra_taf_per_share, params.finra_taf_cap)
-                    if f.asset_type == "stock" else 0.0),
+                    if f.asset_type == "stock" else crypto_trading_fee(
+                        stop * (1 - fee), 1.0, params.crypto_taker_fee_pct)),
+                entry_fee_per_share=(crypto_trading_fee(entry_fill, 1.0,
+                    params.crypto_taker_fee_pct) if f.asset_type == "crypto" else 0.0),
             )
             if qty <= 0:
                 continue
@@ -581,10 +593,14 @@ def simulate(frames: dict[str, SignalData], params: SimParams) -> SimResult:
             ) > capital * params.crypto_max_capital_pct:
                 continue
             r = entry_fill - stop
+            entry_fee = (crypto_trading_fee(entry_fill, qty, params.crypto_taker_fee_pct)
+                         if f.asset_type == "crypto" else 0.0)
+            capital -= entry_fee
             open_pos[tk] = BTTrade(
                 ticker=tk, asset_type=f.asset_type, score=sc, entry_ts=ts,
                 entry_px=entry_fill, qty=qty, stop=stop, tp=tp, r=r,
                 strategy=strat, entry_i=i, margin=margin, last_close=f.close[i],
+                fees=entry_fee, entry_fee=entry_fee,
             )
 
         # Intrabar exits occur AFTER every open fill. They cannot release cash

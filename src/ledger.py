@@ -5,6 +5,7 @@ Every buy and sell is recorded; PnL is calculated on close.
 
 import json
 import logging
+import math
 import sqlite3
 import threading
 from dataclasses import dataclass
@@ -36,12 +37,16 @@ class Trade:
     strategy: str = "momentum"   # "momentum" | "swing" | "crypto"
     initial_risk: Optional[float] = None  # immutable actual fill minus original stop
     requires_liquidation: bool = False  # incomplete entry with canceled protection
+    entry_fee: float = 0.0          # explicit simulated crypto commission paid on entry
+    exit_fee: float = 0.0           # explicit simulated crypto commission paid on exit
+    crypto_fee_pct: float = 0.0     # immutable entry-time cost model; legacy rows keep zero
 
     @property
     def is_open(self) -> bool:
         return self.exit_time is None
 
     def unrealized_pnl(self, current_price: float) -> float:
+        # Entry commission is already debited from Portfolio.capital while open.
         return (current_price - self.entry_price) * self.quantity
 
 
@@ -110,6 +115,9 @@ class Ledger:
             self._conn.execute("ALTER TABLE trades ADD COLUMN initial_risk REAL")
         if "requires_liquidation" not in columns:
             self._conn.execute("ALTER TABLE trades ADD COLUMN requires_liquidation INTEGER NOT NULL DEFAULT 0")
+        for name in ("entry_fee", "exit_fee", "crypto_fee_pct"):
+            if name not in columns:
+                self._conn.execute(f"ALTER TABLE trades ADD COLUMN {name} REAL NOT NULL DEFAULT 0")
         self._conn.execute("""CREATE TABLE IF NOT EXISTS pending_entries (
             client_order_id TEXT PRIMARY KEY, payload TEXT NOT NULL)""")
         self._conn.commit()
@@ -150,7 +158,12 @@ class Ledger:
         requires_liquidation: bool = False,
         entry_time: Optional[str] = None,
         pending_entry_id: Optional[str] = None,
+        entry_fee: float = 0.0,
+        crypto_fee_pct: float = 0.0,
     ) -> Trade:
+        if (not math.isfinite(entry_fee) or entry_fee < 0 or
+                not math.isfinite(crypto_fee_pct) or not 0 <= crypto_fee_pct < 1):
+            raise ValueError("Entry fee must be finite/nonnegative and crypto fee rate in [0,1)")
         now = (datetime.fromisoformat(entry_time.replace("Z", "+00:00")).astimezone(ET).isoformat()
                if entry_time else datetime.now(ET).isoformat())
         with self._lock:
@@ -163,11 +176,12 @@ class Ledger:
             cur = self._conn.execute(
                 """INSERT INTO trades
                    (ticker, asset_type, entry_time, entry_price, quantity,
-                    stop_loss, take_profit, signals, strategy, initial_risk, requires_liquidation)
-                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                    stop_loss, take_profit, signals, strategy, initial_risk, requires_liquidation,
+                    entry_fee, crypto_fee_pct)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                 (ticker, asset_type, now, entry_price, quantity,
                  stop_loss, take_profit, json.dumps(signals), strategy,
-                 entry_price - stop_loss, int(requires_liquidation)),
+                 entry_price - stop_loss, int(requires_liquidation), entry_fee, crypto_fee_pct),
             )
             if pending_entry_id:
                 self._conn.execute("DELETE FROM pending_entries WHERE client_order_id=?", (pending_entry_id,))
@@ -184,18 +198,23 @@ class Ledger:
             self._conn.commit()
 
     def close_trade(self, trade_id: int, exit_price: float, reason: str,
-                    exit_time: Optional[str] = None) -> Trade:
+                    exit_time: Optional[str] = None, exit_fee: float = 0.0) -> Trade:
+        if not math.isfinite(exit_fee) or exit_fee < 0:
+            raise ValueError("Exit fee must be finite and nonnegative")
         with self._lock:
             trade = self.get_trade(trade_id)
             if trade is None:
                 raise ValueError(f"Trade {trade_id} not found")
-            pnl = (exit_price - trade.entry_price) * trade.quantity
-            pnl_pct = (exit_price - trade.entry_price) / trade.entry_price * 100
+            if not trade.is_open:
+                return trade
+            pnl = (exit_price - trade.entry_price) * trade.quantity - trade.entry_fee - exit_fee
+            pnl_pct = pnl / (trade.entry_price * trade.quantity) * 100
             now = (datetime.fromisoformat(exit_time.replace("Z", "+00:00")).astimezone(ET).isoformat()
                    if exit_time else datetime.now(ET).isoformat())
             self._conn.execute(
-                "UPDATE trades SET exit_time=?, exit_price=?, pnl=?, pnl_pct=?, exit_reason=? WHERE id=?",
-                (now, exit_price, pnl, pnl_pct, reason, trade_id),
+                "UPDATE trades SET exit_time=?, exit_price=?, pnl=?, pnl_pct=?, exit_reason=?, exit_fee=? "
+                "WHERE id=? AND exit_time IS NULL",
+                (now, exit_price, pnl, pnl_pct, reason, exit_fee, trade_id),
             )
             self._conn.commit()
             return self.get_trade(trade_id)  # type: ignore[return-value]
@@ -319,4 +338,5 @@ def _row(r: sqlite3.Row) -> Trade:
         strategy=r["strategy"] or "momentum",
         initial_risk=r["initial_risk"],
         requires_liquidation=bool(r["requires_liquidation"]),
+        entry_fee=r["entry_fee"], exit_fee=r["exit_fee"], crypto_fee_pct=r["crypto_fee_pct"],
     )

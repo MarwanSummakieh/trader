@@ -4,6 +4,7 @@ handle end-of-day stock liquidation.
 """
 
 import logging
+import math
 from datetime import datetime
 from typing import Optional
 from uuid import uuid4
@@ -13,7 +14,7 @@ import pytz
 
 from .analyzer import Analysis
 from .broker import Broker, SimBroker, PendingEntryError
-from .fees import sell_regulatory_fee
+from .fees import crypto_trading_fee, sell_regulatory_fee
 from .ledger import Ledger, Trade
 from .risk import position_quantity
 import config
@@ -23,16 +24,14 @@ ET = pytz.timezone("America/New_York")
 
 
 class Portfolio:
-    # Consecutive "broker has no such position" confirmations before an open
-    # ledger trade is declared orphaned and managed locally (3 × the monitor
-    # interval — enough to rule out API races around a bracket-leg fill).
+    # Consecutive confirmations before logging an unresolved ledger position.
+    # A missing broker position is never permission to invent a simulated exit.
     ORPHAN_STRIKES = 3
 
     def __init__(self, ledger: Ledger, broker: Optional[Broker] = None,
                  starting_capital: float = None):
         self.ledger = ledger
         self.broker = broker or SimBroker()
-        self._sim = SimBroker()          # executes fills for orphaned trades
         self._orphan_strikes: dict[str, int] = {}
         self._starting_capital = starting_capital or config.STARTING_CAPITAL
 
@@ -40,8 +39,9 @@ class Portfolio:
 
     @property
     def capital(self) -> float:
-        """Starting capital + all realized PnL to date."""
-        return self._starting_capital + self.ledger.get_stats()["total_pnl"]
+        """Allocation plus realized PnL, less fees already paid on open buys."""
+        return (self._starting_capital + self.ledger.get_stats()["total_pnl"]
+                - sum(trade.entry_fee for trade in self.open_trades))
 
     @property
     def open_trades(self) -> list[Trade]:
@@ -62,11 +62,120 @@ class Portfolio:
         leverage only while flat."""
         return sum(
             t.entry_price * t.quantity for t in self.open_trades
-        ) / config.LEVERAGE
+        ) / self._execution_leverage
 
     @property
     def available_capital(self) -> float:
+        if hasattr(self.broker, "account_snapshot"):
+            return self.account_status(refresh=False)["available_capital"]
         return self.capital - self.capital_deployed
+
+    @property
+    def _execution_leverage(self) -> float:
+        # LEVERAGE models simulator margin. Alpaca sizing stays cash funded.
+        return 1.0 if hasattr(self.broker, "account_snapshot") else config.LEVERAGE
+
+    def account_status(self, *, refresh: bool = True,
+                       current_prices: Optional[dict[str, float]] = None) -> dict:
+        """Compare broker holdings to the ledger without repairing either.
+
+        Broker equity describes the whole account; local capital describes
+        this bot's configured allocation and realized trade history. Their
+        difference can include deposits, external trading and historical
+        accounting, so it is diagnostic rather than an automatic cash transfer.
+        """
+        trades = self.open_trades
+        ledger_capital = self.capital
+        local_available = ledger_capital - self.capital_deployed
+        pending = self.ledger.get_pending_entries()
+        result = {
+            "source": "ledger", "available": True, "status": "simulated", "entry_blocked": bool(pending),
+            "fetched_at": None, "mode": "simulated", "account": None,
+            "positions": [], "issues": [], "error": None,
+            "ledger_capital": ledger_capital, "ledger_equity": None,
+            "ledger_unrealized_pnl": None, "broker_equity": None,
+            "equity_difference": None, "sizing_capital": ledger_capital,
+            "available_capital": max(0.0, local_available),
+        }
+        if pending:
+            result["issues"].append({"code": "pending_entry", "message":
+                                     "An entry is awaiting confirmed broker execution."})
+        for trade in trades:
+            if trade.requires_liquidation:
+                result["issues"].append({"code": "entry_liquidation_pending", "ticker": trade.ticker,
+                    "message": "An incomplete entry is awaiting confirmed liquidation."})
+                result["entry_blocked"] = True
+        if not hasattr(self.broker, "account_snapshot"):
+            if current_prices is not None:
+                result["ledger_unrealized_pnl"] = self.unrealized_pnl(current_prices)
+                result["ledger_equity"] = ledger_capital + result["ledger_unrealized_pnl"]
+            return result
+        snapshot = self.broker.account_snapshot(refresh=refresh)
+        result.update(source="alpaca", available=snapshot["available"], fetched_at=snapshot["fetched_at"], mode=snapshot["mode"],
+                      account=snapshot["account"], positions=snapshot["positions"], error=snapshot["error"])
+        if not snapshot["available"]:
+            result.update(status="unavailable", entry_blocked=True,
+                          sizing_capital=0.0, available_capital=0.0)
+            result["issues"].append({"code": "broker_unavailable", "message": snapshot["error"]})
+            return result
+        account = snapshot["account"]
+        result["broker_equity"] = account["equity"]
+        result["sizing_capital"] = max(0.0, min(ledger_capital, account["equity"]))
+        result["available_capital"] = max(0.0, min(local_available, account["equity"],
+                                                   account["cash"], account["buying_power"]))
+        by_ticker = {}
+        for trade in trades:
+            by_ticker.setdefault(trade.ticker, []).append(trade)
+        broker_positions = {position["symbol"]: position for position in snapshot["positions"]}
+        for ticker, local_trades in by_ticker.items():
+            quantity = sum(trade.quantity for trade in local_trades)
+            if not math.isfinite(quantity) or quantity <= 0:
+                result["issues"].append({"code": "invalid_ledger_position", "ticker": ticker,
+                    "message": "Ledger position has an invalid share quantity."})
+                continue
+            if len(local_trades) > 1:
+                result["issues"].append({"code": "duplicate_ledger_position", "ticker": ticker,
+                    "message": "Multiple open ledger trades share one broker position."})
+            position = broker_positions.get(ticker)
+            if position is None:
+                result["issues"].append({"code": "missing_at_broker", "ticker": ticker,
+                    "ledger_qty": quantity, "broker_qty": 0.0,
+                    "message": "Ledger position is absent at Alpaca; a matching complete exit is unresolved."})
+                continue
+            if position.get("side") == "short" or not math.isclose(quantity, position["qty"], rel_tol=1e-8, abs_tol=1e-8):
+                result["issues"].append({"code": "quantity_mismatch", "ticker": ticker,
+                    "ledger_qty": quantity, "broker_qty": position["qty"],
+                    "message": "Ledger and broker share quantities differ; execution history needs review."})
+            entry = sum(trade.entry_price * trade.quantity for trade in local_trades) / quantity
+            if not math.isclose(entry, position["avg_entry_price"], rel_tol=1e-6, abs_tol=0.01):
+                result["issues"].append({"code": "cost_basis_mismatch", "ticker": ticker,
+                    "ledger_entry_price": entry, "broker_entry_price": position["avg_entry_price"],
+                    "message": "Ledger and broker entry cost differ; execution history needs review."})
+        for ticker, position in broker_positions.items():
+            if ticker not in by_ticker:
+                result["issues"].append({"code": "untracked_broker_position", "ticker": ticker,
+                    "ledger_qty": 0.0, "broker_qty": position["qty"],
+                    "message": "Alpaca holds shares outside this ledger; they have not been imported or sold."})
+        for order in snapshot["orders"]:
+            if order["side"] != "sell" or order["symbol"] not in by_ticker:
+                result["issues"].append({"code": "untracked_broker_order", "ticker": order["symbol"],
+                    "message": "An open broker order is not a tracked position's exit."})
+        if (account.get("status") not in (None, "ACTIVE") or account.get("currency") not in (None, "USD")
+                or any(account.get(field) for field in ("trading_blocked", "account_blocked", "trade_suspended_by_user"))):
+            result["issues"].append({"code": "account_restricted", "message":
+                                     "Alpaca reports an account restriction or unsupported account currency."})
+        marks = {position["symbol"]: position["current_price"] for position in snapshot["positions"]
+                 if position["current_price"] is not None}
+        if current_prices:
+            # Explicit quotes are a fallback; broker marks take precedence.
+            marks = {**current_prices, **marks}
+        if all(trade.ticker in marks for trade in trades):
+            result["ledger_unrealized_pnl"] = sum(trade.unrealized_pnl(marks[trade.ticker]) for trade in trades)
+            result["ledger_equity"] = ledger_capital + result["ledger_unrealized_pnl"]
+            result["equity_difference"] = account["equity"] - result["ledger_equity"]
+        result["entry_blocked"] = bool(result["issues"])
+        result["status"] = "mismatch" if result["entry_blocked"] else "ok"
+        return result
 
     @property
     def crypto_capital_deployed(self) -> float:
@@ -74,7 +183,7 @@ class Portfolio:
         return sum(
             t.entry_price * t.quantity
             for t in self.open_trades if t.asset_type == "crypto"
-        ) / config.LEVERAGE
+        ) / self._execution_leverage
 
     @property
     def open_risk(self) -> float:
@@ -84,6 +193,11 @@ class Portfolio:
             original_stop = max(0.0, trade.entry_price - risk)
             fees = (sell_regulatory_fee(original_stop, trade.quantity)
                     if trade.asset_type == "stock" else 0.0)
+            if trade.asset_type == "crypto":
+                fees += trade.entry_fee + crypto_trading_fee(
+                    original_stop * (1 - config.FEE_SLIPPAGE_PCT),
+                    trade.quantity, trade.crypto_fee_pct,
+                )
             total += (risk + original_stop * config.FEE_SLIPPAGE_PCT) * trade.quantity + fees
         return total
 
@@ -91,8 +205,12 @@ class Portfolio:
         if self.ledger.get_pending_entries() or any(t.requires_liquidation for t in self.open_trades):
             return False
         slot_ok = self.position_count < config.MAX_POSITIONS
-        size = self.capital * config.POSITION_SIZE_PCT
-        capital_ok = self.available_capital >= size * 0.5
+        account = self.account_status(refresh=True)
+        if account["entry_blocked"]:
+            logger.warning("New entries paused: %s", "; ".join(issue["message"] for issue in account["issues"]))
+            return False
+        size = account["sizing_capital"] * config.POSITION_SIZE_PCT
+        capital_ok = account["sizing_capital"] > 0 and account["available_capital"] >= size * 0.5
         return slot_ok and capital_ok
 
     # ── Trade actions ──────────────────────────────────────────────────────
@@ -112,18 +230,22 @@ class Portfolio:
                 logger.error("Pending entry %s retained: %s", intent["ticker"], exc)
 
     def _record_entry(self, intent, fill, pending_entry_id=None):
+        crypto_fee_pct = intent.get("crypto_fee_pct", 0.0)
         return self.ledger.open_trade(
             ticker=intent["ticker"], asset_type=intent["asset_type"],
             entry_price=fill.price, quantity=fill.qty, stop_loss=intent["stop_loss"],
             take_profit=intent["take_profit"], signals=intent["signals"],
             strategy=intent["strategy"], requires_liquidation=fill.requires_liquidation,
             entry_time=fill.filled_at, pending_entry_id=pending_entry_id,
+            entry_fee=crypto_trading_fee(fill.price, fill.qty, crypto_fee_pct),
+            crypto_fee_pct=crypto_fee_pct,
         )
 
     def _close_fill(self, trade, price, reason):
         if hasattr(self.broker, "recover_entry"):
             return self.broker.close(trade.ticker, price, reason,
-                                     expected_qty=trade.quantity, opened_after=trade.entry_time)
+                                     expected_qty=trade.quantity, opened_after=trade.entry_time,
+                                     expected_entry_price=trade.entry_price)
         return self.broker.close(trade.ticker, price, reason)
 
     def open_position(self, analysis: Analysis) -> Optional[Trade]:
@@ -135,22 +257,31 @@ class Portfolio:
         # Size against the expected fill (signal price + slippage); the
         # broker reports the actual fill price/qty it achieved.
         expected_fill = analysis.entry * (1 + config.FEE_SLIPPAGE_PCT)
+        if (not all(math.isfinite(value) for value in (expected_fill, analysis.stop_loss, analysis.take_profit))
+                or not 0 < analysis.stop_loss < expected_fill < analysis.take_profit):
+            logger.info("SKIP %s: invalid entry, stop or target", analysis.ticker)
+            return None
         size_pct = (config.SWING_POSITION_SIZE_PCT if analysis.strategy == "swing"
                     else config.POSITION_SIZE_PCT)
+        account = self.account_status(refresh=False)
+        crypto_fee_pct = (config.CRYPTO_TAKER_FEE_PCT
+                          if analysis.asset_type == "crypto" and not self.broker.manages_exits else 0.0)
         quantity = position_quantity(
-            capital=self.capital, available=self.available_capital,
+            capital=account["sizing_capital"], available=account["available_capital"],
             entry=expected_fill, stop=analysis.stop_loss, target=analysis.take_profit,
-            leverage=config.LEVERAGE, position_pct=size_pct,
+            leverage=self._execution_leverage, position_pct=size_pct,
             risk_pct=config.RISK_PER_TRADE_PCT,
             portfolio_risk_pct=config.MAX_PORTFOLIO_RISK_PCT,
             open_risk=self.open_risk, slippage=config.FEE_SLIPPAGE_PCT,
+            entry_fee_per_share=crypto_trading_fee(expected_fill, 1.0, crypto_fee_pct),
             sell_fee_per_share=(sell_regulatory_fee(analysis.stop_loss, 1.0)
-                                if analysis.asset_type == "stock" else 0.0),
+                               if analysis.asset_type == "stock" else crypto_trading_fee(
+                                   analysis.stop_loss * (1 - config.FEE_SLIPPAGE_PCT), 1.0, crypto_fee_pct)),
         )
         if quantity <= 0:
             logger.info("SKIP %s: invalid levels or risk budget exhausted", analysis.ticker)
             return None
-        margin = quantity * expected_fill / config.LEVERAGE
+        margin = quantity * expected_fill / self._execution_leverage
 
         # Crypto trades 24/7; without a budget it would consume all buying
         # power overnight and leave nothing for the stock session open.
@@ -167,6 +298,7 @@ class Portfolio:
         intent = {key: getattr(analysis, key) for key in
                   ("ticker", "asset_type", "entry", "stop_loss", "take_profit", "signals", "strategy")}
         intent["quantity"] = quantity
+        intent["crypto_fee_pct"] = crypto_fee_pct
         client_id = None
         options = {}
         if hasattr(self.broker, "recover_entry"):
@@ -220,7 +352,9 @@ class Portfolio:
         reg_fee = (sell_regulatory_fee(gross_price, trade.quantity)
                    if trade.asset_type == "stock" else 0.0)
         net_price = gross_price - (reg_fee / trade.quantity if trade.quantity else 0.0)
-        return self.ledger.close_trade(trade.id, net_price, reason, exit_time=filled_at)
+        exit_fee = (crypto_trading_fee(gross_price, trade.quantity, trade.crypto_fee_pct)
+                    if trade.asset_type == "crypto" else 0.0)
+        return self.ledger.close_trade(trade.id, net_price, reason, exit_time=filled_at, exit_fee=exit_fee)
 
     def _swing_exit_reason(
         self, trade: Trade, price: float,
@@ -269,12 +403,8 @@ class Portfolio:
         raises the broker's stop order; the local stop/target/margin-call
         checks run only for the simulated broker.
 
-        Orphan fallback: a ledger trade the managing broker never opened
-        (e.g. filled by the simulator before a broker switch) can never be
-        exited broker-side — without a fallback it stays frozen forever
-        while holding capital. Once the broker denies holding the position
-        ORPHAN_STRIKES cycles in a row, the trade is managed locally with
-        simulated fills until it closes.
+        A missing broker position with no matching confirmed execution stays
+        unresolved in the ledger. Market quotes cannot establish an exit fill.
         """
         self.reconcile_pending_entries()
         closed: list[Trade] = []
@@ -310,20 +440,14 @@ class Portfolio:
                     n = self._orphan_strikes.get(trade.ticker, 0) + 1
                     self._orphan_strikes[trade.ticker] = n
                     if n == self.ORPHAN_STRIKES:
-                        if hasattr(self.broker, "recover_entry"):
-                            logger.error("%s: broker is flat but matching executions are unresolved; "
-                                         "retaining the ledger trade for reconciliation", trade.ticker)
-                        else:
-                            logger.warning("%s: open in ledger but %s holds no such position "
-                                           "(%d checks) — managing it locally from here on",
-                                           trade.ticker, self.broker.name, n)
+                        logger.error("%s: broker is flat but matching executions are unresolved; "
+                                     "retaining the ledger trade for reconciliation", trade.ticker)
                 elif has is True:
                     self._orphan_strikes.pop(trade.ticker, None)
                 # has is None → transport error, leave the count unchanged
 
-                if (self._orphan_strikes.get(trade.ticker, 0) >= self.ORPHAN_STRIKES
-                        and not hasattr(self.broker, "recover_entry")):
-                    exec_broker = self._sim   # local stop/target management
+                if has is not True:
+                    continue  # no managed exit or stop mutation on unknown/missing exposure
 
             price = current_prices.get(trade.ticker)
             if trade.requires_liquidation:
@@ -348,7 +472,9 @@ class Portfolio:
                 if new_stop > trade.stop_loss:
                     # Broker first: the ledger must never claim a tighter stop
                     # than the one actually resting at the broker.
-                    if exec_broker.raise_stop(trade.ticker, new_stop):
+                    options = ({"expected_qty": trade.quantity, "expected_entry_price": trade.entry_price}
+                               if hasattr(exec_broker, "account_snapshot") else {})
+                    if exec_broker.raise_stop(trade.ticker, new_stop, **options):
                         self.ledger.update_stop_loss(trade.id, new_stop)
                         logger.info(
                             "TRAIL %-8s  +%.1fR → stop raised $%.2f → $%.2f",
@@ -420,11 +546,12 @@ class Portfolio:
         for trade in self.open_trades:
             if trade.asset_type != "stock":
                 continue
-            # Orphaned trades (see check_exits) are liquidated locally —
-            # the managing broker holds nothing to close.
-            orphaned = (self._orphan_strikes.get(trade.ticker, 0) >= self.ORPHAN_STRIKES
-                        and not hasattr(self.broker, "recover_entry"))
-            exec_broker: Broker = self._sim if orphaned else self.broker
+            exec_broker: Broker = self.broker
+            if (exec_broker.manages_exits and not hasattr(exec_broker, "recover_entry")
+                    and exec_broker.has_position(trade.ticker) is not True):
+                # A quote cannot prove a real execution or its proceeds.
+                logger.error("EOD: %s broker exposure missing or unknown; retaining unresolved ledger trade", trade.ticker)
+                continue
             price = current_prices.get(trade.ticker)
             if price is None and not exec_broker.manages_exits:
                 # The simulator needs a price to fill against; a managing

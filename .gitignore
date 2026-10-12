@@ -13,6 +13,10 @@ ledger-crypto.db-wal
 ledger-crypto.db-shm
 bot.log
 
+# Private observations from the connected paper account, kept locally.
+reports/account-diagnosis-20261012.json
+reports/paper-deployment-20261012.json
+
 # Python
 __pycache__/
 *.pyc

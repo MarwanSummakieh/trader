@@ -22,9 +22,10 @@ from __future__ import annotations
 
 import logging
 import math
+import threading
 import time
 from dataclasses import dataclass, replace
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Optional, Protocol
 
 import requests
@@ -97,6 +98,9 @@ class AlpacaBroker:
             "APCA-API-SECRET-KEY": secret_key,
             "Content-Type": "application/json",
         })
+        self._snapshot = None
+        self._snapshot_time = 0.0
+        self._snapshot_lock = threading.RLock()
 
     # ── Transport ──────────────────────────────────────────────────────────
 
@@ -125,7 +129,76 @@ class AlpacaBroker:
 
     def account(self) -> Optional[dict]:
         status, body = self._req("GET", "/v2/account")
-        return body if status == 200 else None
+        return body if status == 200 and isinstance(body, dict) else None
+
+    def account_snapshot(self, *, refresh: bool = True) -> dict:
+        with self._snapshot_lock:
+            return self._read_account_snapshot(refresh=refresh)
+
+    def _read_account_snapshot(self, *, refresh: bool = True) -> dict:
+        """Read the complete account without changing orders or the ledger.
+
+        A short cache lets a sizing decision use the same account observation.
+        A failed or malformed response replaces the cache with an unavailable
+        snapshot; stale buying power must never authorize an entry.
+        """
+        if not refresh and self._snapshot is not None and time.monotonic() - self._snapshot_time < 5:
+            return self._snapshot
+        account_status, account = self._req("GET", "/v2/account")
+        positions_status, positions = self._req("GET", "/v2/positions")
+        orders_status, orders = self._req("GET", "/v2/orders", params={
+            "status": "open", "limit": 500, "nested": "false",
+        })
+        result = {
+            "available": False,
+            "fetched_at": datetime.now(timezone.utc).isoformat(),
+            "mode": "paper" if "paper" in self._base else "live",
+            "account": None, "positions": [], "orders": [], "error": None,
+        }
+        try:
+            if account_status != 200 or not isinstance(account, dict):
+                raise ValueError("Alpaca account is unavailable")
+            if positions_status != 200 or not isinstance(positions, list):
+                raise ValueError("Alpaca positions are unavailable")
+            if orders_status != 200 or not isinstance(orders, list) or len(orders) >= 500:
+                raise ValueError("Alpaca open orders are unavailable or incomplete")
+
+            def number(value):
+                value = float(value)
+                if not math.isfinite(value):
+                    raise ValueError("Alpaca returned a non-finite account value")
+                return value
+
+            normalized_account = {
+                field: number(account[field]) for field in ("equity", "cash", "buying_power")
+            }
+            for field in ("portfolio_value", "last_equity", "long_market_value", "short_market_value"):
+                normalized_account[field] = number(account[field]) if account.get(field) is not None else None
+            for field in ("currency", "status", "trading_blocked", "account_blocked", "trade_suspended_by_user"):
+                normalized_account[field] = account.get(field)
+            normalized_positions = []
+            for position in positions:
+                if not isinstance(position, dict) or not isinstance(position.get("symbol"), str) or not position["symbol"]:
+                    raise ValueError("Alpaca returned an invalid position")
+                item = {"symbol": position["symbol"], "side": position.get("side")}
+                for field in ("qty", "avg_entry_price"):
+                    item[field] = number(position[field])
+                if item["qty"] == 0 or item["avg_entry_price"] <= 0:
+                    raise ValueError("Alpaca returned an invalid position quantity or cost")
+                for field in ("market_value", "current_price", "unrealized_pl", "cost_basis"):
+                    item[field] = number(position[field]) if position.get(field) is not None else None
+                normalized_positions.append(item)
+            if len({position["symbol"] for position in normalized_positions}) != len(normalized_positions):
+                raise ValueError("Alpaca returned duplicate positions")
+            if any(not isinstance(order, dict) or not order.get("symbol") or not order.get("side") for order in orders):
+                raise ValueError("Alpaca returned an invalid open order")
+            result.update(available=True, account=normalized_account,
+                          positions=normalized_positions, orders=orders)
+        except (ValueError, TypeError, KeyError) as exc:
+            result["error"] = str(exc)
+        self._snapshot = result
+        self._snapshot_time = time.monotonic()
+        return result
 
     def test_connection(self) -> tuple[bool, str]:
         acct = self.account()
@@ -231,7 +304,32 @@ class AlpacaBroker:
             raise PendingEntryError("Entry intent remains unresolved; no order will be resubmitted")
         return self._resolve_entry(order)
 
-    def raise_stop(self, ticker, new_stop):
+    def position_matches(self, ticker, expected_qty, expected_entry_price=None):
+        """Confirm ownership assumptions before changing a real position."""
+        status, position = self._req("GET", f"/v2/positions/{ticker}")
+        if status != 200 or not isinstance(position, dict):
+            return False
+        try:
+            expected_qty = float(expected_qty)
+            quantity = float(position["qty"])
+            if (position.get("side") not in (None, "long")
+                    or not math.isfinite(expected_qty) or expected_qty <= 0
+                    or not math.isfinite(quantity) or quantity <= 0
+                    or not math.isclose(quantity, expected_qty, rel_tol=1e-8, abs_tol=1e-8)):
+                return False
+            if expected_entry_price is not None:
+                entry = float(position["avg_entry_price"])
+                if (not math.isfinite(entry) or entry <= 0
+                        or not math.isclose(entry, expected_entry_price, rel_tol=1e-6, abs_tol=0.01)):
+                    return False
+            return True
+        except (KeyError, TypeError, ValueError):
+            return False
+
+    def raise_stop(self, ticker, new_stop, *, expected_qty=None, expected_entry_price=None):
+        if expected_qty is not None and not self.position_matches(ticker, expected_qty, expected_entry_price):
+            logger.error("TRAIL %s blocked — broker position differs from the ledger or is unknown", ticker)
+            return False
         stop_orders = [o for o in self._open_orders(ticker)
                        if o.get("side") == "sell" and o.get("type") == "stop"]
         if not stop_orders:
@@ -297,7 +395,8 @@ class AlpacaBroker:
                      "will retry next cycle", ticker)
         return None
 
-    def close(self, ticker, price_hint, reason, *, expected_qty=None, opened_after=None):
+    def close(self, ticker, price_hint, reason, *, expected_qty=None, opened_after=None,
+              expected_entry_price=None):
         def confirmed_liquidation():
             fill = self.detect_exit(ticker, expected_qty=expected_qty, opened_after=opened_after)
             # Market-order history cannot infer the strategy's reason. Keep
@@ -313,6 +412,10 @@ class AlpacaBroker:
             # order instead of canceling its remainder and losing its average.
             self._poll_filled(existing[0]["id"])
             return confirmed_liquidation()
+        if expected_qty is not None and not self.position_matches(ticker, expected_qty, expected_entry_price):
+            # Includes external additions, partial exits, corporate actions and
+            # unknown transport state. Reconciliation never liquidates a mismatch.
+            return confirmed_liquidation()  # safe read-only lookup if already flat
         self._cancel_open_orders(ticker)   # bracket legs would reject the sell
         status, order = self._req("DELETE", f"/v2/positions/{ticker}")
         if status == 404:

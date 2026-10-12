@@ -2,11 +2,11 @@
 
 The new policy selected the existing overnight momentum plus swing strategy with a **1R profit target in all three chronological test folds**. It recorded **72.22% net winning trades on 36 test trades**, **+2.18% simulated return**, and **−1.77% maximum drawdown**. It does **not** meet the minimum of 50 test trades for promotion. The policy remains research-only; it does not automatically change broker settings or establish a guaranteed future win rate.
 
-## Why one position is open and losing
+## Execution mismatch diagnosis
 
-Read-only observations from **16:53:59–16:59:03 UTC on September 15** found one AMAT swing holding, a limit of eight simultaneous positions, and $9,472.38 displayed available capital. All 25 inspected scan rows reported the low-ATR entry filter, and observation occurred after both entry windows: 10:00 ET for swing entries and noon ET for momentum entries. The deployed version was September 3, with overnight positions enabled, an ATR threshold of 0.7 times the stop floor, and the daily RSI(2) swing strategy enabled. Its swing stop is approximately 10% below entry, so the observed 7.45% loss had not reached that stop.
+Read-only observations found the low-ATR entry filter active after both entry windows: 10:00 ET for swing entries and noon ET for momentum entries. The deployed version was September 3, with overnight positions enabled, an ATR threshold of 0.7 times the stop floor, and the daily RSI(2) swing strategy enabled. A losing swing holding can remain open while its stop and scheduled exit conditions have not been reached.
 
-More importantly, the dashboard showed **2 AMAT shares and a $67.40 unrealized loss**, while the Alpaca **paper** account held **3 shares and an approximately $101.11 loss**. One canceled entry had already filled one share at $452.00; its exit legs were canceled. A later two-share entry matched the dashboard ledger. The observed active bracket covered only those two shares. The timeout path discarded canceled orders with positive filled quantity, explaining the hidden share. These are snapshots from separate requests; prices naturally differ. No claim is made here that the deployed account discrepancy has been repaired. Details and sanitized evidence are in [runtime-diagnosis-20260915.json](runtime-diagnosis-20260915.json).
+The dashboard and paper broker also disagreed about the owned quantity. A canceled entry had a positive partial fill whose exit legs were canceled; a later entry matched the dashboard ledger. The timeout path discarded canceled orders with positive filled quantity, leaving exposure absent from the ledger. This is an execution-recovery defect independent of strategy performance. Account-level quantities, balances, prices and transaction identifiers are omitted from this engineering summary; new private diagnostics remain local. No claim is made here that deployment alone repaired the discrepancy.
 
 ## The policy
 
@@ -63,7 +63,7 @@ The [broker documentation](https://docs.alpaca.markets/us/docs/orders-at-alpaca)
 states that bracket exit orders become active after the entry completes; a
 partial entry therefore needs explicit recovery. Recovery uses Alpaca's
 [client-order lookup](https://docs.alpaca.markets/us/reference/getorderbyclientorderid).
-The existing three-versus-two AMAT mismatch predates the new durable intents:
+The existing broker/ledger quantity mismatch predates the new durable intents:
 **deployment alone will not repair it**. Reconcile the broker holding, recorded
 executions, ledger quantity and protective-order coverage before relying on the
 dashboard. No orders or production records were changed during this work.

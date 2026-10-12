@@ -1,5 +1,5 @@
 """
-Alpaca US-equity trading costs.
+Shared estimated equity regulatory fees and simulated crypto commissions.
 
 Alpaca charges $0 commission on US stocks/ETFs. The real costs are:
   1. the bid/ask spread on market orders — modeled per side by
@@ -7,14 +7,28 @@ Alpaca charges $0 commission on US stocks/ETFs. The real costs are:
   2. small regulatory pass-through fees on SELLS only — SEC fee (a fraction
      of proceeds) plus FINRA TAF (per share, capped). Buys carry neither.
 
-Fees are cents per trade for this universe, but modeled so backtest, paper
-and live PnL are honest net of every real cost. Both the live/paper close
-path (portfolio) and the backtest simulator route sells through this.
+Both the live/paper close path and historical simulator use this model. The
+crypto instance is simulated: its configurable commission is a venue benchmark,
+not actual broker settlement. Other account charges and market impact may exist.
 """
 
 from __future__ import annotations
 
 import config
+import math
+
+
+def crypto_trading_fee(price: float, qty: float, rate: float | None = None) -> float:
+    """Simulated taker commission per fill, separate from spread/slippage.
+
+    The default is a conservative venue benchmark, not an actual Alpaca charge:
+    the bot's crypto instance uses SimBroker. Persist the entry's rate for exits
+    so later configuration changes do not rewrite that trade's cost assumptions.
+    """
+    rate = config.CRYPTO_TAKER_FEE_PCT if rate is None else rate
+    if not all(math.isfinite(value) for value in (price, qty, rate)) or not 0 <= rate < 1:
+        raise ValueError("Crypto fee inputs must be finite and rate in [0,1)")
+    return max(0.0, price) * max(0.0, qty) * rate
 
 
 def sell_regulatory_fee(

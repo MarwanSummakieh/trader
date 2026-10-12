@@ -1,6 +1,6 @@
 services:
 
-  # Stock instance — Alpaca bracket orders, US session hours, $10k ledger.
+  # Stock instance — authorized Alpaca paper monthly ETF rotation, $10k sleeve.
   # ENABLE_* pinned here so a stray .env value can't make BOTH instances
   # trade the same asset class against the same signals.
   bot:
@@ -11,6 +11,16 @@ services:
       - DB_PATH=/app/data/ledger.db
       - ENABLE_STOCKS=1
       - ENABLE_CRYPTO=0
+      - BROKER=alpaca
+      - ALPACA_BASE_URL=https://paper-api.alpaca.markets
+      - STARTING_CAPITAL=10000
+      - STOCK_STRATEGY=monthly_rotation
+      - ROTATION_DB_PATH=/app/data/rotation.db
+      - ROTATION_SIGNAL_CACHE=/app/data/rotation-signals
+      - ROTATION_LOOKBACK_MONTHS=6
+      - ROTATION_TOP_N=3
+      - ROTATION_POSITION_CAP=0.3333333333333333
+      - LEVERAGE=1.0
     volumes:
       - trader_data:/app/data
     restart: unless-stopped
@@ -54,6 +64,11 @@ services:
       - DB_PATH=/app/data/ledger.db
       - CRYPTO_DB_PATH=/app/data/ledger-crypto.db
       - CRYPTO_STARTING_CAPITAL=1000
+      - BROKER=alpaca
+      - ALPACA_BASE_URL=https://paper-api.alpaca.markets
+      - STARTING_CAPITAL=10000
+      - STOCK_STRATEGY=monthly_rotation
+      - ROTATION_DB_PATH=/app/data/rotation.db
     volumes:
       - trader_data:/app/data
     ports:

@@ -282,6 +282,11 @@
     }
     .hero-lede b { color: var(--chalk); font-weight: 500; }
     .hero-chips { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: 1.5rem; }
+    .account-status { margin: 1.25rem 0 0; padding: 1rem 0; border-bottom: 1px solid var(--line); }
+    .account-status summary { cursor: pointer; font-weight: 500; }
+    .account-status p, .account-status ul { color: var(--chalk-dim); margin-top: .75rem; }
+    .account-status ul { padding-left: 1.25rem; }
+    .account-status li + li { margin-top: .4rem; }
 
     /* Stat tiles */
     .stats {
@@ -531,13 +536,19 @@
       .nav a { padding: .375rem .65rem; font-size: .8rem; }
       .hright .sticker { padding: .28rem .55rem; letter-spacing: .08em; }
     }
+    @media (max-width: 360px) {
+      .hrow { height: auto; min-height: 3.6rem; flex-wrap: wrap; padding-top: .6rem; padding-bottom: .6rem; }
+      .hright { margin-left: auto; }
+      .hero h1 { font-size: 2rem; }
+      .tabbar .tab { padding: .375rem .5rem; }
+    }
   </style>
 </head>
 <body>
 
 <div id="err">
   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-  Server unreachable — run <code>python server.py</code>
+  Data update failed. Displayed values may be stale.
 </div>
 
 <header>
@@ -562,6 +573,12 @@
 </header>
 
 <main class="shell">
+  <details class="account-status" id="account-status" hidden>
+    <summary id="account-summary"></summary>
+    <p id="account-values"></p>
+    <ul id="account-issues"></ul>
+  </details>
+
   <section class="hero">
     <div>
       <div class="hero-stickers">
@@ -570,7 +587,7 @@
         <span class="sticker" id="ver">v—</span>
       </div>
       <p class="eyebrow" id="hero-eyebrow">Live paper-trading book</p>
-      <h1>Capital <span class="marble-text" id="m-capital">$—</span></h1>
+      <h1><span id="m-capital-label">Equity</span> <span class="marble-text" id="m-capital">$—</span></h1>
       <p class="hero-lede" id="hero-lede">Waiting for the first status poll…</p>
       <div class="hero-chips" id="hero-chips"></div>
     </div>
@@ -598,6 +615,13 @@
       </div>
     </div>
   </section>
+
+  <details class="account-status" id="strategy-context" hidden>
+    <summary id="strategy-summary"></summary>
+    <p id="strategy-values"></p>
+    <p id="news-policy"></p>
+    <ul id="news-headlines"></ul>
+  </details>
 
   <section class="book">
     <div class="book-head">
@@ -717,6 +741,7 @@ function scoreRing(score) {
 
 // ── Price track bar ─────────────────────────────────────────────────────────
 function priceTrack(p) {
+  if (p.take_profit == null || p.stop_loss == null || p.current_price == null) return '';
   const range = p.take_profit - p.stop_loss;
   if (range <= 0) return '';
   const ep = clamp((p.entry_price   - p.stop_loss) / range * 100, 0, 100);
@@ -744,49 +769,72 @@ function renderHeader(s) {
   $('market-txt').textContent = CRYPTO_MODE ? 'Crypto 24/7'
     : (s.market_open ? 'Market open' : 'Market closed');
   pill.className = 'sticker ' + (s.market_open ? 'sticker-tag' : '');
-  $('scan-info').textContent = s.last_scan_time ? 'last scan ' + s.last_scan_time : 'no scan yet';
+  $('scan-info').textContent = s.last_scan_time ? (s.strategy === 'monthly_rotation' ? 'checked ' : 'last scan ') + s.last_scan_time : 'no scan yet';
 }
 
 function renderStats(s, st) {
-  $('m-capital').textContent  = usd(s.capital);
-  $('m-deployed').textContent = usd(s.capital_deployed);
-  $('m-deployed-lbl').textContent = 'Deployed · ' + usd(s.available_capital) + ' free';
-  $('m-positions').textContent = s.position_count + ' / ' + s.max_positions;
+  const broker = s.valuation_source === 'alpaca';
+  const view = s.account || {};
+  const account = view.account || {};
+  $('m-capital-label').textContent = broker ? 'Alpaca equity' : 'Simulated equity';
+  $('m-capital').textContent = usd(s.equity);
+  $('hero-eyebrow').textContent = broker ? 'Alpaca · ' + view.mode : 'Internal simulator';
+  $('m-deployed').textContent = usd(broker ? account.cash : s.capital_deployed);
+  $('m-deployed-lbl').textContent = broker ? 'Alpaca cash' : 'Deployed · ' + usd(s.available_capital) + ' free';
+  $('m-positions').textContent = s.position_count == null ? '—' : s.position_count;
+  $('m-positions').nextElementSibling.textContent = broker ? 'Alpaca positions' : 'Simulated positions';
 
   const today = st.today || {};
   const realized = today.total_pnl || 0;
   const unreal = s.unrealized_pnl || 0;
-  const est = realized + unreal;
-  // Capital at the start of the day ≈ current capital minus today's realized
-  const dayBase = (s.capital || 0) - realized;
 
   const tEl = $('m-today');
   tEl.textContent = usd(realized, true);
   tEl.className = 'stat-val ' + pc(realized);
   $('m-today-lbl').textContent =
-    'Today realized · ' + (today.total_trades || 0) + ' trades'
+    'Bot realized today · ' + (today.total_trades || 0) + ' trades'
     + (today.total_trades ? ' · ' + (today.win_rate || 0).toFixed(0) + '% win' : '');
 
   const eEl = $('m-today-est');
-  eEl.textContent = usd(est, true);
-  eEl.className = 'stat-val ' + pc(est);
+  const balanceChange = broker && account.equity != null && account.last_equity != null
+    ? account.equity - account.last_equity : null;
+  const openValue = broker ? s.unrealized_pnl : unreal;
+  eEl.textContent = usd(broker ? balanceChange : openValue, true);
+  eEl.className = 'stat-val ' + pc(broker ? balanceChange : openValue);
   $('m-today-est-lbl').textContent =
-    'Today est. · ' + (dayBase > 0 ? pct(est / dayBase * 100, true) : '—')
-    + ' · ' + usd(unreal, true) + ' open';
+    broker ? 'Alpaca change since prior close' : 'Open P&L';
 
   const pnl = st.total_pnl || 0;
   const aEl = $('m-total');
   aEl.textContent = usd(pnl, true);
   aEl.className = 'stat-val ' + pc(pnl);
   $('m-total-lbl').textContent =
-    'All-time P&L · ' + (st.total_trades || 0) + ' trades · '
+    'Bot realized P&L · ' + (st.total_trades || 0) + ' trades · '
     + (st.win_rate || 0).toFixed(0) + '% win';
 
-  const n = s.position_count || 0;
   $('hero-lede').innerHTML =
-    `<b>${usd(s.capital_deployed)}</b> deployed across <b>${n} ${n === 1 ? 'position' : 'positions'}</b>`
-    + ` with <b>${usd(s.available_capital)}</b> free. Open exposure is sitting at`
-    + ` <b class="${pc(unreal)}">${usd(unreal, true)}</b> right now.`;
+    s.strategy === 'monthly_rotation'
+      ? `Strategy equity <b>${usd(s.strategy_equity)}</b> · strategy cash <b>${usd(s.strategy_cash)}</b> · starting allocation <b>${usd(s.starting_capital)}</b>`
+      : `Bot allocation <b>${usd(s.starting_capital)}</b> · bot cash limit <b>${usd(s.available_capital)}</b>`
+        + ` · ${broker ? 'Alpaca' : 'simulated'} open P&L <b>${usd(s.unrealized_pnl, true)}</b>`;
+
+  $('account-status').hidden = !broker;
+  if (broker) {
+    const blocked = view.entry_blocked;
+    $('account-summary').textContent = view.status === 'unavailable'
+      ? 'Alpaca unavailable · new entries blocked'
+      : blocked ? 'Account needs reconciliation · new entries blocked' : 'Broker positions match the ledger';
+    $('account-summary').className = blocked ? 'a' : '';
+    $('account-values').textContent = 'Bot ledger capital ' + usd(s.capital)
+      + ' · Alpaca buying power ' + usd(account.buying_power)
+      + (view.equity_difference != null ? ' · broker minus ledger equity ' + usd(view.equity_difference, true) : '')
+      + (view.fetched_at ? ' · checked ' + new Date(view.fetched_at).toLocaleTimeString() : '')
+      + '. The bot allocation and full Alpaca account have separate starting balances and histories.';
+    $('account-issues').innerHTML = (view.issues || []).map(issue =>
+      `<li>${issue.ticker ? `<b>${esc(issue.ticker)}</b>: ` : ''}${esc(issue.message)}`
+      + (issue.ledger_qty != null ? ` Ledger ${esc(issue.ledger_qty)} · broker ${esc(issue.broker_qty)} shares.` : '')
+      + '</li>').join('');
+  }
 
   $('hero-chips').innerHTML = [
     (st.total_trades || 0) + ' trades',
@@ -797,23 +845,52 @@ function renderStats(s, st) {
   ].map(t => `<span class="chip">${esc(t)}</span>`).join('');
 }
 
-function renderPositions(positions) {
+function renderStrategy(s) {
+  const rotation = s.strategy === 'monthly_rotation';
+  $('strategy-context').hidden = !rotation;
+  if (!rotation) return;
+  const runtime = s.strategy_details?.runtime || {};
+  const news = runtime.news || {};
+  const selection = runtime.selection || {};
+  const profile = runtime.profile || {};
+  const state = String(runtime.state || 'waiting for runner').replaceAll('_', ' ');
+  const newsState = news.available ? (news.allow_buys ? 'News clear' : 'News pauses buys') : 'News unavailable · buys paused';
+  $('strategy-summary').textContent = 'Monthly ETF rotation · ' + state + ' · ' + newsState;
+  const targets = Object.entries(selection.target_weights || {}).map(([symbol, weight]) => symbol + ' ' + pct(weight * 100)).join(', ');
+  $('strategy-values').textContent = (profile.months || 6) + '-month trend · top ' + (profile.top_n || 3)
+    + ' · signal ' + (selection.signal_date || 'pending') + (targets ? ' · targets ' + targets : '')
+    + ' · strategy open P&L ' + usd(s.strategy_unrealized_pnl, true)
+    + (runtime.error ? ' · ' + runtime.error : '');
+  const sources = (news.sources || []).map(source => source.source + ': ' + (source.available ? 'fresh' : source.error || 'unavailable')).join(' · ');
+  $('news-policy').textContent = (news.reason || 'Waiting for fresh news') + '. ' + sources
+    + (news.fetched_at ? ' · checked ' + new Date(news.fetched_at).toLocaleString() : '')
+    + '. News pauses new purchases; planned sells continue. Experimental news rules have no historical return qualification.';
+  $('news-headlines').innerHTML = (news.headlines || []).slice(0, 6).map(item => {
+    let link = '';
+    try { const url = new URL(item.url); if (['https:', 'http:'].includes(url.protocol)) link = url.href; } catch (_) {}
+    const title = esc(item.headline);
+    return '<li>' + (link ? `<a href="${esc(link)}" target="_blank" rel="noopener noreferrer">${title}</a>` : title)
+      + ' · ' + esc(item.source) + ((item.risk_tags || []).length ? ' · pauses buys' : '') + '</li>';
+  }).join('');
+}
+
+function renderPositions(positions, status) {
   $('tc-positions').textContent = positions.length;
   if (!positions.length) {
     $('pos-body').innerHTML = `<div class="piece empty-state">
       <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
-      No open positions</div>`;
+      ${status.account?.status === 'unavailable' ? 'Alpaca positions unavailable' : 'No open positions reported'}</div>`;
     return;
   }
   $('pos-body').innerHTML = '<div class="pos-grid">' + positions.map(p => {
-    const up   = p.current_price >= p.entry_price;
+    const up   = (p.unrealized_pnl || 0) >= 0;
     const c    = pc(p.unrealized_pnl);
     const sign = p.unrealized_pnl >= 0 ? '+' : '';
     return `
     <article class="piece piece-hover pos-card">
       <div class="pos-top">
         <span class="sticker ${up ? 'sticker-tag' : 'sticker-pink'}"><span class="ping"></span>${up ? 'In profit' : 'Under water'}</span>
-        <span class="sticker">${esc(p.asset_type)}</span>
+        <span class="sticker">${p.source === 'alpaca' ? 'Alpaca' : 'Simulator'}${p.ownership === 'unmanaged' ? ' · unmanaged' : p.ledger_matched === false ? ' · ledger mismatch' : ''}</span>
       </div>
       <div class="pos-top">
         <div class="pos-ticker">${esc(p.ticker)} <small>since ${esc(p.entry_time)}</small></div>
@@ -821,16 +898,28 @@ function renderPositions(positions) {
       </div>
       <div class="pos-cells">
         <div><div class="cell-lbl">Entry</div><div class="cell-val">$${p.entry_price.toFixed(2)}</div></div>
-        <div><div class="cell-lbl">Now ${up ? '▲' : '▼'}</div><div class="cell-val ${c}">$${p.current_price.toFixed(2)}</div></div>
+        <div><div class="cell-lbl">Now ${up ? '▲' : '▼'}</div><div class="cell-val ${c}">${usd(p.current_price)}</div></div>
         <div><div class="cell-lbl">Qty</div><div class="cell-val">${p.quantity.toFixed(3)}</div></div>
-        <div><div class="cell-lbl">Value</div><div class="cell-val">${usd(p.current_price * p.quantity)}</div></div>
+        <div><div class="cell-lbl">Value</div><div class="cell-val">${usd(p.market_value ?? (p.current_price == null ? null : p.current_price * p.quantity))}</div></div>
       </div>
       ${priceTrack(p)}
     </article>`;
   }).join('') + '</div>';
 }
 
-function renderScans(scans) {
+function renderScans(scans, status) {
+  if (status.strategy === 'monthly_rotation') {
+    const selection = status.strategy_details?.runtime?.selection || {};
+    const weights = selection.target_weights || {};
+    const ranks = Object.entries(selection.momentum || {}).filter(([, value]) => Number.isFinite(value)).sort((a, b) => b[1] - a[1]);
+    $('tc-scans').textContent = ranks.length;
+    $('scan-body').innerHTML = ranks.length ? ranks.map(([symbol, momentum], i) =>
+      `<div class="scan-row"><span class="scan-rank">${i + 1}</span><div class="scan-info"><span class="scan-ticker">${esc(symbol)}</span>`
+      + `<div class="scan-detail">${esc(selection.signal_date || '')} · ${weights[symbol] ? 'Target ' + pct(weights[symbol] * 100) : 'Outside allocation'}</div></div>`
+      + `<span class="scan-price ${pc(momentum)}">${pct(momentum * 100, true)}</span></div>`).join('')
+      : '<div class="empty-state">Monthly trend data pending</div>';
+    return;
+  }
   $('tc-scans').textContent = scans.length;
   if (!scans.length) {
     $('scan-body').innerHTML = `<div class="empty-state">
@@ -906,25 +995,34 @@ function renderTrades(trades, stats) {
 async function refresh() {
   try {
     const [status, positions, scans, trades, stats] = await Promise.all([
-      fetch(`${API}/status`).then(r => r.json()),
-      fetch(`${API}/positions`).then(r => r.json()),
-      fetch(`${API}/scans`).then(r => r.json()),
-      fetch(`${API}/trades`).then(r => r.json()),
-      fetch(`${API}/stats`).then(r => r.json()),
+      fetch(`${API}/status`).then(readJson),
+      fetch(`${API}/positions`).then(readJson),
+      fetch(`${API}/scans`).then(readJson),
+      fetch(`${API}/trades`).then(readJson),
+      fetch(`${API}/stats`).then(readJson),
     ]);
     $('err').classList.remove('show');
     renderHeader(status);
     renderStats(status, stats);
-    renderPositions(positions);
-    renderScans(scans);
+    renderStrategy(status);
+    renderPositions(positions, status);
+    renderScans(scans, status);
     renderTrades(trades, stats);
   } catch(e) {
     $('err').classList.add('show');
+    $('hero-eyebrow').textContent = 'Update failed · displayed values may be stale';
   }
 }
 
-refresh();
-setInterval(refresh, 3000);
+function readJson(response) {
+  if (!response.ok) throw new Error('Request failed: ' + response.status);
+  return response.json();
+}
+async function poll() {
+  await refresh();
+  setTimeout(poll, 3000);
+}
+poll();
 </script>
 </body>
 </html>

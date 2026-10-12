@@ -1,8 +1,25 @@
 .env
-ledger.db
-ledger.db-wal
-ledger.db-shm
-bot.log
+.env.*
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.sqlite3-*
+**/*.db
+**/*.db-wal
+**/*.db-shm
+**/*.db-journal
+**/*.sqlite
+**/*.sqlite3
+**/*.sqlite-*
+**/*.sqlite3-*
+*.log
+**/*.log
+.idea/
+.nas-auth/
 __pycache__
 **/__pycache__
 *.pyc
@@ -12,3 +29,10 @@ data/
 venv/
 cache/
 .pytest_cache/
+# Historical numerical evidence stays in the repository, outside the image.
+# Markdown research notes and reproducible Python scripts are retained.
+reports/*.json
+reports/*.jsonl
+reports/*.csv
+reports/*.pkl
+reports/*.parquet

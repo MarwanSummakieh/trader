@@ -1,0 +1,1440 @@
+{
+  "created_at_utc": "2026-10-12T09:31:34.601175+00:00",
+  "cache_date": "20260903",
+  "purpose": "Friction sensitivity only; no optimization, promotion, or new holdout",
+  "method": "Fixed historical rules; last half of ET dates; one terminal liquidation",
+  "signal_config": {
+    "STOP_LOSS_PCT": 0.02,
+    "ATR_GATE_MULT": 0.7,
+    "RSI_PERIOD": 14,
+    "EMA_FAST": 9,
+    "EMA_MID": 21,
+    "EMA_SLOW": 50,
+    "ATR_PERIOD": 14,
+    "ADX_PERIOD": 14,
+    "MACD_FAST": 12,
+    "MACD_SLOW": 26,
+    "MACD_SIGNAL_PERIOD": 9,
+    "BB_PERIOD": 20,
+    "BB_STD": 2.0,
+    "VOLUME_LOOKBACK": 20,
+    "MIN_PRICE": 5.0,
+    "MIN_AVG_DAILY_VOLUME": 500000,
+    "MAX_DATA_AGE_MINUTES": 15,
+    "CRYPTO_BREAKOUT_BARS": 96,
+    "MARKET_OPEN": "09:30:00",
+    "MARKET_CLOSE": "16:00:00",
+    "EOD_CLOSE_TIME": "15:45:00"
+  },
+  "baseline_params": {
+    "entry_rsi_min": 55.0,
+    "entry_rsi_max": 70.0,
+    "entry_adx_min": 30.0,
+    "require_uptrend": true,
+    "require_atr_stop": true,
+    "stock_entry_cutoff": "12:00:00",
+    "eod_close_stocks": false,
+    "swing_enabled": true,
+    "swing_rsi2_max": 5.0,
+    "swing_stop_pct": 0.1,
+    "swing_max_hold_days": 10,
+    "swing_entry_bars": 6,
+    "swing_position_size_pct": 0.1,
+    "swing_exit_mode": "eod",
+    "crypto_min_vol_ratio": 1.2,
+    "crypto_require_btc_uptrend": true,
+    "take_profit_r_mult": 3.0,
+    "trail_trigger_r": 1.5,
+    "trail_distance_r": 1.5,
+    "position_size_pct": 0.15,
+    "max_positions": 8,
+    "risk_per_trade_pct": 0.005,
+    "max_portfolio_risk_pct": 0.025,
+    "crypto_max_capital_pct": 0.3,
+    "fee_slippage_pct": 0.001,
+    "crypto_taker_fee_pct": 0.0,
+    "sec_fee_rate": 2.78e-05,
+    "finra_taf_per_share": 0.000166,
+    "finra_taf_cap": 8.3,
+    "starting_capital": 10000.0,
+    "max_hold_bars": null,
+    "leverage": 1.0,
+    "margin_call_loss": 0.9
+  },
+  "python_version": "3.11.15 (main, Jun 23 2026, 15:20:37) [MSC v.1944 64 bit (AMD64)]",
+  "pandas_version": "3.0.3",
+  "numpy_version": "2.4.6",
+  "source_sha256_before": {
+    "reports/research_friction_20261012.py": "2f3e331b434bb0a0314ffa742206203c5d552cc9fe113b4cb5bee193d2c7dbfc",
+    "src/backtest.py": "a7851c762268ab9375c255e9a4277041c63288852129c81e7da436910b63f9db",
+    "src/analyzer.py": "4f88e4312b471a80c00cbb62ad5386e02e7d58b1a943944b31ce8c8a0c6334c5",
+    "src/indicators.py": "adb969aae3a5e883729be590d91e90b88f9bb33b82b90f6901e7c78aa57959b2",
+    "src/risk.py": "196bca679f1084c0d10d20c5f76efc49d6247601d95d47a22d5a017285a24d6e",
+    "src/fees.py": "acbc2699489a040a1f61b3837c5eb60ca48653b234e2c9685ea4f47e261f8d74",
+    "src/validation.py": "ee7ff79aeadb3e421e2b60bbb636c5f32611df1d5c530b8660b5b26cb8184d0d",
+    "src/universe.py": "6c71d467bbde714dda34ac68b17e1d302eb34b61cf506bc3bf362ad32ec30b28"
+  },
+  "markets": {
+    "stock": {
+      "requested_symbols": [
+        "AAPL",
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "GOOGL",
+        "META",
+        "TSLA",
+        "AVGO",
+        "AMD",
+        "INTC",
+        "QCOM",
+        "MU",
+        "AMAT",
+        "LRCX",
+        "KLAC",
+        "SMCI",
+        "ARM",
+        "MRVL",
+        "PLTR",
+        "HOOD",
+        "COIN",
+        "MSTR",
+        "RBLX",
+        "SNAP",
+        "PINS",
+        "RIVN",
+        "LCID",
+        "JPM",
+        "BAC",
+        "GS",
+        "MS",
+        "WFC",
+        "C",
+        "SCHW",
+        "XOM",
+        "CVX",
+        "OXY",
+        "HAL",
+        "SLB",
+        "MRNA",
+        "BNTX",
+        "PFE",
+        "ABBV",
+        "BIIB",
+        "NFLX",
+        "DIS",
+        "NKE",
+        "SBUX",
+        "UBER",
+        "LYFT",
+        "TQQQ",
+        "SOXL",
+        "UPRO",
+        "SPXL",
+        "TECL",
+        "TNA",
+        "UDOW",
+        "UVXY",
+        "SPY",
+        "QQQ",
+        "IWM"
+      ],
+      "missing_symbols": [],
+      "data_coverage": {
+        "AAPL": {
+          "bars": 4577,
+          "first_bar": "2026-06-11 09:30:00-04:00",
+          "last_bar": "2026-09-03 13:50:00-04:00",
+          "daily_bars": 503,
+          "cache_sha256": "5f861bc0635e2fca1fccbb66b8bd2d906cf348f1fcb54515260f96b3fb3d9a89"
+        },
+        "MSFT": {
+          "bars": 4577,
+          "first_bar": "2026-06-11 09:30:00-04:00",
+          "last_bar": "2026-09-03 13:50:00-04:00",
+          "daily_bars": 503,
+          "cache_sha256": "f6184107397d5939ae60cbb103367800cdc25d2c2655fa3711f1a619c7577b71"
+        },
+        "NVDA": {
+          "bars": 4577,
+          "first_bar": "2026-06-11 09:30:00-04:00",
+          "last_bar": "2026-09-03 13:50:00-04:00",
+          "daily_bars": 503,
+          "cache_sha256": "00abc2a87dd3d1fddde18644a69f77f89b3656560fa46db4a650aa045d45ef2d"
+        },
+        "AMZN": {
+          "bars": 4577,
+          "first_bar": "2026-06-11 09:30:00-04:00",
+          "last_bar": "2026-09-03 13:50:00-04:00",
+          "daily_bars": 503,
+          "cache_sha256": "231b41bd3870e797e8b7c6b2cba15c1186ca9d0683ce29f52b7f3b24dd4e8b73"
+        },
+        "GOOGL": {
+          "bars": 4577,
+          "first_bar": "2026-06-11 09:30:00-04:00",
+          "last_bar": "2026-09-03 13:50:00-04:00",
+          "daily_bars": 503,
+          "cache_sha256": "c0412e4d01794e4d7f01f0e610eef3da5a1da660af1bfe572ead9c7e47e4f0de"
+        },
+        "META": {
+          "bars": 4577,
+          "first_bar": "2026-06-11 09:30:00-04:00",
+          "last_bar": "2026-09-03 13:50:00-04:00",
+          "daily_bars": 503,
+          "cache_sha256": "743b1144a0edbae44f528d131eadceaaa083edf693182457f100bac1ef4baf18"
+        },
+        "TSLA": {
+          "bars": 4577,
+          "first_bar": "2026-06-11 09:30:00-04:00",
+          "last_bar": "2026-09-03 13:50:00-04:00",
+          "daily_bars": 503,
+          "cache_sha256": "f50dbc288b1a875d288cfc8596af83dca12117f4187eee0247234412816d8ebc"
+        },
+        "AVGO": {
+          "bars": 4577,
+          "first_bar": "2026-06-11 09:30:00-04:00",
+          "last_bar": "2026-09-03 13:50:00-04:00",
+          "daily_bars": 503,
+          "cache_sha256": "3ad5b2e94c1b6a1e4850049d3b806a60665fdf3f2d2df3030390181eba4064e5"
+        },
+        "AMD": {
+          "bars": 4577,
+          "first_bar": "2026-06-11 09:30:00-04:00",
+          "last_bar": "2026-09-03 13:50:00-04:00",
+          "daily_bars": 503,
+          "cache_sha256": "57f3c85899549ca998d8956dcd1479b4d90ff4de953964d14a8f91b39b6664b4"
+        },
+        "INTC": {
+          "bars": 4577,
+          "first_bar": "2026-06-11 09:30:00-04:00",
+          "last_bar": "2026-09-03 13:50:00-04:00",
+          "daily_bars": 503,
+          "cache_sha256": "544c33ddd3d8bc4c9653435f0da620f1454567f1063d288bc71d4694a6a5db76"
+        },
+        "QCOM": {
+          "bars": 4577,
+          "first_bar": "2026-06-11 09:30:00-04:00",
+          "last_bar": "2026-09-03 13:50:00-04:00",
+          "daily_bars": 503,
+          "cache_sha256": "55eb38f8691c567eda1d874e8e2a2ab95af06ffe6cf4357421979b1ec070d48f"
+        },
+        "MU": {
+          "bars": 4577,
+          "first_bar": "2026-06-11 09:30:00-04:00",
+          "last_bar": "2026-09-03 13:50:00-04:00",
+          "daily_bars": 503,
+          "cache_sha256": "c7f18f4946d860a6d19c797637e08d57442a2d5c6fe6b1dab7f1d3aecf232f80"
+        },
+        "AMAT": {
+          "bars": 4577,
+          "first_bar": "2026-06-11 09:30:00-04:00",
+          "last_bar": "2026-09-03 13:50:00-04:00",
+          "daily_bars": 503,
+          "cache_sha256": "eb5f9a83d60af98aa89d2a8ff2dab91b9307d5153b0bab2c67b1bde54a758919"
+        },
+        "LRCX": {
+          "bars": 4577,
+          "first_bar": "2026-06-11 09:30:00-04:00",
+          "last_bar": "2026-09-03 13:50:00-04:00",
+          "daily_bars": 503,
+          "cache_sha256": "195a18f2a97d4947377afa260540a7d228d16af2682b4208d990e1367086b171"
+        },
+        "KLAC": {
+          "bars": 4577,
+          "first_bar": "2026-06-11 09:30:00-04:00",
+          "last_bar": "2026-09-03 13:50:00-04:00",
+          "daily_bars": 503,
+          "cache_sha256": "2d396c2227313a39757660d954c67f4898c570afee681784656553c1b7172206"
+        },
+        "SMCI": {
+          "bars": 4577,
+          "first_bar": "2026-06-11 09:30:00-04:00",
+          "last_bar": "2026-09-03 13:50:00-04:00",
+          "daily_bars": 503,
+          "cache_sha256": "ca9f6a01d0ef2b46f744b274f98fb96bd5027275a0719f5aad763794a3b3dfdf"
+        },
+        "ARM": {
+          "bars": 4577,
+          "first_bar": "2026-06-11 09:30:00-04:00",
+          "last_bar": "2026-09-03 13:50:00-04:00",
+          "daily_bars": 503,
+          "cache_sha256": "6f4e7da7dfa02715f9dbe2de71b64f434f9b04d55149b85b63b2cfa2edc8dc3e"
+        },
+        "MRVL": {
+          "bars": 4577,
+          "first_bar": "2026-06-11 09:30:00-04:00",
+          "last_bar": "2026-09-03 13:50:00-04:00",
+          "daily_bars": 503,
+          "cache_sha256": "390ec674e41dd812f8f3cef3872fb7af2943bf35ab52a3e587488707d9a081c5"
+        },
+        "PLTR": {
+          "bars": 4577,
+          "first_bar": "2026-06-11 09:30:00-04:00",
+          "last_bar": "2026-09-03 13:50:00-04:00",
+          "daily_bars": 503,
+          "cache_sha256": "7561fac1df9c432f522499fca8acee5d3e36d949ee65c36a0574ace14761cdd1"
+        },
+        "HOOD": {
+          "bars": 4577,
+          "first_bar": "2026-06-11 09:30:00-04:00",
+          "last_bar": "2026-09-03 13:50:00-04:00",
+          "daily_bars": 503,
+          "cache_sha256": "f3df06ea030d330fb69ba7bcd7e2addfb81dc6cf3839899710a2dd23dff885d1"
+        },
+        "COIN": {
+          "bars": 4577,
+          "first_bar": "2026-06-11 09:30:00-04:00",
+          "last_bar": "2026-09-03 13:50:00-04:00",
+          "daily_bars": 503,
+          "cache_sha256": "2275b3ffdf21f2d12bb5d1894b75cf4fa344b1c91a3799b0bdbd230ba33e00d2"
+        },
+        "MSTR": {
+          "bars": 4577,
+          "first_bar": "2026-06-11 09:30:00-04:00",
+          "last_bar": "2026-09-03 13:50:00-04:00",
+          "daily_bars": 503,
+          "cache_sha256": "283f44918f36d537cf79d0ae3c31b0381d41b42811ad30aed162c0322b9213a2"
+        },
+        "RBLX": {
+          "bars": 4577,
+          "first_bar": "2026-06-11 09:30:00-04:00",
+          "last_bar": "2026-09-03 13:50:00-04:00",
+          "daily_bars": 503,
+          "cache_sha256": "e9242ffff0ce71ef987fa7d50b51e5761c9499f1bf364dc7db78561782861cee"
+        },
+        "SNAP": {
+          "bars": 4577,
+          "first_bar": "2026-06-11 09:30:00-04:00",
+          "last_bar": "2026-09-03 13:50:00-04:00",
+          "daily_bars": 503,
+          "cache_sha256": "2e2e4aa1857cbc2929ee7cc93fa5ef390ebe38fa120a9ce30286d5104e1463b5"
+        },
+        "PINS": {
+          "bars": 4577,
+          "first_bar": "2026-06-11 09:30:00-04:00",
+          "last_bar": "2026-09-03 13:50:00-04:00",
+          "daily_bars": 503,
+          "cache_sha256": "5f079fb70dac19ecc95e28424dc1dd6dd5d8ee2d15fac7edb8f5bdc37fc3010a"
+        },
+        "RIVN": {
+          "bars": 4577,
+          "first_bar": "2026-06-11 09:30:00-04:00",
+          "last_bar": "2026-09-03 13:50:00-04:00",
+          "daily_bars": 503,
+          "cache_sha256": "7b53188efbe506294a2cf4f0a749e4a0509842b539bb4314062906fbf09fed0c"
+        },
+        "LCID": {
+          "bars": 4570,
+          "first_bar": "2026-06-11 09:30:00-04:00",
+          "last_bar": "2026-09-03 13:50:00-04:00",
+          "daily_bars": 503,
+          "cache_sha256": "5c9c7f03bf0e6e99aed1e72920c9edfc8beaed8fb1d9b778cb000c20a7f51833"
+        },
+        "JPM": {
+          "bars": 4577,
+          "first_bar": "2026-06-11 09:30:00-04:00",
+          "last_bar": "2026-09-03 13:50:00-04:00",
+          "daily_bars": 503,
+          "cache_sha256": "bc521ca3c022d1f02e993e23b188ed336c836a70f9500e2b3151d642a6a5feab"
+        },
+        "BAC": {
+          "bars": 4577,
+          "first_bar": "2026-06-11 09:30:00-04:00",
+          "last_bar": "2026-09-03 13:50:00-04:00",
+          "daily_bars": 503,
+          "cache_sha256": "1296e207f69a15c61fcc27221ff2d7910f9698afed3ee88c183e55f3dedfdc2b"
+        },
+        "GS": {
+          "bars": 4577,
+          "first_bar": "2026-06-11 09:30:00-04:00",
+          "last_bar": "2026-09-03 13:50:00-04:00",
+          "daily_bars": 503,
+          "cache_sha256": "1853a112c6dc8a115b91b06652b3fc2cbde43adfcb6f29ae62a058d07dd155db"
+        },
+        "MS": {
+          "bars": 4577,
+          "first_bar": "2026-06-11 09:30:00-04:00",
+          "last_bar": "2026-09-03 13:50:00-04:00",
+          "daily_bars": 503,
+          "cache_sha256": "94a814762ab0f1e73accd6fc018dc152392e547809df662e8b11b1070fd735e4"
+        },
+        "WFC": {
+          "bars": 4577,
+          "first_bar": "2026-06-11 09:30:00-04:00",
+          "last_bar": "2026-09-03 13:50:00-04:00",
+          "daily_bars": 503,
+          "cache_sha256": "dc602acfe16ebb3fb417296bbc3bc44fd48f275c59f6571cbb1596992dda6b2f"
+        },
+        "C": {
+          "bars": 4577,
+          "first_bar": "2026-06-11 09:30:00-04:00",
+          "last_bar": "2026-09-03 13:50:00-04:00",
+          "daily_bars": 503,
+          "cache_sha256": "3a5646cfa0e9322cf3419d292403bc53022b68b32c4fda126694e62a4b579d58"
+        },
+        "SCHW": {
+          "bars": 4577,
+          "first_bar": "2026-06-11 09:30:00-04:00",
+          "last_bar": "2026-09-03 13:50:00-04:00",
+          "daily_bars": 503,
+          "cache_sha256": "02b8de153acef60794e7a388f64c6c0c6c536c1a76bcea4bceaa721d29dd679f"
+        },
+        "XOM": {
+          "bars": 4577,
+          "first_bar": "2026-06-11 09:30:00-04:00",
+          "last_bar": "2026-09-03 13:50:00-04:00",
+          "daily_bars": 503,
+          "cache_sha256": "6f4a28ee3cc32f26728b36a0630ff88f341f7fa9e3554bee6758b6e49dc371ae"
+        },
+        "CVX": {
+          "bars": 4577,
+          "first_bar": "2026-06-11 09:30:00-04:00",
+          "last_bar": "2026-09-03 13:50:00-04:00",
+          "daily_bars": 503,
+          "cache_sha256": "a1bfa3f222f5db8ebbb3e22c44c4038bcf9ad4afef932503d530be1575e1c75d"
+        },
+        "OXY": {
+          "bars": 4577,
+          "first_bar": "2026-06-11 09:30:00-04:00",
+          "last_bar": "2026-09-03 13:50:00-04:00",
+          "daily_bars": 503,
+          "cache_sha256": "5475e07bedb806ae197bbadef17891c920430931236ea2bcd0bffc52b844c802"
+        },
+        "HAL": {
+          "bars": 4577,
+          "first_bar": "2026-06-11 09:30:00-04:00",
+          "last_bar": "2026-09-03 13:50:00-04:00",
+          "daily_bars": 503,
+          "cache_sha256": "6e2a239226c23ca19124d3bbb641a08aa73011919391e5e2961c0255c1176cc1"
+        },
+        "SLB": {
+          "bars": 4577,
+          "first_bar": "2026-06-11 09:30:00-04:00",
+          "last_bar": "2026-09-03 13:50:00-04:00",
+          "daily_bars": 503,
+          "cache_sha256": "e914909a54a73631af948a9fbf89e6167874aecb855c9c472090cfae9e68e4ae"
+        },
+        "MRNA": {
+          "bars": 4577,
+          "first_bar": "2026-06-11 09:30:00-04:00",
+          "last_bar": "2026-09-03 13:50:00-04:00",
+          "daily_bars": 503,
+          "cache_sha256": "0ce6471fd392e35dcf3faa46dc6db562c4208c50174872ed71f47380e952bd63"
+        },
+        "BNTX": {
+          "bars": 4525,
+          "first_bar": "2026-06-11 09:30:00-04:00",
+          "last_bar": "2026-09-03 13:45:00-04:00",
+          "daily_bars": 503,
+          "cache_sha256": "1e8f154ff1c6cd7704ae7ff43398d6319ccf7629208fd4570c4a8cbe7ba6ad35"
+        },
+        "PFE": {
+          "bars": 4577,
+          "first_bar": "2026-06-11 09:30:00-04:00",
+          "last_bar": "2026-09-03 13:50:00-04:00",
+          "daily_bars": 503,
+          "cache_sha256": "b2be41cbaa350ed0e5e69ef4fb117381076f53a8584e4314a1e6f618a2b6dc78"
+        },
+        "ABBV": {
+          "bars": 4577,
+          "first_bar": "2026-06-11 09:30:00-04:00",
+          "last_bar": "2026-09-03 13:50:00-04:00",
+          "daily_bars": 503,
+          "cache_sha256": "7e965bbbf2df0a0f6c5aaf00e90ea8a81d73a67acbed0554e676c6fd291fe542"
+        },
+        "BIIB": {
+          "bars": 4534,
+          "first_bar": "2026-06-11 09:30:00-04:00",
+          "last_bar": "2026-09-03 13:45:00-04:00",
+          "daily_bars": 503,
+          "cache_sha256": "cd08a3d396e5f20686b9ae173c47b86d0a42e242d31fb651642bd15cf7d0c80a"
+        },
+        "NFLX": {
+          "bars": 4577,
+          "first_bar": "2026-06-11 09:30:00-04:00",
+          "last_bar": "2026-09-03 13:50:00-04:00",
+          "daily_bars": 503,
+          "cache_sha256": "65ff7351e0fcee644417fbf9423c71c730a9e112863abf57278443cee0fa6338"
+        },
+        "DIS": {
+          "bars": 4577,
+          "first_bar": "2026-06-11 09:30:00-04:00",
+          "last_bar": "2026-09-03 13:50:00-04:00",
+          "daily_bars": 503,
+          "cache_sha256": "0bd19d168c7caf991a685a2a494cb62ca7413ff9b5291803d3bebf4468735a12"
+        },
+        "NKE": {
+          "bars": 4577,
+          "first_bar": "2026-06-11 09:30:00-04:00",
+          "last_bar": "2026-09-03 13:50:00-04:00",
+          "daily_bars": 503,
+          "cache_sha256": "2b6b39013d3e6f86c51d5a5d66ff7b639051f7de74ae57111bdb87d3ab8d3f64"
+        },
+        "SBUX": {
+          "bars": 4577,
+          "first_bar": "2026-06-11 09:30:00-04:00",
+          "last_bar": "2026-09-03 13:50:00-04:00",
+          "daily_bars": 503,
+          "cache_sha256": "da488bf2b2f5ef2d5b06937eacccc75b625dc4407b4a945f0ff20a3d3356bb7a"
+        },
+        "UBER": {
+          "bars": 4577,
+          "first_bar": "2026-06-11 09:30:00-04:00",
+          "last_bar": "2026-09-03 13:50:00-04:00",
+          "daily_bars": 503,
+          "cache_sha256": "b077b7124634f7c8e055dd6695dee5f00bbe6ae91df7971b6b6400b52c1ad258"
+        },
+        "LYFT": {
+          "bars": 4577,
+          "first_bar": "2026-06-11 09:30:00-04:00",
+          "last_bar": "2026-09-03 13:50:00-04:00",
+          "daily_bars": 503,
+          "cache_sha256": "7fc31c0458bf3a2e9e1f13597e3df894936ff5cb6bd564ba2f8eddd3ed0a195a"
+        },
+        "TQQQ": {
+          "bars": 4577,
+          "first_bar": "2026-06-11 09:30:00-04:00",
+          "last_bar": "2026-09-03 13:50:00-04:00",
+          "daily_bars": 503,
+          "cache_sha256": "b873ec61b193f2ecba2e5de20a07c1a82890774dd90d4f6c92cdb0af674704e6"
+        },
+        "SOXL": {
+          "bars": 4577,
+          "first_bar": "2026-06-11 09:30:00-04:00",
+          "last_bar": "2026-09-03 13:50:00-04:00",
+          "daily_bars": 503,
+          "cache_sha256": "dc8b0f4861f1d7b386a43e8bcc43c5a5ce78b3e2adb3c703b02098fee2f833c1"
+        },
+        "UPRO": {
+          "bars": 4577,
+          "first_bar": "2026-06-11 09:30:00-04:00",
+          "last_bar": "2026-09-03 13:50:00-04:00",
+          "daily_bars": 503,
+          "cache_sha256": "f7beb4b1f7d087080820789707221250762c5ca48aa7a0947af03840e2b63279"
+        },
+        "SPXL": {
+          "bars": 4576,
+          "first_bar": "2026-06-11 09:30:00-04:00",
+          "last_bar": "2026-09-03 13:45:00-04:00",
+          "daily_bars": 503,
+          "cache_sha256": "4ad344e1c65445362750c78f3d9c4a5df9c5c810aed843a0501a49ffaaa125fb"
+        },
+        "TECL": {
+          "bars": 4565,
+          "first_bar": "2026-06-11 09:30:00-04:00",
+          "last_bar": "2026-09-03 13:50:00-04:00",
+          "daily_bars": 503,
+          "cache_sha256": "ebc6b945dced53a9fb6db1afb9af9af8ac8dd61169d6d0f7ef454d0bf558407d"
+        },
+        "TNA": {
+          "bars": 4576,
+          "first_bar": "2026-06-11 09:30:00-04:00",
+          "last_bar": "2026-09-03 13:45:00-04:00",
+          "daily_bars": 503,
+          "cache_sha256": "f9cf8ff38d39a5a7c6d3748a119be74685fcbc3a41e904fa49abb45d542f64b4"
+        },
+        "UDOW": {
+          "bars": 4576,
+          "first_bar": "2026-06-11 09:30:00-04:00",
+          "last_bar": "2026-09-03 13:50:00-04:00",
+          "daily_bars": 503,
+          "cache_sha256": "041facb8a4a366327b0ea7cfcb9adbd0bffa90ce595ca7a2a827aa94ff9ca962"
+        },
+        "UVXY": {
+          "bars": 4577,
+          "first_bar": "2026-06-11 09:30:00-04:00",
+          "last_bar": "2026-09-03 13:50:00-04:00",
+          "daily_bars": 503,
+          "cache_sha256": "dd397a7e4a2c5e37fcf222139df52c74a8803db9a0bacd70370d82dbf816b9a0"
+        },
+        "SPY": {
+          "bars": 4577,
+          "first_bar": "2026-06-11 09:30:00-04:00",
+          "last_bar": "2026-09-03 13:50:00-04:00",
+          "daily_bars": 503,
+          "cache_sha256": "16720953ca62fff0f90319f44cf163ee170693ef44591c46a4fba01cc3be8dc2"
+        },
+        "QQQ": {
+          "bars": 4577,
+          "first_bar": "2026-06-11 09:30:00-04:00",
+          "last_bar": "2026-09-03 13:50:00-04:00",
+          "daily_bars": 503,
+          "cache_sha256": "7e96b1f40eb082d906c1c47fd1556653ecbd6115ad77800945386a4df6810ede"
+        },
+        "IWM": {
+          "bars": 4577,
+          "first_bar": "2026-06-11 09:30:00-04:00",
+          "last_bar": "2026-09-03 13:50:00-04:00",
+          "daily_bars": 503,
+          "cache_sha256": "2a8ff9fd5104336b5055628a40ba4f6817fc36c3d489beb67fb42b9313b493a4"
+        }
+      },
+      "test_start": "2026-07-24",
+      "test_last_date_inclusive": "2026-09-03",
+      "results": [
+        {
+          "target_r": 3.0,
+          "friction_bps_per_side": 10.0,
+          "params": {
+            "entry_rsi_min": 55.0,
+            "entry_rsi_max": 70.0,
+            "entry_adx_min": 30.0,
+            "require_uptrend": true,
+            "require_atr_stop": true,
+            "stock_entry_cutoff": "12:00:00",
+            "eod_close_stocks": false,
+            "swing_enabled": true,
+            "swing_rsi2_max": 5.0,
+            "swing_stop_pct": 0.1,
+            "swing_max_hold_days": 10,
+            "swing_entry_bars": 6,
+            "swing_position_size_pct": 0.1,
+            "swing_exit_mode": "eod",
+            "crypto_min_vol_ratio": 1.2,
+            "crypto_require_btc_uptrend": true,
+            "take_profit_r_mult": 3.0,
+            "trail_trigger_r": 1.5,
+            "trail_distance_r": 1.5,
+            "position_size_pct": 0.15,
+            "max_positions": 8,
+            "risk_per_trade_pct": 0.005,
+            "max_portfolio_risk_pct": 0.025,
+            "crypto_max_capital_pct": 0.3,
+            "fee_slippage_pct": 0.001,
+            "crypto_taker_fee_pct": 0.0,
+            "sec_fee_rate": 2.78e-05,
+            "finra_taf_per_share": 0.000166,
+            "finra_taf_cap": 8.3,
+            "starting_capital": 10000.0,
+            "max_hold_bars": null,
+            "leverage": 1.0,
+            "margin_call_loss": 0.9
+          },
+          "metrics": {
+            "by_strategy": {
+              "momentum": {
+                "trades": 2,
+                "avg_r": 0.857463310300428,
+                "total_pnl": 54.99079644557703,
+                "win_rate": 50.0
+              },
+              "swing": {
+                "trades": 26,
+                "avg_r": 0.09247910235065736,
+                "total_pnl": 132.0380116414156,
+                "win_rate": 76.92307692307693
+              }
+            },
+            "trades": 28,
+            "win_rate": 75.0,
+            "total_pnl": 187.02880808699268,
+            "return_pct": 1.870288080869927,
+            "expectancy": 6.679600288821168,
+            "avg_r": 0.14712083148992666,
+            "profit_factor": 2.151970196486916,
+            "max_dd_pct": -1.7690229960535846,
+            "mean_daily_pct": 0.06388107964602281,
+            "best_day_pct": 3.0083229656753696,
+            "worst_day_pct": -1.5890642846126846,
+            "days_ge_5pct": 0,
+            "n_days": 30,
+            "exit_reasons": {
+              "stop_loss": 4,
+              "swing_exit": 17,
+              "take_profit": 1,
+              "backtest_end": 6
+            }
+          },
+          "busted": false
+        },
+        {
+          "target_r": 3.0,
+          "friction_bps_per_side": 25.0,
+          "params": {
+            "entry_rsi_min": 55.0,
+            "entry_rsi_max": 70.0,
+            "entry_adx_min": 30.0,
+            "require_uptrend": true,
+            "require_atr_stop": true,
+            "stock_entry_cutoff": "12:00:00",
+            "eod_close_stocks": false,
+            "swing_enabled": true,
+            "swing_rsi2_max": 5.0,
+            "swing_stop_pct": 0.1,
+            "swing_max_hold_days": 10,
+            "swing_entry_bars": 6,
+            "swing_position_size_pct": 0.1,
+            "swing_exit_mode": "eod",
+            "crypto_min_vol_ratio": 1.2,
+            "crypto_require_btc_uptrend": true,
+            "take_profit_r_mult": 3.0,
+            "trail_trigger_r": 1.5,
+            "trail_distance_r": 1.5,
+            "position_size_pct": 0.15,
+            "max_positions": 8,
+            "risk_per_trade_pct": 0.005,
+            "max_portfolio_risk_pct": 0.025,
+            "crypto_max_capital_pct": 0.3,
+            "fee_slippage_pct": 0.0025,
+            "crypto_taker_fee_pct": 0.0,
+            "sec_fee_rate": 2.78e-05,
+            "finra_taf_per_share": 0.000166,
+            "finra_taf_cap": 8.3,
+            "starting_capital": 10000.0,
+            "max_hold_bars": null,
+            "leverage": 1.0,
+            "margin_call_loss": 0.9
+          },
+          "metrics": {
+            "by_strategy": {
+              "momentum": {
+                "trades": 2,
+                "avg_r": 0.6648362633692224,
+                "total_pnl": 45.563653504556434,
+                "win_rate": 50.0
+              },
+              "swing": {
+                "trades": 23,
+                "avg_r": 0.08647209559350369,
+                "total_pnl": 97.81695987967926,
+                "win_rate": 78.26086956521739
+              }
+            },
+            "trades": 25,
+            "win_rate": 76.0,
+            "total_pnl": 143.38061338423572,
+            "return_pct": 1.4338061338423571,
+            "expectancy": 5.7352245353694284,
+            "avg_r": 0.13274122901556115,
+            "profit_factor": 1.8505107615642977,
+            "max_dd_pct": -1.749669551732104,
+            "mean_daily_pct": 0.049427397734814006,
+            "best_day_pct": 2.888073381981382,
+            "worst_day_pct": -1.567520492777208,
+            "days_ge_5pct": 0,
+            "n_days": 30,
+            "exit_reasons": {
+              "swing_exit": 15,
+              "stop_loss": 3,
+              "take_profit": 1,
+              "backtest_end": 6
+            }
+          },
+          "busted": false
+        },
+        {
+          "target_r": 3.0,
+          "friction_bps_per_side": 50.0,
+          "params": {
+            "entry_rsi_min": 55.0,
+            "entry_rsi_max": 70.0,
+            "entry_adx_min": 30.0,
+            "require_uptrend": true,
+            "require_atr_stop": true,
+            "stock_entry_cutoff": "12:00:00",
+            "eod_close_stocks": false,
+            "swing_enabled": true,
+            "swing_rsi2_max": 5.0,
+            "swing_stop_pct": 0.1,
+            "swing_max_hold_days": 10,
+            "swing_entry_bars": 6,
+            "swing_position_size_pct": 0.1,
+            "swing_exit_mode": "eod",
+            "crypto_min_vol_ratio": 1.2,
+            "crypto_require_btc_uptrend": true,
+            "take_profit_r_mult": 3.0,
+            "trail_trigger_r": 1.5,
+            "trail_distance_r": 1.5,
+            "position_size_pct": 0.15,
+            "max_positions": 8,
+            "risk_per_trade_pct": 0.005,
+            "max_portfolio_risk_pct": 0.025,
+            "crypto_max_capital_pct": 0.3,
+            "fee_slippage_pct": 0.005,
+            "crypto_taker_fee_pct": 0.0,
+            "sec_fee_rate": 2.78e-05,
+            "finra_taf_per_share": 0.000166,
+            "finra_taf_cap": 8.3,
+            "starting_capital": 10000.0,
+            "max_hold_bars": null,
+            "leverage": 1.0,
+            "margin_call_loss": 0.9
+          },
+          "metrics": {
+            "by_strategy": {
+              "momentum": {
+                "trades": 2,
+                "avg_r": 0.3953486601120487,
+                "total_pnl": 30.035190847085943,
+                "win_rate": 50.0
+              },
+              "swing": {
+                "trades": 25,
+                "avg_r": 0.05664326203444125,
+                "total_pnl": 44.94630629637889,
+                "win_rate": 68.0
+              }
+            },
+            "trades": 27,
+            "win_rate": 66.66666666666666,
+            "total_pnl": 74.98149714346484,
+            "return_pct": 0.7498149714346484,
+            "expectancy": 2.7770924867949938,
+            "avg_r": 0.08173255078093068,
+            "profit_factor": 1.4121353193252297,
+            "max_dd_pct": -1.7196464474574316,
+            "mean_daily_pct": 0.02667230242442679,
+            "best_day_pct": 2.7015953827532746,
+            "worst_day_pct": -1.53409642453467,
+            "days_ge_5pct": 0,
+            "n_days": 30,
+            "exit_reasons": {
+              "swing_exit": 16,
+              "stop_loss": 3,
+              "take_profit": 1,
+              "backtest_end": 7
+            }
+          },
+          "busted": false
+        },
+        {
+          "target_r": 1.0,
+          "friction_bps_per_side": 10.0,
+          "params": {
+            "entry_rsi_min": 55.0,
+            "entry_rsi_max": 70.0,
+            "entry_adx_min": 30.0,
+            "require_uptrend": true,
+            "require_atr_stop": true,
+            "stock_entry_cutoff": "12:00:00",
+            "eod_close_stocks": false,
+            "swing_enabled": true,
+            "swing_rsi2_max": 5.0,
+            "swing_stop_pct": 0.1,
+            "swing_max_hold_days": 10,
+            "swing_entry_bars": 6,
+            "swing_position_size_pct": 0.1,
+            "swing_exit_mode": "eod",
+            "crypto_min_vol_ratio": 1.2,
+            "crypto_require_btc_uptrend": true,
+            "take_profit_r_mult": 1.0,
+            "trail_trigger_r": 1.5,
+            "trail_distance_r": 1.5,
+            "position_size_pct": 0.15,
+            "max_positions": 8,
+            "risk_per_trade_pct": 0.005,
+            "max_portfolio_risk_pct": 0.025,
+            "crypto_max_capital_pct": 0.3,
+            "fee_slippage_pct": 0.001,
+            "crypto_taker_fee_pct": 0.0,
+            "sec_fee_rate": 2.78e-05,
+            "finra_taf_per_share": 0.000166,
+            "finra_taf_cap": 8.3,
+            "starting_capital": 10000.0,
+            "max_hold_bars": null,
+            "leverage": 1.0,
+            "margin_call_loss": 0.9
+          },
+          "metrics": {
+            "by_strategy": {
+              "momentum": {
+                "trades": 4,
+                "avg_r": 0.3860318165357106,
+                "total_pnl": 48.050498675383594,
+                "win_rate": 75.0
+              },
+              "swing": {
+                "trades": 27,
+                "avg_r": 0.1487313340203258,
+                "total_pnl": 176.02360676799145,
+                "win_rate": 77.77777777777779
+              }
+            },
+            "trades": 31,
+            "win_rate": 77.41935483870968,
+            "total_pnl": 224.07410544337503,
+            "return_pct": 2.2407410544337503,
+            "expectancy": 7.228196949786291,
+            "avg_r": 0.1793507511190852,
+            "profit_factor": 2.360229964918543,
+            "max_dd_pct": -1.7690229960535846,
+            "mean_daily_pct": 0.0763382555524661,
+            "best_day_pct": 3.409607344765986,
+            "worst_day_pct": -1.5890642846126846,
+            "days_ge_5pct": 0,
+            "n_days": 30,
+            "exit_reasons": {
+              "stop_loss": 4,
+              "take_profit": 5,
+              "swing_exit": 16,
+              "backtest_end": 6
+            }
+          },
+          "busted": false
+        },
+        {
+          "target_r": 1.0,
+          "friction_bps_per_side": 25.0,
+          "params": {
+            "entry_rsi_min": 55.0,
+            "entry_rsi_max": 70.0,
+            "entry_adx_min": 30.0,
+            "require_uptrend": true,
+            "require_atr_stop": true,
+            "stock_entry_cutoff": "12:00:00",
+            "eod_close_stocks": false,
+            "swing_enabled": true,
+            "swing_rsi2_max": 5.0,
+            "swing_stop_pct": 0.1,
+            "swing_max_hold_days": 10,
+            "swing_entry_bars": 6,
+            "swing_position_size_pct": 0.1,
+            "swing_exit_mode": "eod",
+            "crypto_min_vol_ratio": 1.2,
+            "crypto_require_btc_uptrend": true,
+            "take_profit_r_mult": 1.0,
+            "trail_trigger_r": 1.5,
+            "trail_distance_r": 1.5,
+            "position_size_pct": 0.15,
+            "max_positions": 8,
+            "risk_per_trade_pct": 0.005,
+            "max_portfolio_risk_pct": 0.025,
+            "crypto_max_capital_pct": 0.3,
+            "fee_slippage_pct": 0.0025,
+            "crypto_taker_fee_pct": 0.0,
+            "sec_fee_rate": 2.78e-05,
+            "finra_taf_per_share": 0.000166,
+            "finra_taf_cap": 8.3,
+            "starting_capital": 10000.0,
+            "max_hold_bars": null,
+            "leverage": 1.0,
+            "margin_call_loss": 0.9
+          },
+          "metrics": {
+            "by_strategy": {
+              "momentum": {
+                "trades": 4,
+                "avg_r": 0.2261092287008041,
+                "total_pnl": 29.454710185023185,
+                "win_rate": 75.0
+              },
+              "swing": {
+                "trades": 25,
+                "avg_r": 0.14899828632145343,
+                "total_pnl": 138.85707737805183,
+                "win_rate": 80.0
+              }
+            },
+            "trades": 29,
+            "win_rate": 79.3103448275862,
+            "total_pnl": 168.31178756307497,
+            "return_pct": 1.6831178756307499,
+            "expectancy": 5.803854743554309,
+            "avg_r": 0.15963427837377764,
+            "profit_factor": 1.9847130179773607,
+            "max_dd_pct": -1.749669551732104,
+            "mean_daily_pct": 0.057928733992484625,
+            "best_day_pct": 3.269366648781191,
+            "worst_day_pct": -1.567520492777208,
+            "days_ge_5pct": 0,
+            "n_days": 30,
+            "exit_reasons": {
+              "take_profit": 5,
+              "swing_exit": 15,
+              "stop_loss": 3,
+              "backtest_end": 6
+            }
+          },
+          "busted": false
+        },
+        {
+          "target_r": 1.0,
+          "friction_bps_per_side": 50.0,
+          "params": {
+            "entry_rsi_min": 55.0,
+            "entry_rsi_max": 70.0,
+            "entry_adx_min": 30.0,
+            "require_uptrend": true,
+            "require_atr_stop": true,
+            "stock_entry_cutoff": "12:00:00",
+            "eod_close_stocks": false,
+            "swing_enabled": true,
+            "swing_rsi2_max": 5.0,
+            "swing_stop_pct": 0.1,
+            "swing_max_hold_days": 10,
+            "swing_entry_bars": 6,
+            "swing_position_size_pct": 0.1,
+            "swing_exit_mode": "eod",
+            "crypto_min_vol_ratio": 1.2,
+            "crypto_require_btc_uptrend": true,
+            "take_profit_r_mult": 1.0,
+            "trail_trigger_r": 1.5,
+            "trail_distance_r": 1.5,
+            "position_size_pct": 0.15,
+            "max_positions": 8,
+            "risk_per_trade_pct": 0.005,
+            "max_portfolio_risk_pct": 0.025,
+            "crypto_max_capital_pct": 0.3,
+            "fee_slippage_pct": 0.005,
+            "crypto_taker_fee_pct": 0.0,
+            "sec_fee_rate": 2.78e-05,
+            "finra_taf_per_share": 0.000166,
+            "finra_taf_cap": 8.3,
+            "starting_capital": 10000.0,
+            "max_hold_bars": null,
+            "leverage": 1.0,
+            "margin_call_loss": 0.9
+          },
+          "metrics": {
+            "by_strategy": {
+              "momentum": {
+                "trades": 4,
+                "avg_r": 0.0022705833143646104,
+                "total_pnl": -1.1346651475992768,
+                "win_rate": 75.0
+              },
+              "swing": {
+                "trades": 26,
+                "avg_r": 0.10052958109783419,
+                "total_pnl": 81.49213321189438,
+                "win_rate": 69.23076923076923
+              }
+            },
+            "trades": 30,
+            "win_rate": 70.0,
+            "total_pnl": 80.35746806429509,
+            "return_pct": 0.803574680642951,
+            "expectancy": 2.678582268809836,
+            "avg_r": 0.0874283813933716,
+            "profit_factor": 1.4362123332919392,
+            "max_dd_pct": -1.7196464474574316,
+            "mean_daily_pct": 0.028721529083150694,
+            "best_day_pct": 3.052075995513026,
+            "worst_day_pct": -1.53409642453467,
+            "days_ge_5pct": 0,
+            "n_days": 30,
+            "exit_reasons": {
+              "take_profit": 5,
+              "swing_exit": 15,
+              "stop_loss": 3,
+              "backtest_end": 7
+            }
+          },
+          "busted": false
+        }
+      ]
+    },
+    "crypto": {
+      "requested_symbols": [
+        "BTC-USD",
+        "ETH-USD",
+        "SOL-USD",
+        "BNB-USD",
+        "XRP-USD",
+        "ADA-USD",
+        "AVAX-USD",
+        "DOGE-USD",
+        "LINK-USD",
+        "DOT-USD",
+        "ATOM-USD",
+        "NEAR-USD",
+        "LTC-USD"
+      ],
+      "missing_symbols": [],
+      "data_coverage": {
+        "BTC-USD": {
+          "bars": 16650,
+          "first_bar": "2026-07-06 20:00:00-04:00",
+          "last_bar": "2026-09-03 13:25:00-04:00",
+          "daily_bars": 366,
+          "cache_sha256": "b482ba5e68c2ba79657f02a04644a200168372837ced3dc79db1f2a61f3b002b"
+        },
+        "ETH-USD": {
+          "bars": 16653,
+          "first_bar": "2026-07-06 20:00:00-04:00",
+          "last_bar": "2026-09-03 13:25:00-04:00",
+          "daily_bars": 366,
+          "cache_sha256": "d73c915bb70dc659b6e115075ff7e934f945bdfc498a38d08c88173bd2b0e61f"
+        },
+        "SOL-USD": {
+          "bars": 16655,
+          "first_bar": "2026-07-06 20:00:00-04:00",
+          "last_bar": "2026-09-03 13:25:00-04:00",
+          "daily_bars": 366,
+          "cache_sha256": "d8c550d62ba84835dee5a0726cca55569d9164a558782c1e2d74e066c897a660"
+        },
+        "BNB-USD": {
+          "bars": 16655,
+          "first_bar": "2026-07-06 20:00:00-04:00",
+          "last_bar": "2026-09-03 13:25:00-04:00",
+          "daily_bars": 366,
+          "cache_sha256": "8b6fda627f428c06f99a1dcda872376938e7c64734175340d8e8c50f9f47bb8d"
+        },
+        "XRP-USD": {
+          "bars": 16655,
+          "first_bar": "2026-07-06 20:00:00-04:00",
+          "last_bar": "2026-09-03 13:25:00-04:00",
+          "daily_bars": 366,
+          "cache_sha256": "113f7546e6f133313f49a3a45cc5fba06d7a749ad2623ef6269bda87d67a3ccd"
+        },
+        "ADA-USD": {
+          "bars": 16655,
+          "first_bar": "2026-07-06 20:00:00-04:00",
+          "last_bar": "2026-09-03 13:25:00-04:00",
+          "daily_bars": 366,
+          "cache_sha256": "6ac33177b06f56806f64f7d5780c5ca65dfd8fe53eed2e6c9ada892549a1b525"
+        },
+        "AVAX-USD": {
+          "bars": 16655,
+          "first_bar": "2026-07-06 20:00:00-04:00",
+          "last_bar": "2026-09-03 13:25:00-04:00",
+          "daily_bars": 366,
+          "cache_sha256": "11b349e3c606791936575c48409f24deb0547851b66e519465c69f16bfe76d5e"
+        },
+        "DOGE-USD": {
+          "bars": 16655,
+          "first_bar": "2026-07-06 20:00:00-04:00",
+          "last_bar": "2026-09-03 13:25:00-04:00",
+          "daily_bars": 366,
+          "cache_sha256": "d807cd4493228420893a5211293843d0d9fc6cff44bbccead057325425bb2c8b"
+        },
+        "LINK-USD": {
+          "bars": 16655,
+          "first_bar": "2026-07-06 20:00:00-04:00",
+          "last_bar": "2026-09-03 13:25:00-04:00",
+          "daily_bars": 366,
+          "cache_sha256": "a7726ab49b4ea63d90a351bf4787c6f22ac9a6ecae900a3ca9fa44596630a8af"
+        },
+        "DOT-USD": {
+          "bars": 16655,
+          "first_bar": "2026-07-06 20:00:00-04:00",
+          "last_bar": "2026-09-03 13:25:00-04:00",
+          "daily_bars": 366,
+          "cache_sha256": "f9b609a028ca866c234c8d3eb55f0abe51528bcf482893ffee2d1d37dd9951f0"
+        },
+        "ATOM-USD": {
+          "bars": 16655,
+          "first_bar": "2026-07-06 20:00:00-04:00",
+          "last_bar": "2026-09-03 13:25:00-04:00",
+          "daily_bars": 366,
+          "cache_sha256": "257140c75715c9ce68b150e9f02da0845f8567e3e782e1d6698dfdd5de5a99b3"
+        },
+        "NEAR-USD": {
+          "bars": 16655,
+          "first_bar": "2026-07-06 20:00:00-04:00",
+          "last_bar": "2026-09-03 13:25:00-04:00",
+          "daily_bars": 366,
+          "cache_sha256": "7d0dbbad420423dd3321afd78d055053ee0e0be20e6c91a95ddd1659182f06a5"
+        },
+        "LTC-USD": {
+          "bars": 16649,
+          "first_bar": "2026-07-06 20:00:00-04:00",
+          "last_bar": "2026-09-03 13:25:00-04:00",
+          "daily_bars": 366,
+          "cache_sha256": "96216c735a60c0620815bf90d865c7910f4cb59194973f113a9c1a5514e1cabc"
+        }
+      },
+      "test_start": "2026-08-05",
+      "test_last_date_inclusive": "2026-09-03",
+      "results": [
+        {
+          "target_r": 3.0,
+          "friction_bps_per_side": 10.0,
+          "params": {
+            "entry_rsi_min": 55.0,
+            "entry_rsi_max": 70.0,
+            "entry_adx_min": 30.0,
+            "require_uptrend": true,
+            "require_atr_stop": true,
+            "stock_entry_cutoff": "12:00:00",
+            "eod_close_stocks": false,
+            "swing_enabled": true,
+            "swing_rsi2_max": 5.0,
+            "swing_stop_pct": 0.1,
+            "swing_max_hold_days": 10,
+            "swing_entry_bars": 6,
+            "swing_position_size_pct": 0.1,
+            "swing_exit_mode": "eod",
+            "crypto_min_vol_ratio": 1.2,
+            "crypto_require_btc_uptrend": true,
+            "take_profit_r_mult": 3.0,
+            "trail_trigger_r": 1.5,
+            "trail_distance_r": 1.5,
+            "position_size_pct": 0.15,
+            "max_positions": 8,
+            "risk_per_trade_pct": 0.005,
+            "max_portfolio_risk_pct": 0.025,
+            "crypto_max_capital_pct": 1.0,
+            "fee_slippage_pct": 0.001,
+            "crypto_taker_fee_pct": 0.0,
+            "sec_fee_rate": 2.78e-05,
+            "finra_taf_per_share": 0.000166,
+            "finra_taf_cap": 8.3,
+            "starting_capital": 1000.0,
+            "max_hold_bars": null,
+            "leverage": 1.0,
+            "margin_call_loss": 0.9
+          },
+          "metrics": {
+            "by_strategy": {
+              "crypto": {
+                "trades": 131,
+                "avg_r": 0.2660654015214351,
+                "total_pnl": 111.11127305788888,
+                "win_rate": 42.74809160305343
+              }
+            },
+            "trades": 131,
+            "win_rate": 42.74809160305343,
+            "total_pnl": 111.11127305788888,
+            "return_pct": 11.111127305788889,
+            "expectancy": 0.8481776569304494,
+            "avg_r": 0.2660654015214351,
+            "profit_factor": 1.4408523228034724,
+            "max_dd_pct": -14.022667939201433,
+            "mean_daily_pct": 0.3817639601811467,
+            "best_day_pct": 8.518582389120134,
+            "worst_day_pct": -3.104473186134138,
+            "days_ge_5pct": 3,
+            "n_days": 30,
+            "exit_reasons": {
+              "trail_stop": 18,
+              "stop_loss": 73,
+              "take_profit": 33,
+              "backtest_end": 7
+            }
+          },
+          "busted": false
+        },
+        {
+          "target_r": 3.0,
+          "friction_bps_per_side": 25.0,
+          "params": {
+            "entry_rsi_min": 55.0,
+            "entry_rsi_max": 70.0,
+            "entry_adx_min": 30.0,
+            "require_uptrend": true,
+            "require_atr_stop": true,
+            "stock_entry_cutoff": "12:00:00",
+            "eod_close_stocks": false,
+            "swing_enabled": true,
+            "swing_rsi2_max": 5.0,
+            "swing_stop_pct": 0.1,
+            "swing_max_hold_days": 10,
+            "swing_entry_bars": 6,
+            "swing_position_size_pct": 0.1,
+            "swing_exit_mode": "eod",
+            "crypto_min_vol_ratio": 1.2,
+            "crypto_require_btc_uptrend": true,
+            "take_profit_r_mult": 3.0,
+            "trail_trigger_r": 1.5,
+            "trail_distance_r": 1.5,
+            "position_size_pct": 0.15,
+            "max_positions": 8,
+            "risk_per_trade_pct": 0.005,
+            "max_portfolio_risk_pct": 0.025,
+            "crypto_max_capital_pct": 1.0,
+            "fee_slippage_pct": 0.0025,
+            "crypto_taker_fee_pct": 0.0,
+            "sec_fee_rate": 2.78e-05,
+            "finra_taf_per_share": 0.000166,
+            "finra_taf_cap": 8.3,
+            "starting_capital": 1000.0,
+            "max_hold_bars": null,
+            "leverage": 1.0,
+            "margin_call_loss": 0.9
+          },
+          "metrics": {
+            "by_strategy": {
+              "crypto": {
+                "trades": 130,
+                "avg_r": 0.13346091811190405,
+                "total_pnl": 57.07109962863392,
+                "win_rate": 40.76923076923077
+              }
+            },
+            "trades": 130,
+            "win_rate": 40.76923076923077,
+            "total_pnl": 57.07109962863392,
+            "return_pct": 5.707109962863392,
+            "expectancy": 0.4390084586817994,
+            "avg_r": 0.13346091811190405,
+            "profit_factor": 1.1970152818568036,
+            "max_dd_pct": -16.20445683143078,
+            "mean_daily_pct": 0.21299442827299303,
+            "best_day_pct": 7.371708318574788,
+            "worst_day_pct": -3.4476934307065,
+            "days_ge_5pct": 3,
+            "n_days": 30,
+            "exit_reasons": {
+              "trail_stop": 11,
+              "stop_loss": 76,
+              "take_profit": 36,
+              "backtest_end": 7
+            }
+          },
+          "busted": false
+        },
+        {
+          "target_r": 3.0,
+          "friction_bps_per_side": 35.0,
+          "params": {
+            "entry_rsi_min": 55.0,
+            "entry_rsi_max": 70.0,
+            "entry_adx_min": 30.0,
+            "require_uptrend": true,
+            "require_atr_stop": true,
+            "stock_entry_cutoff": "12:00:00",
+            "eod_close_stocks": false,
+            "swing_enabled": true,
+            "swing_rsi2_max": 5.0,
+            "swing_stop_pct": 0.1,
+            "swing_max_hold_days": 10,
+            "swing_entry_bars": 6,
+            "swing_position_size_pct": 0.1,
+            "swing_exit_mode": "eod",
+            "crypto_min_vol_ratio": 1.2,
+            "crypto_require_btc_uptrend": true,
+            "take_profit_r_mult": 3.0,
+            "trail_trigger_r": 1.5,
+            "trail_distance_r": 1.5,
+            "position_size_pct": 0.15,
+            "max_positions": 8,
+            "risk_per_trade_pct": 0.005,
+            "max_portfolio_risk_pct": 0.025,
+            "crypto_max_capital_pct": 1.0,
+            "fee_slippage_pct": 0.0035,
+            "crypto_taker_fee_pct": 0.0,
+            "sec_fee_rate": 2.78e-05,
+            "finra_taf_per_share": 0.000166,
+            "finra_taf_cap": 8.3,
+            "starting_capital": 1000.0,
+            "max_hold_bars": null,
+            "leverage": 1.0,
+            "margin_call_loss": 0.9
+          },
+          "metrics": {
+            "by_strategy": {
+              "crypto": {
+                "trades": 136,
+                "avg_r": 0.04629135990609058,
+                "total_pnl": 26.64636031666104,
+                "win_rate": 37.5
+              }
+            },
+            "trades": 136,
+            "win_rate": 37.5,
+            "total_pnl": 26.64636031666104,
+            "return_pct": 2.6646360316661037,
+            "expectancy": 0.19592911997544882,
+            "avg_r": 0.04629135990609058,
+            "profit_factor": 1.094939087859809,
+            "max_dd_pct": -16.414710262489933,
+            "mean_daily_pct": 0.11421736128527482,
+            "best_day_pct": 7.653556451273591,
+            "worst_day_pct": -4.02579717669801,
+            "days_ge_5pct": 1,
+            "n_days": 30,
+            "exit_reasons": {
+              "trail_stop": 12,
+              "stop_loss": 79,
+              "take_profit": 38,
+              "backtest_end": 7
+            }
+          },
+          "busted": false
+        },
+        {
+          "target_r": 3.0,
+          "friction_bps_per_side": 50.0,
+          "params": {
+            "entry_rsi_min": 55.0,
+            "entry_rsi_max": 70.0,
+            "entry_adx_min": 30.0,
+            "require_uptrend": true,
+            "require_atr_stop": true,
+            "stock_entry_cutoff": "12:00:00",
+            "eod_close_stocks": false,
+            "swing_enabled": true,
+            "swing_rsi2_max": 5.0,
+            "swing_stop_pct": 0.1,
+            "swing_max_hold_days": 10,
+            "swing_entry_bars": 6,
+            "swing_position_size_pct": 0.1,
+            "swing_exit_mode": "eod",
+            "crypto_min_vol_ratio": 1.2,
+            "crypto_require_btc_uptrend": true,
+            "take_profit_r_mult": 3.0,
+            "trail_trigger_r": 1.5,
+            "trail_distance_r": 1.5,
+            "position_size_pct": 0.15,
+            "max_positions": 8,
+            "risk_per_trade_pct": 0.005,
+            "max_portfolio_risk_pct": 0.025,
+            "crypto_max_capital_pct": 1.0,
+            "fee_slippage_pct": 0.005,
+            "crypto_taker_fee_pct": 0.0,
+            "sec_fee_rate": 2.78e-05,
+            "finra_taf_per_share": 0.000166,
+            "finra_taf_cap": 8.3,
+            "starting_capital": 1000.0,
+            "max_hold_bars": null,
+            "leverage": 1.0,
+            "margin_call_loss": 0.9
+          },
+          "metrics": {
+            "by_strategy": {
+              "crypto": {
+                "trades": 129,
+                "avg_r": -0.08047396824944589,
+                "total_pnl": -9.94092053956167,
+                "win_rate": 38.759689922480625
+              }
+            },
+            "trades": 129,
+            "win_rate": 38.759689922480625,
+            "total_pnl": -9.94092053956167,
+            "return_pct": -0.9940920539561671,
+            "expectancy": -0.07706139953148582,
+            "avg_r": -0.08047396824944589,
+            "profit_factor": 0.9620207366976266,
+            "max_dd_pct": -15.997756710793464,
+            "mean_daily_pct": -0.011626224041422587,
+            "best_day_pct": 6.383015420068516,
+            "worst_day_pct": -4.298346791314334,
+            "days_ge_5pct": 1,
+            "n_days": 30,
+            "exit_reasons": {
+              "stop_loss": 77,
+              "take_profit": 37,
+              "trail_stop": 7,
+              "backtest_end": 8
+            }
+          },
+          "busted": false
+        }
+      ]
+    }
+  },
+  "limitations": [
+    "September 3 caches have already been inspected and used for strategy research.",
+    "This is not an independent prospective validation and does not establish alpha.",
+    "Per-side friction changes fill prices, stop geometry, sizing and subsequent trades.",
+    "35 bps is an approximate adverse-fill proxy for 10 bps spread/slippage plus a 25 bps taker fee; actual fees are not modeled as explicit broker cash/asset debits.",
+    "Not a historical Alpaca fee reconstruction; current published fees inform the stress.",
+    "Static survivorship-biased universe, missing historical earnings exclusions, partial final session, no market-impact/queue model, and correlated trades.",
+    "Stock regulatory fees retain the old report assumptions for comparability; not a date-specific fee schedule.",
+    "Crypto uses a separate $1000 instance with 100% crypto capital allowance."
+  ],
+  "source_sha256_after": {
+    "reports/research_friction_20261012.py": "2f3e331b434bb0a0314ffa742206203c5d552cc9fe113b4cb5bee193d2c7dbfc",
+    "src/backtest.py": "a7851c762268ab9375c255e9a4277041c63288852129c81e7da436910b63f9db",
+    "src/analyzer.py": "4f88e4312b471a80c00cbb62ad5386e02e7d58b1a943944b31ce8c8a0c6334c5",
+    "src/indicators.py": "adb969aae3a5e883729be590d91e90b88f9bb33b82b90f6901e7c78aa57959b2",
+    "src/risk.py": "196bca679f1084c0d10d20c5f76efc49d6247601d95d47a22d5a017285a24d6e",
+    "src/fees.py": "acbc2699489a040a1f61b3837c5eb60ca48653b234e2c9685ea4f47e261f8d74",
+    "src/validation.py": "ee7ff79aeadb3e421e2b60bbb636c5f32611df1d5c530b8660b5b26cb8184d0d",
+    "src/universe.py": "6c71d467bbde714dda34ac68b17e1d302eb34b61cf506bc3bf362ad32ec30b28"
+  },
+  "source_files_unchanged_during_run": true
+}

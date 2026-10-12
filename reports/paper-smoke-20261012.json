@@ -1,0 +1,27 @@
+{
+  "test": "synthetic future-session smoke; no performance claim",
+  "created_at_utc": "2026-10-12T10:22:35.710659+00:00",
+  "checks": {
+    "developing_first_session_excluded": true,
+    "first_session_entry_cost_and_open_book_cash_conservation": true,
+    "adverse_session_preserves_earlier_marks_and_no_borrowing": true,
+    "restart_and_repeat_update_are_idempotent": true,
+    "shared_vendor_gap_blocks_without_rewriting_book": true,
+    "separate_cli_process_reads_persisted_book": true,
+    "original_prospective_book_unchanged": true
+  },
+  "passed": true,
+  "actual_book": {
+    "start": "2026-10-13",
+    "status": "pending",
+    "as_of": null,
+    "tracks": 0,
+    "sha256_unchanged": "624b757a4d1a6b950afcf004debe8dcbbf0e284ee5785a7f57857ec96e73a5fe"
+  },
+  "fixture_dates": [
+    "2026-10-12",
+    "2026-10-13",
+    "2026-10-14"
+  ],
+  "access": "Temporary virtual-book writes only; no broker connections or trading ledgers"
+}
