@@ -11,6 +11,7 @@
 #   BROKER=alpaca
 #   ALPACA_API_KEY=...
 #   ALPACA_SECRET_KEY=...
+#   FOREX_PUBLISH_TOKEN=...      # optional: lets the forex-week machine upload its page to /forex
 # (everything else has defaults in config.py)
 
 services:
