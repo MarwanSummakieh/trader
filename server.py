@@ -31,6 +31,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 
 import config
 from src.broker import SimBroker, make_broker
+from src.forex_page import router as forex_router
 from src.data import get_current_prices
 from src.ledger import Ledger
 from src.portfolio import Portfolio
@@ -231,6 +232,10 @@ app.include_router(
 @app.get("/crypto")
 def crypto_page():
     return FileResponse("static/index.html")
+
+
+# Forex week: a dashboard uploaded from the machine that runs that experiment.
+app.include_router(forex_router)
 
 
 # Static frontend — must be registered last
