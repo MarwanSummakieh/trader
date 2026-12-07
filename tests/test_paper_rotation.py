@@ -376,6 +376,17 @@ def test_all_cash_month_sells_holdings_despite_thin_quote_and_news_outage(system
     assert {(order["symbol"], order["side"]) for order in broker.posts[posted:]} == {(s, "sell") for s in held}
 
 
+def test_slow_feeds_do_not_make_fresh_quotes_look_future_dated(system):
+    """December 2026: the first cycle after a restart spent seconds on news and
+    the market monitor, then judged a brand-new SPY quote against the cycle's
+    start time ("quote is -11s old") and blocked."""
+    runtime, broker, _, _, clock = system
+    started = clock.value
+    clock.value = started + timedelta(seconds=30)  # quotes arrive stamped at this time
+    result = runtime.cycle(execute=True, now=started)
+    assert result["state"] == "pending" and broker.posts
+
+
 def test_heartbeat_contains_current_news_and_frozen_selection(system):
     runtime, _, _, news, _ = system
     cycle(system)

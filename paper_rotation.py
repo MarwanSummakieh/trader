@@ -24,9 +24,7 @@ from src.distributions import read_distributions, trailing_rates
 from src.market_monitor import MarketMonitor
 from src.news_pulse import NewsPulse
 from src.rotation_data import get_rotation_closes
-from src.rotation_execution import (
-    PaperAlpacaREST, RebalancePlan, RotationExecutor, reference_prices,
-)
+from src.rotation_execution import PaperAlpacaREST, RebalancePlan, RotationExecutor
 from src.news_context import NewsContextProvider
 from src.social_pulse import SocialPulse
 from src.strategies import (
@@ -366,8 +364,9 @@ class PaperRotationRuntime:
         targets = {symbol: 0 for symbol in universe}
         ceilings, quotes, sources = {}, {}, {}
         for symbol in sorted(set(selection["target_weights"]) | set(holdings)):
-            quote = {**self.executor.broker.latest_quote(symbol), "symbol": symbol}
-            bid, ask, sources[symbol] = reference_prices(quote, now.astimezone(timezone.utc))
+            # `now` is when this cycle began; news and the market monitor can
+            # take many seconds after it, so each price is judged on arrival.
+            bid, ask, sources[symbol] = self.executor.reference(symbol)
             quotes[symbol] = (bid, ask)
         selection["price_sources"] = sources
         # Size turnover against conservatively liquidated equity. Marked equity

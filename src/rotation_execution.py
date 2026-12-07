@@ -488,9 +488,17 @@ class RotationExecutor:
         db.execute("INSERT OR IGNORE INTO meta VALUES ('account_id',?)", (account["id"],))
         db.commit()
 
-    def _quote(self, symbol):
+    def reference(self, symbol):
+        """Fetch one ETF price and judge it against the clock as it arrives.
+
+        Returns ``(bid, ask, source)``. Callers must not judge a quote against
+        an earlier timestamp: a quote newer than that would look future-dated.
+        """
         quote = {**self.broker.latest_quote(symbol), "symbol": symbol}
-        bid, ask, _ = reference_prices(quote, _utc_now(), max_age_seconds=self.quote_max_age_seconds)
+        return reference_prices(quote, _utc_now(), max_age_seconds=self.quote_max_age_seconds)
+
+    def _quote(self, symbol):
+        bid, ask, _ = self.reference(symbol)
         return bid, ask
 
     def _prepare(self, db, plan, snapshot):

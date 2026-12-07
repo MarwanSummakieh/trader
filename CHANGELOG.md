@@ -19,6 +19,11 @@
   and keeps *needs reconciliation* for real disagreements (shares, cost,
   account, unknown orders). `/api/status` reports these as `on_hold` and
   `mismatch`; `entry_blocked` is unchanged.
+- **Fixed: fresh quotes judged as future-dated.** The plan builder checked
+  each quote's age against the time its cycle *began*. After a restart the
+  news and market-monitor fetches took long enough that a brand-new SPY quote
+  read as "-11s old" and the cycle blocked. Prices are now judged when they
+  arrive, the same way order limits already were.
 - The sleeve's account line shows sleeve equity against its allocation and
   the whole Alpaca account's equity, instead of "broker minus ledger equity",
   which only measured the money outside the sleeve.

@@ -25,7 +25,7 @@ def _env(name: str, default: str) -> str:
 # Deploy stamp — bump when cutting a release (shown at bot startup, in the
 # dashboard header, and in /api/status) so "which code is running?" is
 # always answerable at a glance.
-VERSION = "2026-12-07-sleeve-unblock"
+VERSION = "2026-12-07-quote-clock"
 
 # The NAS stock service pins monthly_rotation for the authorized Alpaca paper
 # trial. Existing local/crypto configurations retain their prior mode.
