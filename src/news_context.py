@@ -151,7 +151,9 @@ class NewsContextProvider:
                   "end":_iso(now),"sort":"desc","limit":50,"include_content":"false"}
         headers = {"APCA-API-KEY-ID":self.api_key,"APCA-API-SECRET-KEY":self.secret}
         articles,seen = [],set()
-        for _ in range(2):
+        # Newest first. Only the six-hour risk window has to be complete; a
+        # busy day with more headlines than the page budget is not an outage.
+        for _ in range(6):
             response = self.session.get(ALPACA_NEWS_URL,params=dict(params),headers=headers,
                                         timeout=12,allow_redirects=False)
             self._response(response)
@@ -168,12 +170,13 @@ class NewsContextProvider:
                     articles.append(item)
                     seen.add(item["id"])
             token = payload.get("next_page_token")
-            if not token:
+            covered = articles and now-_published(articles[-1]["published_at"],now) >= RISK_PAUSE
+            if not token or covered:
                 return articles
             if not isinstance(token,str) or len(token)>2000:
                 raise _FeedError("Invalid Alpaca pagination")
             params["page_token"] = token
-        raise _FeedError("Alpaca news window truncated after two pages")
+        raise _FeedError("Alpaca news risk window exceeds six pages")
 
     def _bbc(self,now):
         # None values explicitly remove these defaults even from an injected

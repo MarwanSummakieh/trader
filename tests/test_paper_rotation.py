@@ -199,14 +199,61 @@ def test_missing_quote_cannot_submit_partial_initial_allocation(system):
     assert not broker.posts
 
 
-@pytest.mark.parametrize("age", [91, -1])
+@pytest.mark.parametrize("age", [1000, -60])
 def test_stale_and_future_quotes_do_not_create_plan(system, age):
     _, broker, _, _, clock = system
     broker.quotes["QQQ"] = {"bid": 99.9, "ask": 100,
                              "timestamp": (clock.value - timedelta(seconds=age)).isoformat()}
-    with pytest.raises(ValueError, match="Fresh, valid broker quote"):
+    with pytest.raises(execution.ExecutionBlocked, match="No usable price for QQQ"):
         cycle(system)
     assert not broker.posts
+
+
+def test_thin_iex_book_uses_last_trade_instead_of_stalling_the_month(system):
+    """November 2026: DBC entered the ranking and its IEX quote never passed."""
+    _, broker, _, _, clock = system
+    complete_month(system)
+    clock.value = datetime(2026, 11, 2, 15, tzinfo=timezone.utc)
+    broker.quotes["DBC"] = {"bid": 0, "ask": 0, "timestamp": (clock.value - timedelta(hours=3)).isoformat(),
+                            "trade_price": 100.0, "trade_timestamp": (clock.value - timedelta(minutes=4)).isoformat()}
+    result = complete_month(system)
+    assert result["holdings"]["DBC"]["qty"] > 0
+    assert result["runtime"]["selection"]["price_sources"]["DBC"] == "trade"
+
+
+def test_stalled_month_is_replaced_at_rollover_when_no_order_is_live(system):
+    _, broker, _, news, clock = system
+    news.context["allow_buys"] = False
+    assert cycle(system)["state"] == "waiting_news"
+    clock.value = datetime(2026, 11, 2, 15, tzinfo=timezone.utc)
+    news.context["allow_buys"] = True
+    result = complete_month(system)
+    assert result["plan"]["decision_key"] == "rotation:6m:top3:2026-11"
+    assert {order["symbol"] for order in broker.posts} == {"SPY", "IEF", "DBC"}
+
+
+def test_blocked_prior_month_recovers_at_rollover(system):
+    _, broker, _, _, clock = system
+    broker.next_fill = (0, "rejected")
+    cycle(system)
+    assert cycle(system)["state"] == "blocked"
+    clock.value = datetime(2026, 11, 2, 15, tzinfo=timezone.utc)
+    assert complete_month(system)["plan"]["decision_key"] == "rotation:6m:top3:2026-11"
+
+
+def test_state_changes_are_journaled_across_quiet_cycles(system):
+    runtime, broker, _, _, clock = system
+    broker.quote_error = execution.ExecutionBlocked("No usable price for GLD: quote is empty or one-sided")
+    with pytest.raises(execution.ExecutionBlocked):
+        cycle(system)
+    runtime._publish({"state": "blocked", "error": str(broker.quote_error)}, clock.value)
+    broker.quote_error, broker.is_open = None, False
+    clock.value += timedelta(hours=8)
+    result = cycle(system)
+    result = cycle(system)
+    events = result["runtime"]["recent_events"]
+    assert [event["state"] for event in events] == ["blocked", "waiting_market"]
+    assert "GLD" in events[0]["error"]
 
 
 def test_unfinished_prior_month_cannot_be_silently_replaced(system):
@@ -281,16 +328,18 @@ def test_news_failure_still_recovers_unknown_submission(system):
     assert len(broker.posts) == 1
 
 
-def test_waiting_price_does_not_spam_ioc_orders(system):
+def test_price_jump_beyond_frozen_ceiling_replans_instead_of_stalling(system):
     _, broker, _, news, clock = system
     news.context["allow_buys"] = False
     cycle(system)
     news.context["allow_buys"] = True
     broker.quotes["GLD"] = {"bid": 109.9, "ask": 110, "timestamp": clock.value.isoformat()}
-    for _ in range(3):
-        result = cycle(system)
-        assert result["state"] == "waiting_price" and "ceiling" in result["error"]
-    assert not broker.posts
+    result = complete_month(system)
+    assert result["plan"]["decision_key"] == "rotation:6m:top3:2026-10:r2"
+    gold = [order for order in broker.posts if order["symbol"] == "GLD"]
+    assert len(gold) == 1 and gold[0]["qty"] == "30"
+    assert float(gold[0]["qty"]) * float(gold[0]["limit_price"]) <= 10000 / 3
+    assert result["strategy_cash"] >= 0 and len(broker.posts) == 3
 
 
 def test_all_cash_signal_can_complete_during_news_pause(system):

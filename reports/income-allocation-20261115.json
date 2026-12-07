@@ -1,0 +1,186 @@
+{
+  "created": "2026-11-15",
+  "cost_per_side": 0.001,
+  "blends": [
+    {
+      "blend": "income:cash",
+      "weights": {
+        "SGOV": 1.0
+      },
+      "start": "2020-06-01",
+      "end": "2026-11-13",
+      "cagr_pct": 3.0097875882540315,
+      "volatility_pct": 0.2332784009668029,
+      "max_drawdown_pct": -0.02994804649084637,
+      "worst_month_pct": -0.0030199941050579326,
+      "worst_12_months_pct": 0.03601245358753058,
+      "positive_months_pct": 97.40259740259741,
+      "months": 77,
+      "trailing_yield_pct": 3.6276850522737965
+    },
+    {
+      "blend": "income:steady",
+      "weights": {
+        "SGOV": 0.5,
+        "JPST": 0.2,
+        "JEPI": 0.15,
+        "SCHD": 0.15
+      },
+      "start": "2020-06-01",
+      "end": "2026-11-13",
+      "cagr_pct": 6.247023092108384,
+      "volatility_pct": 3.6739405755789134,
+      "max_drawdown_pct": -4.169471534312885,
+      "worst_month_pct": -1.9285293525003078,
+      "worst_12_months_pct": -1.4483240368970085,
+      "positive_months_pct": 71.42857142857143,
+      "months": 77,
+      "trailing_yield_pct": 4.261287212903734
+    },
+    {
+      "blend": "income:yield",
+      "weights": {
+        "SGOV": 0.3,
+        "JPST": 0.2,
+        "JEPI": 0.3,
+        "SCHD": 0.2
+      },
+      "start": "2020-06-01",
+      "end": "2026-11-13",
+      "cagr_pct": 8.109807747134234,
+      "volatility_pct": 5.900196154918531,
+      "max_drawdown_pct": -7.1353055985465375,
+      "worst_month_pct": -3.297721690514399,
+      "worst_12_months_pct": -2.7468616674989343,
+      "positive_months_pct": 66.23376623376623,
+      "months": 77,
+      "trailing_yield_pct": 4.862950620244212
+    },
+    {
+      "blend": "SPY 100%",
+      "weights": {
+        "SPY": 1.0
+      },
+      "start": "2016-01-04",
+      "end": "2026-11-13",
+      "cagr_pct": 14.768277583662748,
+      "volatility_pct": 17.716930622264684,
+      "max_drawdown_pct": -33.71727532114974,
+      "worst_month_pct": -12.487109111381422,
+      "worst_12_months_pct": -18.175360819731367,
+      "positive_months_pct": 70.0,
+      "months": 130,
+      "trailing_yield_pct": 1.0052096516407734
+    },
+    {
+      "blend": "BND 100%",
+      "weights": {
+        "BND": 1.0
+      },
+      "start": "2016-01-04",
+      "end": "2026-11-13",
+      "cagr_pct": 1.7456950512944713,
+      "volatility_pct": 5.410622841598808,
+      "max_drawdown_pct": -18.58214214975704,
+      "worst_month_pct": -4.183002086061549,
+      "worst_12_months_pct": -15.593920950847984,
+      "positive_months_pct": 56.15384615384615,
+      "months": 130,
+      "trailing_yield_pct": 4.185090847753783
+    },
+    {
+      "blend": "rotation holdings today (EEM/QQQ/SPY)",
+      "weights": {
+        "EEM": 0.3333333333333333,
+        "QQQ": 0.3333333333333333,
+        "SPY": 0.3333333333333333
+      },
+      "start": "2016-01-04",
+      "end": "2026-11-13",
+      "cagr_pct": 14.332760983911697,
+      "volatility_pct": 18.950181814878512,
+      "max_drawdown_pct": -30.806190877246976,
+      "worst_month_pct": -11.890016234746426,
+      "worst_12_months_pct": -24.542587576176945,
+      "positive_months_pct": 64.61538461538461,
+      "months": 130,
+      "trailing_yield_pct": 1.0961565907595938
+    }
+  ],
+  "proxy_stress": [
+    {
+      "blend": "income:cash (proxy)",
+      "weights": {
+        "BIL": 1.0
+      },
+      "start": "2016-01-04",
+      "end": "2026-11-13",
+      "cagr_pct": 2.167356984904578,
+      "volatility_pct": 0.2585776509712673,
+      "max_drawdown_pct": -0.20850077821216173,
+      "worst_month_pct": -0.043749414117300045,
+      "worst_12_months_pct": -0.10929652608357987,
+      "positive_months_pct": 79.23076923076923,
+      "months": 130
+    },
+    {
+      "blend": "income:steady (proxy)",
+      "weights": {
+        "BIL": 0.5,
+        "JPST": 0.2,
+        "DIVO": 0.15,
+        "SCHD": 0.15
+      },
+      "start": "2017-05-19",
+      "end": "2026-11-13",
+      "cagr_pct": 5.871540132293029,
+      "volatility_pct": 4.555116035725753,
+      "max_drawdown_pct": -10.29805760014183,
+      "worst_month_pct": -3.350072058223108,
+      "worst_12_months_pct": -1.44467962029603,
+      "positive_months_pct": 69.2982456140351,
+      "months": 114
+    },
+    {
+      "blend": "income:yield (proxy)",
+      "weights": {
+        "BIL": 0.3,
+        "JPST": 0.2,
+        "DIVO": 0.3,
+        "SCHD": 0.2
+      },
+      "start": "2017-05-19",
+      "end": "2026-11-13",
+      "cagr_pct": 7.971644304064629,
+      "volatility_pct": 7.501299015059095,
+      "max_drawdown_pct": -16.605917519047487,
+      "worst_month_pct": -5.347377960074318,
+      "worst_12_months_pct": -3.5618157426016372,
+      "positive_months_pct": 68.42105263157895,
+      "months": 114
+    }
+  ],
+  "symbols": {
+    "JEPI": {
+      "last_price": 57.959999084472656,
+      "trailing_yield_pct": 7.874396259648467,
+      "payments_last_12m": 12
+    },
+    "JPST": {
+      "last_price": 50.279998779296875,
+      "trailing_yield_pct": 4.140811556378313,
+      "payments_last_12m": 12
+    },
+    "SCHD": {
+      "last_price": 36.119998931884766,
+      "trailing_yield_pct": 2.9208195769593552,
+      "payments_last_12m": 4
+    },
+    "SGOV": {
+      "last_price": 100.55999755859375,
+      "trailing_yield_pct": 3.6276850522737965,
+      "payments_last_12m": 12
+    }
+  },
+  "data": "Yahoo Finance via yfinance; adjusted closes; already-observed history"
+}

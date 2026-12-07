@@ -25,7 +25,7 @@ def _env(name: str, default: str) -> str:
 # Deploy stamp — bump when cutting a release (shown at bot startup, in the
 # dashboard header, and in /api/status) so "which code is running?" is
 # always answerable at a glance.
-VERSION = "2026-10-12-paper-rotation"
+VERSION = "2026-12-07-forex-page"
 
 # The NAS stock service pins monthly_rotation for the authorized Alpaca paper
 # trial. Existing local/crypto configurations retain their prior mode.
@@ -40,6 +40,44 @@ ROTATION_TOP_N = int(_env("ROTATION_TOP_N", "3"))
 # POSITION_SIZE_PCT and stop-risk budgets below apply only to the legacy bot.
 ROTATION_POSITION_CAP = float(_env("ROTATION_POSITION_CAP", str(1 / 3)))
 ROTATION_POLL_SECONDS = int(_env("ROTATION_POLL_SECONDS", "30"))
+
+# STOCK_STRATEGY=income runs the same paper sleeve with fixed weights in
+# income ETFs instead of the momentum ranking (profiles in src/strategies.py:
+# "cash", "steady", "yield"; research in reports/income-allocation-20261115.md).
+# Switching strategy keeps the book: the next plan sells what the old rules
+# held and buys the new allocation.
+INCOME_PROFILE = _env("INCOME_PROFILE", "steady").lower()
+# Alpaca paper accounts pay no dividends, so the sleeve credits published
+# distributions itself. Set this to the tax a real account would have
+# withheld (0.15 or 0.30 for most non-US residents) to see net income.
+INCOME_WITHHOLDING_PCT = float(_env("INCOME_WITHHOLDING_PCT", "0"))
+
+# STOCK_STRATEGY=tactical is the aggressive sleeve: a leveraged Nasdaq-100
+# fund while the weekly trend is up, Treasury bills while it is down, and a
+# gold/commodity tilt during high, accelerating inflation. Expect drawdowns
+# of half the sleeve or more (reports/tactical-regimes-20261115.md).
+#   TACTICAL_LEVERAGE  2 (QLD) or 3 (TQQQ). 3x lost 91% in the 2000-2010
+#                      model even with the trend exit.
+#   TACTICAL_SHORT     1 buys the inverse fund when a falling trend comes
+#                      with volatility stress. Off by default: every shorting
+#                      rule tested earned less than holding bills.
+TACTICAL_LEVERAGE = int(_env("TACTICAL_LEVERAGE", "2"))
+TACTICAL_SHORT = _env("TACTICAL_SHORT", "0").lower() in ("1", "true", "yes")
+
+# Social pulse on the sleeve dashboard: what retail investors post about on
+# Reddit and StockTwits (src/social_pulse.py). Informational only: it places
+# no orders. StockTwits needs no account. Reddit needs the id and secret of
+# an app registered before 31 October 2026, when Reddit closed new public
+# API access (the rest ends in March 2027); without the two values below the
+# Reddit half reports "not configured" and the rest still works. Reddit asks
+# for a user agent naming the app and its owner's Reddit account.
+#   SOCIAL_PULSE=0 turns the whole reading off.
+SOCIAL_PULSE = _env("SOCIAL_PULSE", "1").lower() in ("1", "true", "yes")
+REDDIT_CLIENT_ID = _env("REDDIT_CLIENT_ID", "")
+REDDIT_CLIENT_SECRET = _env("REDDIT_CLIENT_SECRET", "")
+REDDIT_USER_AGENT = _env("REDDIT_USER_AGENT", "python:trader-social-pulse:1.0 (personal research)")
+SOCIAL_SUBREDDITS = tuple(name.strip() for name in
+                          _env("SOCIAL_SUBREDDITS", "wallstreetbets,stocks,investing,options").split(",") if name.strip())
 
 # --- Capital & Risk ---
 # Historical research below used the older simulator. Its entry-bar exit,
@@ -313,6 +351,16 @@ DB_PATH = _env("DB_PATH", "ledger.db")
 # under separate names so one process can serve / (stocks) and /crypto.
 CRYPTO_DB_PATH = _env("CRYPTO_DB_PATH", "ledger-crypto.db")
 CRYPTO_STARTING_CAPITAL = float(_env("CRYPTO_STARTING_CAPITAL", "1000"))
+
+# --- Forex week page (read by the dashboard server only) ---
+# The paper forex experiment runs on another machine and uploads its rendered
+# page to PUT /api/forex/page; the dashboard shows it at /forex. Uploads are
+# refused until FOREX_PUBLISH_TOKEN is set (same value as the publisher's
+# token file). The page is stored beside the stock ledger, so on the NAS it
+# lands in the data volume without any compose change.
+FOREX_PUBLISH_TOKEN = _env("FOREX_PUBLISH_TOKEN", "")
+FOREX_PAGE_PATH = _env("FOREX_PAGE_PATH", os.path.join(
+    os.path.dirname(DB_PATH) or "cache", "forex", "page.html"))
 
 # --- Broker execution ---
 # "paper"  = internal simulator (default): instant fills + slippage model.

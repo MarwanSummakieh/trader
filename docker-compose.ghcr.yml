@@ -11,11 +11,16 @@
 #   BROKER=alpaca
 #   ALPACA_API_KEY=...
 #   ALPACA_SECRET_KEY=...
-#   FOREX_PUBLISH_TOKEN=...      # optional: lets the forex-week machine upload its page to /forex
+#   FOREX_PUBLISH_TOKEN=...      # optional: accept the forex week page at /forex
 # (everything else has defaults in config.py)
 
 services:
-  # Stock instance — authorized Alpaca paper monthly ETF rotation, $10k sleeve.
+  # Stock instance — Alpaca paper ETF sleeve, $10k. STOCK_STRATEGY selects the
+  # rules; switching keeps the same book:
+  #   tactical          leveraged Nasdaq fund in an uptrend, T-bills in a
+  #                     downtrend, gold/commodities in inflation (high risk)
+  #   income            fixed-weight income ETFs (INCOME_PROFILE cash|steady|yield)
+  #   monthly_rotation  momentum ranking of nine ETFs
   # ENABLE_* pinned here so a stray .env value can't make BOTH instances
   # trade the same asset class against the same signals.
   bot:
@@ -29,7 +34,10 @@ services:
       - BROKER=alpaca
       - ALPACA_BASE_URL=https://paper-api.alpaca.markets
       - STARTING_CAPITAL=10000
-      - STOCK_STRATEGY=monthly_rotation
+      - STOCK_STRATEGY=tactical
+      - TACTICAL_LEVERAGE=2
+      - TACTICAL_SHORT=0
+      - INCOME_PROFILE=steady
       - ROTATION_DB_PATH=/app/data/rotation.db
       - ROTATION_SIGNAL_CACHE=/app/data/rotation-signals
       - ROTATION_LOOKBACK_MONTHS=6
@@ -70,7 +78,8 @@ services:
         max-size: "10m"
         max-file: "3"
 
-  # One dashboard for both instances: / = stocks, /crypto = crypto.
+  # One dashboard: / = stocks, /crypto = crypto, /forex = the forex week page
+  # uploaded by the experiment (needs FOREX_PUBLISH_TOKEN in .env).
   server:
     image: ghcr.io/marwansummakieh/trader:latest
     command: python server.py
@@ -82,7 +91,7 @@ services:
       - BROKER=alpaca
       - ALPACA_BASE_URL=https://paper-api.alpaca.markets
       - STARTING_CAPITAL=10000
-      - STOCK_STRATEGY=monthly_rotation
+      - STOCK_STRATEGY=tactical
       - ROTATION_DB_PATH=/app/data/rotation.db
     volumes:
       - trader_data:/app/data

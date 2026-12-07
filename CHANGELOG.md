@@ -1,5 +1,73 @@
 # Patch Notes
 
+## 2026-12-07 — Forex week on the dashboard, refreshed design
+
+- **Added `/forex`** to the dashboard. The paper forex experiment
+  (`experiments/forex_week`) runs on another machine and already uploaded its
+  page after every one-minute tick; the server had no endpoint to receive it
+  (`HTTP 405` in the experiment's `publish.log`). `PUT /api/forex/page` now
+  stores it beside the ledgers, `GET /api/forex/status` reports its age, and
+  the site frames it under a third "Forex" tab, restyled to match and
+  replaced without a flash when a new upload arrives.
+- Uploads need `FOREX_PUBLISH_TOKEN` in the server's `.env`, equal to the
+  publisher's token file. Without it every upload is refused. The uploaded
+  page is only ever served sandboxed (own origin, no network access), so the
+  token changes what `/forex` shows and nothing else.
+- **Dashboard redesign.** Same data and layout order, calmer look: flat dark
+  surface, one type family, sentence-case labels, five key-figure tiles in a
+  row, the market monitor as labelled rows instead of a paragraph, and a
+  header that wraps cleanly on phones. Collapsible panels and the selected
+  tab are remembered per browser.
+- `experiments/` is excluded from the Docker image.
+
+## 2026-12-02 — Social pulse
+
+- **Added a social pulse** to the market monitor: distinct authors per ticker
+  in new posts from four investing subreddits (official Reddit API) and the
+  message rate and Bullish/Bearish tags on StockTwits for each sleeve fund.
+  New accounts, promotion links and repeated text are filtered out and
+  counted. It is informational and places no orders.
+- Each completed day is appended to `social/daily.jsonl` beside the rotation
+  database. Mention velocity ("x normal") appears after seven logged days.
+- Reddit needs `REDDIT_CLIENT_ID` and `REDDIT_CLIENT_SECRET` of an app
+  registered before Reddit closed new API access on 31 October 2026;
+  StockTwits needs nothing. `SOCIAL_PULSE=0` turns the reading off.
+- No user name or post text is stored; authors are salted hashes.
+
+## 2026-11-15 — Income sleeve and the stalled November rebalance
+
+- **Fixed: November's rotation never traded.** DBC entered the ranking and
+  its IEX quote never passed the 90-second/2% check, so no plan was created
+  for ten sessions. Reference prices now accept a two-sided quote up to 15
+  minutes old and fall back to the last trade; errors name the defect.
+- **Fixed: a stalled month blocked every later month.** An unfinished plan
+  is superseded at rollover unless an order is still live at the broker.
+- **Fixed: frozen purchase ceilings.** A price move above a plan's ceiling
+  re-plans from current prices (`…:r2`) instead of waiting indefinitely.
+- Unfilled IOC attempts and broker rejections pause a symbol for one session
+  rather than requiring manual review.
+- News paging stops once the six-hour risk window is covered; a busy day is
+  no longer reported as a truncated feed.
+- **Added `STOCK_STRATEGY=income`**: fixed-weight income ETFs (`cash`,
+  `steady`, `yield` profiles) on the same paper book, with published
+  distributions credited as simulated income because Alpaca paper accounts
+  pay no dividends. Research in
+  [the income report](reports/income-allocation-20261115.md).
+- **Added a market monitor** for every sleeve strategy: weekly Nasdaq trend,
+  downturn stress (VIX above 3-month VIX in a falling trend), an inflation
+  regime from published CPI, and a 24-hour news pulse by topic from Federal
+  Reserve, BBC Business, MarketWatch, CNBC and Alpaca headlines. Headlines
+  are informational and place no orders.
+- **Added `STOCK_STRATEGY=tactical`**: leveraged Nasdaq-100 fund (2x or 3x)
+  in an uptrend, Treasury bills in a downtrend, a gold/commodity tilt during
+  inflation, decided weekly. Shorting through inverse funds is opt-in
+  (`TACTICAL_SHORT=1`) because every shorting rule tested earned less than
+  holding bills. Research in
+  [the regime report](reports/tactical-regimes-20261115.md).
+- Dashboard: strategy name, income credited, run-rate, and the recent error
+  journal (`rotation.db.events.jsonl`).
+- Runner logs one summary line per cycle; the heartbeat file keeps the detail.
+
 ## 2026-09-15 — Win-rate policy and execution recovery
 
 - Added `backtest.py --policy high-win-rate`: train-only Wilson win-rate

@@ -17,7 +17,7 @@ import pytz
 from fastapi import APIRouter
 
 import config
-from .strategies import ROTATION_UNIVERSE
+from .strategies import INCOME_UNIVERSE, ROTATION_UNIVERSE, TACTICAL_UNIVERSE
 
 ET = pytz.timezone("America/New_York")
 
@@ -62,12 +62,51 @@ def _public_news(value):
     return result
 
 
+def _public_tree(value, depth=0):
+    """Copy plain JSON data with bounded size; the heartbeat is written by another process."""
+    if isinstance(value, bool) or value is None:
+        return value
+    if isinstance(value, (int, float)):
+        return value if math.isfinite(value) else None
+    if isinstance(value, str):
+        return value[:300]
+    if depth >= 4:
+        return None
+    if isinstance(value, dict):
+        return {str(key)[:60]: _public_tree(item, depth + 1) for key, item in list(value.items())[:40]}
+    if isinstance(value, list):
+        return [_public_tree(item, depth + 1) for item in value[:40]]
+    return None
+
+
+def _public_income(value):
+    """Numbers and labels only; the heartbeat is written by another process."""
+    if not isinstance(value, dict):
+        return None
+    result = {}
+    for key in ("received_gross", "withheld", "received_net", "projected_annual", "projected_monthly",
+                "projected_yield_pct", "withholding_pct", "payments"):
+        if isinstance(value.get(key), (int, float)) and not isinstance(value.get(key), bool) and math.isfinite(value[key]):
+            result[key] = value[key]
+    for key in ("source", "error"):
+        if isinstance(value.get(key), str):
+            result[key] = value[key][:300]
+    rates = value.get("rates")
+    if isinstance(rates, dict):
+        result["rates"] = {
+            symbol: {key: row[key] for key in ("per_share_12m", "payments_12m", "last_ex_date", "last_rate")
+                     if isinstance(row.get(key), (int, float, str)) and not isinstance(row.get(key), bool)}
+            for symbol, row in list(rates.items())[:30] if isinstance(symbol, str) and isinstance(row, dict)}
+    return result
+
+
 def read_book(path):
     """Read one consistent SQLite snapshot; even an absent file stays absent."""
     path = Path(path).resolve()
     empty = {"available": False, "error": None, "holdings": {}, "orders": [],
              "trades": [], "plan": None, "cash": None, "capital": None,
-             "initial_capital": None, "realized_pnl": None, "account_id": None}
+             "initial_capital": None, "realized_pnl": None, "account_id": None,
+             "distributions": [], "income": 0.0}
     try:
         with sqlite3.connect(path.as_uri() + "?mode=ro", uri=True, timeout=2) as db:
             db.row_factory = sqlite3.Row
@@ -78,6 +117,11 @@ def read_book(path):
             holdings = {row["symbol"]: {"qty": _number(row["qty"]),
                         "avg_entry_price": _number(row["avg_entry_price"])}
                         for row in db.execute("SELECT * FROM holdings WHERE qty > 0.00000001")}
+            try:
+                distributions = [dict(row) for row in db.execute(
+                    "SELECT symbol, ex_date, qty, rate, gross, withheld, source FROM distributions ORDER BY ex_date, symbol")]
+            except sqlite3.OperationalError:
+                distributions = []  # a book written before the income release
             plan_row = db.execute("SELECT * FROM plans ORDER BY rowid DESC LIMIT 1").fetchone()
             plan = dict(plan_row) if plan_row else None
             if plan:
@@ -132,10 +176,17 @@ def read_book(path):
                 raise ValueError("Holdings cost or quantity differs from confirmed fills")
             persisted["entry_time"] = held["entry_time"]
         realized = sum(trade["pnl"] for trade in trades)
+        income = 0.0
+        for row in distributions:
+            gross, withheld = _number(row["gross"]), _number(row["withheld"])
+            if gross < 0 or not 0 <= withheld <= gross:
+                raise ValueError("Invalid distribution accounting")
+            income += gross - withheld
+        cash += income
         return {"available": True, "error": None, "holdings": holdings, "orders": orders,
                 "trades": trades, "plan": plan, "cash": cash, "initial_capital": initial,
-                "capital": initial + realized, "realized_pnl": realized,
-                "account_id": meta.get("account_id")}
+                "capital": initial + realized + income, "realized_pnl": realized,
+                "account_id": meta.get("account_id"), "distributions": distributions, "income": income}
     except (sqlite3.Error, ValueError, TypeError, KeyError, OSError, OverflowError):
         empty["error"] = "Rotation execution book is absent, unreadable, or inconsistent"
         return empty
@@ -201,6 +252,11 @@ class RotationDashboard:
                 raise ValueError("Invalid heartbeat")
             # Only public operational fields can reach the browser.
             result = {key: value[key] for key in ("paper_execution_mode", "state", "error", "month", "selection") if key in value}
+            result["income"] = _public_income(value.get("income"))
+            result["market"] = _public_tree(value.get("market")) if isinstance(value.get("market"), dict) else None
+            result["recent_events"] = [
+                {key: str(row[key])[:300] if row.get(key) is not None else None for key in ("at", "state", "error")}
+                for row in (value.get("recent_events") or [])[-12:] if isinstance(row, dict)]
             result["observed_at"] = value.get("observed_at_utc", value.get("observed_at"))
             result["observed_at_utc"] = result["observed_at"]
             if isinstance(value.get("config"), dict):
@@ -208,7 +264,8 @@ class RotationDashboard:
                                     ("lookback_months", "top_n", "position_cap_pct", "starting_capital", "allocation_capital", "start_date")}
             if isinstance(value.get("profile"), dict):
                 result["profile"] = {key: val for key, val in value["profile"].items() if key in
-                                     ("months", "top_n", "position_cap", "capital")}
+                                     ("months", "top_n", "position_cap", "capital", "strategy", "income_profile",
+                                      "tactical_leverage", "tactical_short")}
             if isinstance(value.get("news"), dict):
                 result["news"] = _public_news(value["news"])
             return result
@@ -226,11 +283,13 @@ class RotationDashboard:
             issue("broker_unavailable", snapshot["error"])
         positions = {p["symbol"]: p for p in snapshot["positions"]}
         owned = book["holdings"]
+        universe = {"income": INCOME_UNIVERSE, "tactical": TACTICAL_UNIVERSE}.get(
+            (runtime.get("profile") or {}).get("strategy"), ROTATION_UNIVERSE)
         matched, equity = set(), None
         if snapshot["available"] and book["available"]:
             if book["account_id"] and snapshot.get("account_id") != book["account_id"]:
                 issue("account_identity_mismatch", "Execution book belongs to another paper account")
-            for symbol in set(owned) | (set(positions) & set(ROTATION_UNIVERSE)):
+            for symbol in set(owned) | (set(positions) & set(universe)):
                 held, actual = owned.get(symbol), positions.get(symbol)
                 expected, quantity = held["qty"] if held else 0, actual["qty"] if actual else 0
                 if not math.isclose(expected, quantity, abs_tol=1e-7, rel_tol=0) or (actual and actual["side"] != "long"):
@@ -288,6 +347,13 @@ class RotationDashboard:
         except (ValueError, TypeError):
             observed = None
         clock = snapshot.get("clock") or {}
+        profile = runtime.get("profile") or {}
+        strategy = profile.get("strategy") or "monthly_rotation"
+        name = {"income": f"Income ETFs ({profile.get('income_profile', 'steady')})",
+                "tactical": f"Tactical {profile.get('tactical_leverage', 2)}x Nasdaq"
+                            + (" with shorting" if profile.get("tactical_short") else "")}.get(strategy, "Monthly ETF rotation")
+        income = {**(runtime.get("income") or {}), "received_net": book["income"],
+                  "payments": len(book["distributions"]), "history": book["distributions"][-12:]}
         return {"version": config.VERSION, "time": datetime.now(ET).strftime("%H:%M:%S"), "timezone": "ET",
                 "market_open": bool(clock.get("is_open")), "capital": book["capital"],
                 "starting_capital": book["initial_capital"] or self.starting_capital,
@@ -299,10 +365,11 @@ class RotationDashboard:
                 "pending_entry_count": len(pending), "entry_recovery_pending": bool(pending),
                 "max_positions": getattr(config, "ROTATION_TOP_N", 3),
                 "last_scan_time": observed.strftime("%H:%M") if observed else None,
-                "strategy": "monthly_rotation", "strategy_cash": book["cash"], "strategy_equity": equity,
-                "strategy_realized_pnl": book["realized_pnl"],
+                "strategy": strategy, "sleeve": True, "strategy_cash": book["cash"], "strategy_equity": equity,
+                "strategy_realized_pnl": book["realized_pnl"], "strategy_income": income,
+                "market": runtime.get("market"),
                 "strategy_unrealized_pnl": equity - book["capital"] if equity is not None else None,
-                "strategy_details": {"name": "Monthly ETF rotation", "book_available": book["available"],
+                "strategy_details": {"name": name, "book_available": book["available"],
                                      "plan": book["plan"], "runtime": runtime,
                                      "fee_source": "estimated_regulatory", "performance_source": "confirmed_broker_fills"}}
 

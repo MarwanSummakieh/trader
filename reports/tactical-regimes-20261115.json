@@ -1,0 +1,239 @@
+{
+  "created": "2026-11-15",
+  "cost_per_side": 0.001,
+  "period": [
+    "2010-03-01",
+    "2026-11-13"
+  ],
+  "variants": [
+    {
+      "variant": "QLD / short=none / inflation=off",
+      "cagr_pct": 19.1936859933032,
+      "volatility_pct": 33.29384651351571,
+      "max_drawdown_pct": -54.746941735713015,
+      "worst_year_pct": -46.54520280529049,
+      "final_multiple": 18.780445922958076,
+      "first_half_cagr_pct": 15.71310112502644,
+      "second_half_cagr_pct": 22.783458134105338,
+      "switches_per_year": 2.6940255695787574
+    },
+    {
+      "variant": "QLD / short=none / inflation=on",
+      "cagr_pct": 21.103748363088194,
+      "volatility_pct": 31.294909820815285,
+      "max_drawdown_pct": -51.45920378241007,
+      "worst_year_pct": -28.65630552683508,
+      "final_multiple": 24.492512845183075,
+      "first_half_cagr_pct": 19.79410760025373,
+      "second_half_cagr_pct": 22.444622136167958,
+      "switches_per_year": 3.3525651532535647
+    },
+    {
+      "variant": "QLD / short=trend / inflation=off",
+      "cagr_pct": 11.241879474675475,
+      "volatility_pct": 35.508878375930465,
+      "max_drawdown_pct": -69.33162261227075,
+      "worst_year_pct": -62.268182367894866,
+      "final_multiple": 5.927188690256195,
+      "first_half_cagr_pct": 6.09647643769855,
+      "second_half_cagr_pct": 16.62371541487129,
+      "switches_per_year": 2.6940255695787574
+    },
+    {
+      "variant": "QLD / short=trend / inflation=on",
+      "cagr_pct": 13.024515242317335,
+      "volatility_pct": 33.64249117855152,
+      "max_drawdown_pct": -60.27507637967818,
+      "worst_year_pct": -49.641053556770096,
+      "final_multiple": 7.729941329798734,
+      "first_half_cagr_pct": 9.838320733040874,
+      "second_half_cagr_pct": 16.301877981748937,
+      "switches_per_year": 3.3525651532535647
+    },
+    {
+      "variant": "QLD / short=stress / inflation=off",
+      "cagr_pct": 13.916313867906084,
+      "volatility_pct": 34.15731630807405,
+      "max_drawdown_pct": -61.309702064364046,
+      "worst_year_pct": -54.29740864200364,
+      "final_multiple": 8.814348076829587,
+      "first_half_cagr_pct": 11.73041922758773,
+      "second_half_cagr_pct": 16.14952007496939,
+      "switches_per_year": 3.7117685625307324
+    },
+    {
+      "variant": "QLD / short=stress / inflation=on",
+      "cagr_pct": 15.741807077638082,
+      "volatility_pct": 32.212495488649694,
+      "max_drawdown_pct": -60.2750763796782,
+      "worst_year_pct": -39.00282321528464,
+      "final_multiple": 11.495229366718881,
+      "first_half_cagr_pct": 15.670963210200139,
+      "second_half_cagr_pct": 15.828991241992751,
+      "switches_per_year": 4.37030814620554
+    },
+    {
+      "variant": "TQQQ / short=none / inflation=off",
+      "cagr_pct": 24.39743945028883,
+      "volatility_pct": 49.49511861915747,
+      "max_drawdown_pct": -70.32850281505777,
+      "worst_year_pct": -62.26353212503979,
+      "final_multiple": 38.34378750575432,
+      "first_half_cagr_pct": 21.304641951647874,
+      "second_half_cagr_pct": 27.581717865314847,
+      "switches_per_year": 2.6940255695787574
+    },
+    {
+      "variant": "TQQQ / short=none / inflation=on",
+      "cagr_pct": 28.208743316458662,
+      "volatility_pct": 46.323463895680774,
+      "max_drawdown_pct": -68.52784652635917,
+      "worst_year_pct": -38.74788276817921,
+      "final_multiple": 63.47696167233569,
+      "first_half_cagr_pct": 28.568662224694762,
+      "second_half_cagr_pct": 27.882665302105238,
+      "switches_per_year": 3.3525651532535647
+    },
+    {
+      "variant": "TQQQ / short=trend / inflation=off",
+      "cagr_pct": -3.480985791769231,
+      "volatility_pct": 61.50105923752955,
+      "max_drawdown_pct": -93.36737940203807,
+      "worst_year_pct": -87.73771648462467,
+      "final_multiple": 0.5533236550420236,
+      "first_half_cagr_pct": -8.435546222686252,
+      "second_half_cagr_pct": 1.7135698346484984,
+      "switches_per_year": 2.6940255695787574
+    },
+    {
+      "variant": "TQQQ / short=trend / inflation=on",
+      "cagr_pct": -0.5238245058431179,
+      "volatility_pct": 58.980431241092134,
+      "max_drawdown_pct": -89.23423210230744,
+      "worst_year_pct": -80.0964194661161,
+      "final_multiple": 0.9160103038393944,
+      "first_half_cagr_pct": -2.95244155473805,
+      "second_half_cagr_pct": 1.9534979265468877,
+      "switches_per_year": 3.3525651532535647
+    },
+    {
+      "variant": "TQQQ / short=stress / inflation=off",
+      "cagr_pct": 6.830413526730883,
+      "volatility_pct": 54.33944489001416,
+      "max_drawdown_pct": -84.34637868823307,
+      "worst_year_pct": -77.79482687901063,
+      "final_multiple": 3.0151511184005897,
+      "first_half_cagr_pct": 8.080987909395976,
+      "second_half_cagr_pct": 5.606788843839272,
+      "switches_per_year": 3.7117685625307324
+    },
+    {
+      "variant": "TQQQ / short=stress / inflation=on",
+      "cagr_pct": 10.103496717978299,
+      "volatility_pct": 51.46859911269643,
+      "max_drawdown_pct": -84.34637868823307,
+      "worst_year_pct": -63.957573568717244,
+      "final_multiple": 4.991490002136392,
+      "first_half_cagr_pct": 14.553143258716617,
+      "second_half_cagr_pct": 5.855900495116573,
+      "switches_per_year": 4.37030814620554
+    },
+    {
+      "variant": "buy and hold QQQ",
+      "cagr_pct": 18.587139936666276,
+      "volatility_pct": 20.731472367047665,
+      "max_drawdown_pct": -35.118713685879854,
+      "worst_year_pct": -32.577003336246214,
+      "final_multiple": 17.246319139247984,
+      "first_half_cagr_pct": 18.816613750701784,
+      "second_half_cagr_pct": 18.378967053454943,
+      "switches_per_year": 0.0
+    },
+    {
+      "variant": "buy and hold QLD",
+      "cagr_pct": 30.827920413382405,
+      "volatility_pct": 41.346855434373296,
+      "max_drawdown_pct": -63.68448067332342,
+      "worst_year_pct": -60.52240938892304,
+      "final_multiple": 88.98579086068854,
+      "first_half_cagr_pct": 35.231377020800835,
+      "second_half_cagr_pct": 26.620443729431862,
+      "switches_per_year": 0.0
+    },
+    {
+      "variant": "buy and hold TQQQ",
+      "cagr_pct": 39.143128671941454,
+      "volatility_pct": 61.365223134738635,
+      "max_drawdown_pct": -81.65985090365578,
+      "worst_year_pct": -79.09001017312053,
+      "final_multiple": 249.07600668428677,
+      "first_half_cagr_pct": 50.86324331817642,
+      "second_half_cagr_pct": 28.42270674241798,
+      "switches_per_year": 0.0
+    }
+  ],
+  "stress_2000_2010": [
+    {
+      "variant": "synthetic 2x / short=none",
+      "cagr_pct": -1.2350378048054944,
+      "volatility_pct": 36.97369262383461,
+      "max_drawdown_pct": -76.61926792057857,
+      "worst_year_pct": -25.817359482748735,
+      "final_multiple": 0.88150281159338
+    },
+    {
+      "variant": "synthetic 2x / short=trend",
+      "cagr_pct": -0.2875377034977311,
+      "volatility_pct": 47.00478985280541,
+      "max_drawdown_pct": -74.79203024854294,
+      "worst_year_pct": -31.407082193529824,
+      "final_multiple": 0.9711980660297685
+    },
+    {
+      "variant": "synthetic 3x / short=none",
+      "cagr_pct": -7.456026726608211,
+      "volatility_pct": 55.46147434631949,
+      "max_drawdown_pct": -90.9651216665621,
+      "worst_year_pct": -37.154810154861536,
+      "final_multiple": 0.4554703648354653
+    },
+    {
+      "variant": "synthetic 3x / short=trend",
+      "cagr_pct": -26.535585624150137,
+      "volatility_pct": 103.24186680472111,
+      "max_drawdown_pct": -98.7455503459095,
+      "worst_year_pct": -54.04838986543271,
+      "final_multiple": 0.04373077537611866
+    },
+    {
+      "variant": "buy and hold QQQ",
+      "cagr_pct": -6.527868410552829,
+      "volatility_pct": 34.41472557313061,
+      "max_drawdown_pct": -82.96391253240688,
+      "worst_year_pct": -41.72714586573591,
+      "final_multiple": 0.5040189507758132
+    },
+    {
+      "variant": "buy and hold synthetic 2x",
+      "cagr_pct": -25.0701612281512,
+      "volatility_pct": 68.83215537155041,
+      "max_drawdown_pct": -98.78476044617946,
+      "worst_year_pct": -71.73978862159152,
+      "final_multiple": 0.0534373439873979
+    },
+    {
+      "variant": "buy and hold synthetic 3x",
+      "cagr_pct": -46.186876126258746,
+      "volatility_pct": 103.24965200509793,
+      "max_drawdown_pct": -99.97595836477421,
+      "worst_year_pct": -88.67947636558871,
+      "final_multiple": 0.0018566373999311806
+    }
+  ],
+  "time_in_state_pct": {
+    "trend_up": 83.94495412844036,
+    "trend_down_with_stress": 3.325688073394496,
+    "inflation": 18.577981651376145
+  },
+  "data": "Yahoo Finance adjusted closes; FRED CPIAUCSL; already-observed history"
+}

@@ -21,6 +21,9 @@ def srv(tmp_path, monkeypatch):
     monkeypatch.setenv("STARTING_CAPITAL", "10000")
     monkeypatch.setenv("CRYPTO_STARTING_CAPITAL", "1000")
     monkeypatch.setenv("BROKER", "paper")
+    monkeypatch.setenv("STOCK_STRATEGY", "legacy")
+    monkeypatch.setenv("FOREX_PUBLISH_TOKEN", "")
+    monkeypatch.delenv("FOREX_PAGE_PATH", raising=False)
     importlib.reload(config)
     sys.modules.pop("server", None)
     server = importlib.import_module("server")
@@ -94,11 +97,25 @@ def test_pending_entry_recovery_is_visible_only_in_its_instance(srv):
 
 def test_crypto_page_serves_the_spa(srv):
     server, client = srv
-    for path in ("/", "/crypto"):
+    for path in ("/", "/crypto", "/forex"):
         r = client.get(path)
         assert r.status_code == 200
         assert "text/html" in r.headers["content-type"]
         assert 'id="nav-crypto"' in r.text   # instance switcher present
+        assert 'id="nav-forex"' in r.text
+
+
+def test_forex_page_is_wired_beside_the_ledgers_and_closed_by_default(srv, tmp_path):
+    server, client = srv
+    # Stored next to the stock ledger, so the NAS data volume keeps it.
+    assert config.FOREX_PAGE_PATH == str(tmp_path / "forex" / "page.html")
+    assert client.get("/api/forex/status").json()["available"] is False
+    # No token configured: nobody can write to the public site.
+    r = client.put("/api/forex/page", content=b"<!doctype html>", headers={"Authorization": "Bearer "})
+    assert r.status_code == 503
+    assert not (tmp_path / "forex").exists()
+    # The ledgers' own routes are untouched by the extra router.
+    assert client.get("/api/status").json()["starting_capital"] == 10000
 
 
 def _alpaca(srv, monkeypatch, positions, *, available=True, orders=None):

@@ -16,6 +16,62 @@ import pandas as pd
 
 ROTATION_UNIVERSE = ("SPY", "QQQ", "IWM", "EFA", "EEM", "TLT", "IEF", "GLD", "DBC")
 
+# Fixed-weight income sleeves (researched 2026-11-15, see
+# reports/income-allocation-20261115.md). Weights are held, not forecast:
+#   SGOV  0-3 month US Treasury bills   - the stable core, pays monthly
+#   JPST  ultra-short investment-grade  - slightly above bills, pays monthly
+#   JEPI  covered-call equity income    - highest payout, carries stock risk
+#   SCHD  dividend-growth equities      - quarterly, carries stock risk
+# "steady" keeps 70% in bill-like funds so a stock bear market moves the
+# sleeve by single digits; "cash" removes stock risk; "yield" trades more
+# drawdown for more income.
+INCOME_PROFILES = {
+    "cash": {"SGOV": 1.0},
+    "steady": {"SGOV": 0.50, "JPST": 0.20, "JEPI": 0.15, "SCHD": 0.15},
+    "yield": {"SGOV": 0.30, "JPST": 0.20, "JEPI": 0.30, "SCHD": 0.20},
+}
+INCOME_UNIVERSE = ("SGOV", "JPST", "JEPI", "SCHD")
+# Aggressive regime sleeve (researched 2026-11-15, see
+# reports/tactical-regimes-20261115.md). Leverage -> (long fund, inverse fund):
+# QLD/TQQQ are 2x/3x daily Nasdaq-100, PSQ/SQQQ are -1x/-3x.
+TACTICAL_FUNDS = {2: ("QLD", "PSQ"), 3: ("TQQQ", "SQQQ")}
+TACTICAL_UNIVERSE = ("QLD", "TQQQ", "PSQ", "SQQQ", "SGOV", "GLD", "DBC")
+# Every symbol any sleeve strategy may own. A book that switches strategy
+# still has to price and sell what the previous strategy bought.
+SLEEVE_SYMBOLS = tuple(dict.fromkeys(ROTATION_UNIVERSE + INCOME_UNIVERSE + TACTICAL_UNIVERSE))
+
+
+def tactical_target_weights(*, trend_up: bool, stress: bool, inflation: bool,
+                            leverage: int = 2, allow_short: bool = False) -> dict[str, float]:
+    """Map the weekly market regime to an allocation.
+
+    Rising trend: the leveraged Nasdaq-100 fund, halved in favour of gold and
+    commodities while inflation is high and accelerating. Falling trend:
+    Treasury bills. The inverse fund is used only when ``allow_short`` is set
+    and the falling trend comes with volatility stress; in testing every
+    shorting rule earned less than simply holding bills.
+    """
+    try:
+        long_fund, inverse_fund = TACTICAL_FUNDS[leverage]
+    except KeyError:
+        raise ValueError("Tactical leverage must be 2 or 3") from None
+    if trend_up:
+        return {long_fund: 0.5, "GLD": 0.25, "DBC": 0.25} if inflation else {long_fund: 1.0}
+    if allow_short and stress:
+        return {inverse_fund: 1.0}
+    return {"SGOV": 1.0}
+
+
+def income_target_weights(profile: str) -> dict[str, float]:
+    """Return a copy of a named fixed-weight income allocation."""
+    try:
+        weights = dict(INCOME_PROFILES[profile])
+    except KeyError:
+        raise ValueError(f"Unknown income profile {profile!r}; choose one of {sorted(INCOME_PROFILES)}") from None
+    if abs(sum(weights.values()) - 1.0) > 1e-9 or any(w <= 0 for w in weights.values()):
+        raise ValueError("Income profile weights must be positive and sum to one")
+    return weights
+
 
 @dataclass(frozen=True)
 class RotationDecision:

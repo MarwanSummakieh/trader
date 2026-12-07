@@ -377,7 +377,7 @@ def test_purchase_price_never_increases_above_immutable_reference(setup):
 
 
 @pytest.mark.parametrize("quote", [
-    {"bid": 99, "ask": 100, "timestamp": (datetime.now(timezone.utc) - timedelta(minutes=3)).isoformat()},
+    {"bid": 99, "ask": 100, "timestamp": (datetime.now(timezone.utc) - timedelta(minutes=20)).isoformat()},
     {"bid": 99, "ask": 100, "timestamp": (datetime.now(timezone.utc) + timedelta(minutes=3)).isoformat()},
     {"bid": 100, "ask": 99, "timestamp": now()},
     {"bid": 90, "ask": 100, "timestamp": now()},
@@ -487,3 +487,103 @@ def test_adapter_does_not_follow_redirect_or_log_credentials():
     assert code == 302
     assert session.observed[1] == PAPER_URL + "/v2/account"
     assert session.observed[2]["allow_redirects"] is False
+
+
+def test_unfilled_ioc_attempts_are_throttled_then_resume(setup, monkeypatch):
+    import src.rotation_execution as execution
+    broker, executor = setup
+    clock = [datetime.now(timezone.utc)]
+    monkeypatch.setattr(execution, "_utc_now", lambda: clock[0])
+    monkeypatch.setattr("tests.test_rotation_execution.now", lambda: clock[0].isoformat())
+    broker.next_fill = (0, "canceled")
+    result = executor.step(plan())
+    for _ in range(25):
+        broker.next_fill = (0, "canceled")
+        result = executor.step()
+    assert result["state"] == "waiting_retry" and len(broker.posts) == 20
+    clock[0] += timedelta(hours=21)
+    broker.next_fill = None
+    executor.step()
+    assert len(broker.posts) == 21 and executor.step()["state"] == "complete"
+
+
+def test_rejection_pauses_one_session_instead_of_forever(setup, monkeypatch):
+    import src.rotation_execution as execution
+    broker, executor = setup
+    clock = [datetime.now(timezone.utc)]
+    monkeypatch.setattr(execution, "_utc_now", lambda: clock[0])
+    monkeypatch.setattr("tests.test_rotation_execution.now", lambda: clock[0].isoformat())
+    broker.next_fill = (0, "rejected")
+    executor.step(plan())
+    assert executor.step()["state"] == "blocked" and len(broker.posts) == 1
+    clock[0] += timedelta(hours=21)
+    executor.step()
+    assert len(broker.posts) == 2 and executor.step()["state"] == "complete"
+
+
+def test_unfinished_plan_is_superseded_only_when_no_order_is_live(setup):
+    broker, executor = setup
+    broker.next_fill = (0, "new")
+    executor.step(plan("2026-10"))
+    blocked = executor.step(plan("2026-11", targets={"SPY": 5}))
+    assert blocked["state"] == "blocked" and "unresolved order" in blocked["error"]
+    broker.orders[broker.posts[0]["client_order_id"]]["status"] = "canceled"
+    executor.step(plan("2026-11", targets={"SPY": 5}))
+    result = executor.step()
+    assert result["state"] == "complete" and result["plan"]["decision_key"] == "2026-11"
+    with sqlite3.connect(executor.db_path) as db:
+        assert dict(db.execute("SELECT decision_key, state FROM plans")) == {"2026-10": "superseded", "2026-11": "complete"}
+
+
+@pytest.mark.parametrize("quote,expected", [
+    ({"bid": 99.9, "ask": 100, "age": 300}, (99.9, 100, "quote")),
+    ({"bid": 99.9, "ask": 100, "age": -3}, (99.9, 100, "quote")),
+    ({"bid": 0, "ask": 0, "age": 5, "trade_price": 100.2, "trade_age": 240}, (100.2, 100.2, "trade")),
+    ({"bid": 95, "ask": 100, "age": 5, "trade_price": 98, "trade_age": 30}, (98, 98, "trade")),
+    ({"bid": None, "ask": None, "age": 5, "trade_price": 98, "trade_age": 30}, (98, 98, "trade")),
+])
+def test_reference_price_prefers_quote_then_last_trade(quote, expected):
+    from src.rotation_execution import reference_prices
+    moment = datetime(2026, 11, 2, 15, tzinfo=timezone.utc)
+    value = {"symbol": "DBC", "bid": quote["bid"], "ask": quote["ask"],
+             "timestamp": (moment - timedelta(seconds=quote["age"])).isoformat()}
+    if "trade_price" in quote:
+        value.update(trade_price=quote["trade_price"],
+                     trade_timestamp=(moment - timedelta(seconds=quote["trade_age"])).isoformat())
+    assert reference_prices(value, moment) == expected
+
+
+def test_reference_price_failure_names_every_defect():
+    from src.rotation_execution import reference_prices
+    moment = datetime(2026, 11, 2, 15, tzinfo=timezone.utc)
+    stale = (moment - timedelta(hours=2)).isoformat()
+    with pytest.raises(ExecutionBlocked) as failure:
+        reference_prices({"symbol": "DBC", "bid": 33.1, "ask": 34.4, "timestamp": moment.isoformat(),
+                          "trade_price": 33.6, "trade_timestamp": stale}, moment)
+    assert "DBC" in str(failure.value) and "spread 3.8%" in str(failure.value) and "7200s old" in str(failure.value)
+
+
+def test_adapter_reads_snapshot_and_falls_back_to_latest_quote():
+    class Session:
+        headers = {}
+        def __init__(self, responses):
+            self.responses, self.urls = responses, []
+        def request(self, method, url, **kwargs):
+            self.urls.append(url)
+            code, payload = self.responses[url.rsplit("/", 1)[-1]]
+            class Response:
+                status_code = code
+                def json(self):
+                    return payload
+            return Response()
+    snapshot = {"latestQuote": {"bp": 0, "ap": 0, "t": "2026-11-02T15:00:00Z"},
+                "latestTrade": {"p": 33.6, "t": "2026-11-02T14:58:00.123456789Z"}}
+    session = Session({"snapshot": (200, snapshot)})
+    quote = PaperAlpacaREST("key", "secret", session=session).latest_quote("DBC")
+    assert quote["trade_price"] == 33.6 and quote["bid"] == 0 and len(session.urls) == 1
+    session = Session({"snapshot": (404, None), "latest": (200, {"quote": {"bp": 33.5, "ap": 33.6, "t": "2026-11-02T15:00:00Z"}})})
+    quote = PaperAlpacaREST("key", "secret", session=session).latest_quote("DBC")
+    assert (quote["bid"], quote["ask"]) == (33.5, 33.6) and len(session.urls) == 2
+    session = Session({"snapshot": (500, None), "latest": (403, None)})
+    with pytest.raises(ExecutionBlocked, match="snapshot HTTP 500, quote HTTP 403"):
+        PaperAlpacaREST("key", "secret", session=session).latest_quote("DBC")

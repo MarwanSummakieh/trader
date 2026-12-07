@@ -108,7 +108,7 @@ def main():
         return
 
     # ── Continuous mode ────────────────────────────────────────────────────
-    if config.ENABLE_STOCKS and config.STOCK_STRATEGY == "monthly_rotation":
+    if config.ENABLE_STOCKS and config.STOCK_STRATEGY in ("monthly_rotation", "income", "tactical"):
         from paper_rotation import main as rotation_main
         raise SystemExit(rotation_main(["run"]))
     if config.ENABLE_STOCKS and config.STOCK_STRATEGY != "legacy":

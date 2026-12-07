@@ -51,6 +51,58 @@ picking up a new commit requires a genuine rebuild (not just "recreate").
 If the version is old after updating, the deploy didn't take — the image is
 stale (rebuild / re-pull) rather than the code.
 
+## Updating to the 2026-11-15 release
+
+The installed Compose file on the NAS pins its own environment, so pulling
+the new image alone keeps the stock bot on monthly rotation (with the
+November stall fixed and the market monitor added). To change strategy:
+
+1. Pull `ghcr.io/marwansummakieh/trader:latest` after the GitHub workflow
+   for this release has finished.
+2. In `/volume1/docker/trader/docker-compose.yaml`, under the `bot` service,
+   replace `STOCK_STRATEGY=monthly_rotation` with one of:
+   - `STOCK_STRATEGY=tactical` (aggressive; optional `TACTICAL_LEVERAGE=2`
+     or `3`, `TACTICAL_SHORT=0` or `1`)
+   - `STOCK_STRATEGY=income` (optional `INCOME_PROFILE=steady`)
+
+   The `server` service needs no change; it reads the active strategy from
+   the runner's heartbeat.
+3. Recreate `bot` and `server`. Keep the `trader_trader_data` volume.
+
+The bot container needs outbound HTTPS to Yahoo Finance, `fred.stlouisfed.org`
+and the news feeds listed in the README, in addition to Alpaca. The social
+pulse adds `api.stocktwits.com`, `www.reddit.com` and `oauth.reddit.com`.
+
+For the Reddit half of the social pulse, add `REDDIT_CLIENT_ID`,
+`REDDIT_CLIENT_SECRET` and `REDDIT_USER_AGENT` to the NAS `.env` (see the
+README). They only work for a Reddit app registered before 31 October 2026;
+without them the dashboard shows StockTwits only.
+Its history is kept in `/app/data/social` on the same volume.
+
+The dashboard header should show the current `config.VERSION`. During the next
+regular session the bot sells the rotation holdings and buys the new
+allocation, one order per 30-second cycle; the plan key becomes
+`tactical:2x:<ISO week>` or `income:steady:<month>`. The former profile is kept as
+`rotation.db.profile.json.<timestamp>.bak`. Setting `STOCK_STRATEGY` back
+reverses the switch the same way.
+
+## Forex week page (2026-12-07 release)
+
+The forex experiment runs on the Windows PC and uploads its page to the
+dashboard, which shows it at `/forex`. One-time setup on the NAS:
+
+1. Add `FOREX_PUBLISH_TOKEN=<value>` to the NAS `.env`, using the exact
+   contents of `%USERPROFILE%\.fx_week_publish_token` on the PC. The `server`
+   service already reads `.env`; no Compose change is needed.
+2. Pull the new image and recreate `server`.
+
+The next tick on the PC uploads the page (`experiments/forex_week/publish.log`
+records refusals: `401` means the two token values differ, `503` means the
+server has no token). The page is stored in `/app/data/forex/page.html` on
+the `trader_data` volume and survives restarts. `GET /api/forex/status` shows
+when the last upload arrived. Leaving the token unset keeps uploads off; the
+`/forex` tab then says so.
+
 ## The ledgers are separate from the code
 
 The `trader_data` Docker volume retains the historical stock
@@ -163,9 +215,10 @@ publishes a heartbeat. A stopped runner cannot manage a monthly rebalance.
 The dashboard reads the execution book through a read-only connection and
 flags missing or stale runtime observations.
 
-Completed-month prices must match the exchange calendar. Purchases require
-broker quotes at most 90 seconds old with spreads at most 2%, and limits stay
-within the frozen price ceiling. Uncertain submissions retain their durable
+Completed-month prices must match the exchange calendar. Orders are priced
+from an IEX quote at most 15 minutes old with a spread of at most 2%, or else
+the last trade, and limits stay within the plan's price ceiling. A move beyond
+that ceiling re-plans from current prices. Uncertain submissions retain their durable
 client IDs; restarts recover those IDs rather than submitting duplicates.
 Preserve the book, order intents, frozen profile and signal manifests.
 

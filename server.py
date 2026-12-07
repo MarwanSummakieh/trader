@@ -5,6 +5,7 @@ FastAPI dashboard server.
 Serves BOTH bot instances from one process:
   /        + /api/...         → stock instance  (config.DB_PATH)
   /crypto  + /api/crypto/...  → crypto instance (config.CRYPTO_DB_PATH)
+  /forex   + /api/forex/...   → forex week page uploaded by the experiment
 
 Each bot writes its own ledger; this server only reads them — run all three
 processes simultaneously:
@@ -31,8 +32,8 @@ sys.path.insert(0, os.path.dirname(__file__))
 
 import config
 from src.broker import SimBroker, make_broker
-from src.forex_page import router as forex_router
 from src.data import get_current_prices
+from src.forex_page import ForexPage, make_forex_api
 from src.ledger import Ledger
 from src.portfolio import Portfolio
 
@@ -194,7 +195,7 @@ def make_api(ledger: Ledger, portfolio: Portfolio, starting_capital: float,
     return router
 
 
-if getattr(config, "STOCK_STRATEGY", "legacy") == "monthly_rotation":
+if getattr(config, "STOCK_STRATEGY", "legacy") in ("monthly_rotation", "income", "tactical"):
     from src.rotation_dashboard import RotationDashboard, make_rotation_api
     from src.rotation_execution import PaperAlpacaREST
 
@@ -225,17 +226,20 @@ app.include_router(
     prefix="/api/crypto",
 )
 
+# The forex week experiment trades on another machine and uploads its page.
+app.include_router(
+    make_forex_api(ForexPage(config.FOREX_PAGE_PATH, config.FOREX_PUBLISH_TOKEN)),
+    prefix="/api/forex",
+)
+
 
 # ── Frontend ───────────────────────────────────────────────────────────────────
 
-# Same single-page app as / — it switches to the crypto API by pathname.
+# Same single-page app as / — it switches instance by pathname.
 @app.get("/crypto")
-def crypto_page():
+@app.get("/forex")
+def instance_page():
     return FileResponse("static/index.html")
-
-
-# Forex week: a dashboard uploaded from the machine that runs that experiment.
-app.include_router(forex_router)
 
 
 # Static frontend — must be registered last

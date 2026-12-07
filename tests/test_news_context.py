@@ -150,14 +150,18 @@ def test_stale_world_feed_fails_closed_and_does_not_use_stale_clear_cache(tmp_pa
     assert after["sources"][1]["error"]=="News source stale"
 
 
-def test_complete_two_page_window_is_allowed_but_truncated_window_is_blocked(tmp_path):
+def test_paging_stops_once_the_six_hour_risk_window_is_covered(tmp_path):
     good=Session(alpaca(token="next"),alpaca(article(id=2)))
     assert provider(tmp_path/"good",good).get_context(["SPY"],NOW)["allow_buys"]
     assert good.calls[1][1]["params"]["page_token"]=="next"
-    bad=Session(alpaca(token="next"),alpaca(article(id=2),token="third"))
-    context=provider(tmp_path/"bad",bad).get_context(["SPY"],NOW)
-    assert not context["allow_buys"] and "truncated" in context["sources"][0]["error"]
-    assert len(bad.calls)==2
+    # A busy day has more pages, but nothing older than six hours can pause buys.
+    busy=Session(alpaca(token="next"),alpaca(article(id=2,age=timedelta(hours=7)),token="third"))
+    assert provider(tmp_path/"busy",busy).get_context(["SPY"],NOW)["allow_buys"]
+    assert len(busy.calls)==2
+    flood=Session(*[alpaca(article(id=number),token="more") for number in range(6)])
+    context=provider(tmp_path/"flood",flood).get_context(["SPY"],NOW)
+    assert not context["allow_buys"] and "six pages" in context["sources"][0]["error"]
+    assert len(flood.calls)==6
 
 
 def test_cache_is_keyed_by_symbol_set_and_return_values_are_detached(tmp_path):

@@ -29,6 +29,8 @@ data/
 venv/
 cache/
 .pytest_cache/
+# The forex experiment runs on its own machine and uploads its page.
+experiments/
 # Historical numerical evidence stays in the repository, outside the image.
 # Markdown research notes and reproducible Python scripts are retained.
 reports/*.json

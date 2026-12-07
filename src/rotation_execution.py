@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from contextlib import contextmanager
 from dataclasses import dataclass
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 import hashlib
 import json
 import math
@@ -20,12 +20,13 @@ import sqlite3
 from types import MappingProxyType
 from urllib.parse import urlsplit
 import uuid
+from zoneinfo import ZoneInfo
 
 import requests
 import config
 
 from .fees import sell_regulatory_fee
-from .strategies import ROTATION_UNIVERSE
+from .strategies import ROTATION_UNIVERSE, SLEEVE_SYMBOLS
 
 
 PAPER_URL = "https://paper-api.alpaca.markets"
@@ -35,8 +36,67 @@ NONTERMINAL = {"new", "accepted", "pending_new", "partially_filled", "pending_ca
                "accepted_for_bidding", "stopped", "suspended", "calculated", "done_for_day"}
 
 
+ET = ZoneInfo("America/New_York")
+# IOC limits bound every fill price, so an older reference can only cause a
+# missed fill, never a worse one. Fifteen minutes keeps thinly quoted ETFs
+# tradable on the IEX-only feed that paper accounts receive.
+REFERENCE_MAX_AGE_SECONDS = 900.0
+DAILY_ATTEMPT_LIMIT = 20
+
+
 class ExecutionBlocked(RuntimeError):
     """A fresh, complete observation is required before more orders."""
+
+
+def reference_prices(quote, now, *, max_age_seconds=REFERENCE_MAX_AGE_SECONDS):
+    """Return ``(bid, ask, source)`` for sizing and limits, or say exactly why not.
+
+    A two-sided quote with a spread of at most 2% is preferred. Alpaca paper
+    accounts only see IEX, where a quiet ETF can show an empty, one-sided or
+    very wide book for long stretches; the last trade then stands in for
+    both sides. Orders stay marketable IOC limits either way.
+    """
+    if not isinstance(quote, dict):
+        raise ExecutionBlocked("No usable price: malformed quote response")
+    symbol, problems = quote.get("symbol", "unknown"), []
+
+    def age(stamp):
+        parsed = datetime.fromisoformat(str(stamp).replace("Z", "+00:00"))
+        if parsed.tzinfo is None:
+            raise ValueError("timestamp lacks a timezone")
+        return (now - parsed).total_seconds()
+
+    def timely(seconds):
+        # Five seconds of tolerance covers ordinary clock drift on the host.
+        return -5 <= seconds <= max_age_seconds
+
+    try:
+        bid, ask = float(quote.get("bid")), float(quote.get("ask"))
+        seconds = age(quote.get("timestamp"))
+        if not (math.isfinite(bid) and math.isfinite(ask)) or bid <= 0 or ask <= 0:
+            problems.append("quote is empty or one-sided")
+        elif ask < bid:
+            problems.append("quote is crossed")
+        elif (ask - bid) / ask > .02:
+            problems.append(f"quote spread {(ask - bid) / ask:.1%} exceeds 2%")
+        elif not timely(seconds):
+            problems.append(f"quote is {seconds:.0f}s old")
+        else:
+            return bid, ask, "quote"
+    except (TypeError, ValueError):
+        problems.append("quote is missing")
+    try:
+        price = float(quote.get("trade_price"))
+        seconds = age(quote.get("trade_timestamp"))
+        if not math.isfinite(price) or price <= 0:
+            problems.append("last trade has no price")
+        elif not timely(seconds):
+            problems.append(f"last trade is {seconds:.0f}s old")
+        else:
+            return price, price, "trade"
+    except (TypeError, ValueError):
+        problems.append("no last trade")
+    raise ExecutionBlocked(f"No usable price for {symbol}: " + "; ".join(problems))
 
 
 def _paper_url(value: str) -> str:
@@ -72,7 +132,7 @@ class RebalancePlan:
             raise ValueError("A stable, nonempty decision key is required")
         signal = date.fromisoformat(str(self.signal_date))
         assets = tuple(self.assets)
-        if not assets or len(set(assets)) != len(assets) or any(s not in ROTATION_UNIVERSE for s in assets):
+        if not assets or len(set(assets)) != len(assets) or any(s not in SLEEVE_SYMBOLS for s in assets):
             raise ValueError("Assets must be unique members of the fixed ETF universe")
         quantities = dict(self.target_quantities)
         prices = dict(self.reference_prices)
@@ -150,19 +210,32 @@ class PaperAlpacaREST:
         return snapshot
 
     def latest_quote(self, symbol) -> dict:
-        if symbol not in ROTATION_UNIVERSE:
+        """Latest IEX quote plus last trade; `reference_prices` judges usability."""
+        if symbol not in SLEEVE_SYMBOLS:
             raise ValueError("Unexpected ETF quote symbol")
+        code, body = self.request("GET", f"/v2/stocks/{symbol}/snapshot", params={"feed": "iex"}, data=True)
+        if code == 200 and isinstance(body, dict):
+            quote = body.get("latestQuote") if isinstance(body.get("latestQuote"), dict) else {}
+            trade = body.get("latestTrade") if isinstance(body.get("latestTrade"), dict) else {}
+            if quote or trade:
+                return {"symbol": symbol, "bid": quote.get("bp"), "ask": quote.get("ap"), "timestamp": quote.get("t"),
+                        "trade_price": trade.get("p"), "trade_timestamp": trade.get("t")}
+        snapshot_code = code
         code, body = self.request("GET", f"/v2/stocks/{symbol}/quotes/latest", params={"feed": "iex"}, data=True)
         if code != 200 or not isinstance(body, dict) or not isinstance(body.get("quote"), dict):
-            raise ExecutionBlocked(f"Fresh quote is unavailable for {symbol}")
+            raise ExecutionBlocked(f"Market data is unavailable for {symbol} (snapshot HTTP {snapshot_code}, quote HTTP {code})")
         quote = body["quote"]
         return {"symbol": symbol, "bid": quote.get("bp"), "ask": quote.get("ap"), "timestamp": quote.get("t")}
 
 
 class RotationExecutor:
     def __init__(self, db_path, broker, *, initial_capital=10_000.0, position_cap_pct=.15,
-                 limit_buffer_pct=.005, quote_max_age_seconds=90):
+                 limit_buffer_pct=.005, quote_max_age_seconds=REFERENCE_MAX_AGE_SECONDS,
+                 universe=ROTATION_UNIVERSE, allow_cap_change=False):
         self.broker = broker
+        self.universe = tuple(universe)
+        if not self.universe or any(symbol not in SLEEVE_SYMBOLS for symbol in self.universe):
+            raise ValueError("Sleeve universe must contain known ETF symbols")
         self.db_path = Path(db_path).resolve()
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         self.initial_capital = _number(initial_capital)
@@ -189,11 +262,19 @@ class RotationExecutor:
                     created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
                 CREATE TABLE IF NOT EXISTS holdings (
                     symbol TEXT PRIMARY KEY, qty REAL NOT NULL, avg_entry_price REAL NOT NULL);
+                CREATE TABLE IF NOT EXISTS distributions (
+                    symbol TEXT NOT NULL, ex_date TEXT NOT NULL, qty REAL NOT NULL, rate REAL NOT NULL,
+                    gross REAL NOT NULL, withheld REAL NOT NULL DEFAULT 0, source TEXT NOT NULL,
+                    recorded_at TEXT NOT NULL, PRIMARY KEY (symbol, ex_date));
             """)
             for key, value in (("initial_capital", self.initial_capital), ("position_cap_pct", self.position_cap_pct)):
                 old = db.execute("SELECT value FROM meta WHERE key=?", (key,)).fetchone()
                 if old and not math.isclose(float(old[0]), value, rel_tol=0, abs_tol=1e-9):
-                    raise ValueError(f"Persisted {key} cannot be changed on an existing sleeve")
+                    # The cap belongs to the strategy profile; a deliberate
+                    # strategy switch may replace it. Capital never changes.
+                    if key != "position_cap_pct" or not allow_cap_change:
+                        raise ValueError(f"Persisted {key} cannot be changed on an existing sleeve")
+                    db.execute("UPDATE meta SET value=? WHERE key=?", (str(value), key))
                 db.execute("INSERT OR IGNORE INTO meta VALUES (?,?)", (key, str(value)))
             db.execute("INSERT OR IGNORE INTO meta VALUES ('book_id',?)", (uuid.uuid4().hex,))
             self._fee_rates = {}
@@ -249,7 +330,46 @@ class RotationExecutor:
         total = self.initial_capital
         for row in db.execute("SELECT side, filled_notional, fee FROM orders"):
             total += (1 if row["side"] == "sell" else -1) * row["filled_notional"] - row["fee"]
-        return total
+        return total + self._distributions(db)["net"]
+
+    def _distributions(self, db):
+        row = db.execute("SELECT COUNT(*), COALESCE(SUM(gross),0), COALESCE(SUM(withheld),0) FROM distributions").fetchone()
+        last = db.execute("SELECT symbol, ex_date, gross, withheld, source FROM distributions ORDER BY ex_date DESC, symbol LIMIT 1").fetchone()
+        return {"count": row[0], "gross": row[1], "withheld": row[2], "net": row[1] - row[2],
+                "last": dict(last) if last else None}
+
+    def credit_distributions(self, events, *, withholding_pct=0.0, source="simulated", today=None):
+        """Credit cash distributions for shares the sleeve held before each ex-date.
+
+        ``events`` are ``(symbol, ex_date, cash_per_share)``. Alpaca paper
+        accounts never pay dividends, so the paper sleeve credits them from
+        published rates and labels them as simulated. Each (symbol, ex-date)
+        is credited once; shares bought on or after the ex-date earn nothing.
+        """
+        withholding = _number(withholding_pct, nonnegative=True)
+        if withholding >= 1:
+            raise ValueError("Withholding must be a fraction below one")
+        today = today or _utc_now().astimezone(ET).date()
+        credited = []
+        with self._locked() as db:
+            fills = [(datetime.fromisoformat(row["updated_at"]).astimezone(ET).date(), row["symbol"],
+                      (1 if row["side"] == "buy" else -1) * row["filled_qty"])
+                     for row in db.execute("SELECT symbol, side, filled_qty, updated_at FROM orders WHERE filled_qty > 0")]
+            for symbol, ex_date, rate in events:
+                ex_date = date.fromisoformat(str(ex_date))
+                rate = _number(rate, nonnegative=True)
+                if symbol not in SLEEVE_SYMBOLS or ex_date > today or rate <= 0:
+                    continue
+                qty = sum(delta for day, held, delta in fills if held == symbol and day < ex_date)
+                if qty <= 1e-8 or db.execute("SELECT 1 FROM distributions WHERE symbol=? AND ex_date=?",
+                                             (symbol, ex_date.isoformat())).fetchone():
+                    continue
+                gross = qty * rate
+                db.execute("INSERT INTO distributions VALUES (?,?,?,?,?,?,?,?)",
+                           (symbol, ex_date.isoformat(), qty, rate, gross, gross * withholding, source, _utc_now().isoformat()))
+                credited.append({"symbol": symbol, "ex_date": ex_date.isoformat(), "qty": qty, "gross": gross})
+            db.commit()
+        return credited
 
     def estimate_sell_fee(self, price, qty):
         """Use this sleeve's frozen fee assumptions when budgeting a rebalance."""
@@ -369,13 +489,8 @@ class RotationExecutor:
         db.commit()
 
     def _quote(self, symbol):
-        quote = self.broker.latest_quote(symbol)
-        bid, ask = _number(quote.get("bid")), _number(quote.get("ask"))
-        stamp = datetime.fromisoformat(str(quote.get("timestamp")).replace("Z", "+00:00"))
-        if stamp.tzinfo is None or not 0 <= (_utc_now() - stamp).total_seconds() <= self.quote_max_age_seconds:
-            raise ExecutionBlocked(f"Quote is stale or future-dated: {symbol}")
-        if bid <= 0 or ask < bid or (ask - bid) / ask > .02:
-            raise ExecutionBlocked(f"Invalid or excessively wide quote: {symbol}")
+        quote = {**self.broker.latest_quote(symbol), "symbol": symbol}
+        bid, ask, _ = reference_prices(quote, _utc_now(), max_age_seconds=self.quote_max_age_seconds)
         return bid, ask
 
     def _prepare(self, db, plan, snapshot):
@@ -387,7 +502,13 @@ class RotationExecutor:
                 raise ExecutionBlocked("An existing decision key cannot change its immutable plan")
             return previous
         if db.execute("SELECT 1 FROM plans WHERE state NOT IN ('complete','superseded')").fetchone():
-            raise ExecutionBlocked("An unfinished rebalance must resolve before another plan")
+            # Holdings and cash are rebuilt from confirmed fills alone, so an
+            # abandoned plan carries no hidden state. Only an order that is
+            # still live at the broker can make a newer plan unsafe.
+            if db.execute("SELECT 1 FROM orders WHERE terminal=0").fetchone():
+                raise ExecutionBlocked("An unfinished rebalance still has an unresolved order")
+            db.execute("UPDATE plans SET state='superseded', error=COALESCE(error, 'Replaced by ' || ?), updated_at=? "
+                       "WHERE state NOT IN ('complete','superseded')", (plan.decision_key, _utc_now().isoformat()))
         for symbol, qty in plan.target_quantities.items():
             if qty * plan.reference_prices.get(symbol, 0) > plan.allocation_capital * self.position_cap_pct + 1e-7:
                 raise ExecutionBlocked(f"Target exceeds existing per-position allocation cap: {symbol}")
@@ -428,7 +549,8 @@ class RotationExecutor:
                   "orders": [dict(order) for order in db.execute("SELECT * FROM orders ORDER BY rowid")],
                   "holdings": self._holdings(db), "strategy_cash": self._cash(db),
                   "strategy_equity": self._equity(db, snapshot) if snapshot and snapshot.get("available") else None,
-                  "initial_capital": self.initial_capital, "position_cap_pct": self.position_cap_pct}
+                  "initial_capital": self.initial_capital, "position_cap_pct": self.position_cap_pct,
+                  "distributions": self._distributions(db)}
         return report
 
     def status(self, *, refresh=True):
@@ -439,10 +561,12 @@ class RotationExecutor:
                 if refresh:
                     self._synchronize(db)
                     snapshot = self.broker.snapshot()
-                    self._validate_snapshot(db, snapshot, ROTATION_UNIVERSE)
+                    self._validate_snapshot(db, snapshot, self.universe)
                 return self._report(db, snapshot)
             except (ExecutionBlocked, ValueError, TypeError) as exc:
-                return self._report(db, snapshot, state="blocked", error=str(exc))
+                # `blocked_now` separates a defect observed in this pass from
+                # a plan row that merely recorded an earlier, retryable block.
+                return {**self._report(db, snapshot, state="blocked", error=str(exc)), "blocked_now": True}
 
     def prepare(self, plan: RebalancePlan):
         return self._run(plan, execute=False, allow_buys=True)
@@ -460,7 +584,7 @@ class RotationExecutor:
             try:
                 self._synchronize(db)
                 snapshot = self.broker.snapshot()
-                self._validate_snapshot(db, snapshot, ROTATION_UNIVERSE)
+                self._validate_snapshot(db, snapshot, self.universe)
                 if plan is not None:
                     active = self._prepare(db, plan, snapshot)
                 else:
@@ -468,13 +592,14 @@ class RotationExecutor:
                 if not active:
                     return self._report(db, snapshot)
                 plan = RebalancePlan(**json.loads(active["payload"]))
-                if not execute or active["state"] == "complete":
+                if not execute or active["state"] in ("complete", "superseded"):
                     return self._report(db, snapshot)
                 pending = db.execute("SELECT * FROM orders WHERE terminal=0 LIMIT 1").fetchone()
                 if pending:
                     return self._report(db, snapshot, state="pending", error=None)
-                if db.execute("SELECT 1 FROM orders WHERE decision_key=? AND status='rejected'", (plan.decision_key,)).fetchone():
-                    raise ExecutionBlocked("A broker rejection requires review before resuming this rebalance")
+                if db.execute("SELECT 1 FROM orders WHERE decision_key=? AND status='rejected' AND created_at>=?",
+                              (plan.decision_key, (_utc_now() - timedelta(hours=20)).isoformat())).fetchone():
+                    raise ExecutionBlocked("A broker rejection pauses this rebalance; it retries in the next session")
                 owned = self._holdings(db)
                 deltas = {symbol: plan.target_quantities.get(symbol, 0) - owned.get(symbol, {"qty": 0})["qty"]
                           for symbol in set(plan.assets) | set(owned)}
@@ -512,8 +637,13 @@ class RotationExecutor:
                     if qty * limit > available - .01:
                         raise ExecutionBlocked("Purchase exceeds confirmed, unlevered sleeve cash")
                 attempts = db.execute("SELECT COUNT(*) FROM orders WHERE decision_key=? AND symbol=? AND side=?", (plan.decision_key, symbol, side)).fetchone()[0]
-                if attempts >= 20:
-                    raise ExecutionBlocked("Twenty confirmed IOC attempts did not complete; manual review required")
+                recent = db.execute("SELECT COUNT(*) FROM orders WHERE symbol=? AND side=? AND created_at>=?",
+                                    (symbol, side, (_utc_now() - timedelta(hours=20)).isoformat())).fetchone()[0]
+                if recent >= DAILY_ATTEMPT_LIMIT:
+                    # Unfilled IOC attempts are throttled, not fatal: the
+                    # rebalance resumes by itself in the next session.
+                    return self._report(db, snapshot, state="waiting_retry",
+                                        error=f"{recent} recent IOC attempts for {symbol} did not complete; retrying later")
                 book_id = db.execute("SELECT value FROM meta WHERE key='book_id'").fetchone()[0]
                 digest = hashlib.sha256(f"{book_id}|{plan.decision_key}|{symbol}|{side}|{attempts}".encode()).hexdigest()[:32]
                 client_id = "rot-" + digest

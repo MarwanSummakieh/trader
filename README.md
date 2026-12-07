@@ -1,11 +1,168 @@
 # Trader
 
-A trading research and execution bot with monthly ETF rotation on
-[Alpaca](https://alpaca.markets) paper trading, a live web dashboard, and
-historical and prospective strategy comparisons. Legacy momentum and swing
-rules remain available as a separate execution mode.
+A trading research and execution bot that runs an ETF sleeve on
+[Alpaca](https://alpaca.markets) paper trading — fixed-weight income ETFs or
+monthly momentum rotation — with a live web dashboard and historical and
+prospective strategy comparisons. Legacy momentum and swing rules remain
+available as a separate execution mode.
 A second, independent instance trades crypto 24/7
 with its own $1,000 ledger on the internal fill simulator.
+
+## Social pulse (2026-12-02)
+
+The dashboard's market monitor now also shows what retail investors are
+posting about. It is informational: **social posts place no orders**, and no
+strategy reads them. Each completed day is logged so that a trading rule can
+be tested on real history before it is allowed to trade.
+
+| Source | What is read | Needs |
+|---|---|---|
+| Reddit | New posts in r/wallstreetbets, r/stocks, r/investing and r/options, through the official API | `REDDIT_CLIENT_ID` and `REDDIT_CLIENT_SECRET` of a Reddit app registered before 31 October 2026 (see below) |
+| StockTwits | The public message stream of each fund the sleeve can hold | Nothing. The endpoint is public but not a supported API and may change |
+
+What it measures, every 15 minutes over the last 24 hours:
+
+- **People, not posts.** A ticker's count is the number of distinct authors
+  who named it. Plain-word tickers are only trusted for the ~75 liquid stocks
+  and funds the bot knows; anything else needs an explicit `$CASHTAG`.
+- **Filters.** Posts are dropped when the account is under 30 days old or has
+  under 50 karma, when they link to Discord, Telegram or "free signals", or
+  when the same text was already posted. Dropped posts are counted and shown.
+- **Velocity.** Today's count against the median of the logged days
+  ("3.0x normal"). It appears after seven logged days; a ticker with at
+  least five authors at three times its normal is marked a spike.
+- **Tone.** Reddit posts are scored by a fixed keyword list; StockTwits uses
+  the Bullish/Bearish tag its users set themselves. Both are crude.
+- **Promotion warning.** A ticker outside the known universe whose posts were
+  mostly filtered out, or came from few accounts, is listed as possible
+  promotion. The bot cannot trade such a ticker in any mode.
+
+No user name and no post text is stored. Authors are kept as salted hashes
+for the 72 hours needed to count each person once. The daily log is
+`social/daily.jsonl` beside the rotation database; it holds counts only.
+
+Limits: Reddit comments are not read, only posts, so the busy daily threads
+are missed. The keyword tone misreads sarcasm. Reddit's history cannot be
+downloaded after the fact, so the log starts on the day this is deployed.
+
+```dotenv
+REDDIT_CLIENT_ID=...
+REDDIT_CLIENT_SECRET=...
+REDDIT_USER_AGENT=python:trader-social-pulse:1.0 (by /u/your_reddit_name)
+SOCIAL_PULSE=1
+```
+
+Reddit stopped accepting new requests for public API access on 31 October
+2026 and has said the remaining public access ends in March 2027, so the
+Reddit half only works with an app that was registered before then, and only
+until that date. Without the two Reddit values the StockTwits half still
+runs and the Reddit half reports "not configured". `SOCIAL_PULSE=0` turns
+the reading off.
+
+## Market monitor and the tactical sleeve (2026-11-15)
+
+Every sleeve strategy now publishes a market monitor on the dashboard:
+
+| Reading | Rule | Source |
+|---|---|---|
+| Trend | Nasdaq-100 fund above or below its 200-day average, at the last close of each week | Yahoo prices |
+| Downturn stress | Trend is down and the VIX is above the 3-month VIX | Yahoo prices |
+| Inflation | Latest published CPI at least 3% above a year earlier and rising against six months before | FRED `CPIAUCSL` |
+| News pulse | Last 24 hours of headlines counted by topic: inflation, interest rates, recession and jobs, market selloff, banking stress, geopolitics and trade | Federal Reserve, BBC Business, MarketWatch, CNBC and Alpaca/Benzinga feeds |
+
+The news pulse is informational. Headlines cannot be replayed historically
+here, so no rule that trades on them has been tested; they do not place orders.
+
+`STOCK_STRATEGY=tactical` trades the three measurable readings once a week:
+
+- Trend up: all of the sleeve in a leveraged Nasdaq-100 fund — QLD (2x) or,
+  with `TACTICAL_LEVERAGE=3`, TQQQ (3x).
+- Trend up with inflation active: half that fund, a quarter gold (GLD), a
+  quarter commodities (DBC).
+- Trend down: Treasury bills (SGOV).
+- `TACTICAL_SHORT=1` buys the inverse fund (PSQ or SQQQ) when a falling trend
+  comes with downturn stress. It is off by default.
+
+| Rule, real funds 2010-03 to 2026-11 | Return / yr | Max drawdown | Worst year |
+|---|---:|---:|---:|
+| 2x, bills when down, inflation tilt (default) | +21.1% | -51% | -29% |
+| 3x, bills when down, inflation tilt | +28.2% | -69% | -39% |
+| 2x, short under stress, inflation tilt | +15.7% | -60% | -39% |
+| 3x, short whenever the trend is down | -3.5% | -93% | -88% |
+| Buy and hold QQQ, no leverage | +18.6% | -35% | -33% |
+
+Three results matter. Shorting lost to holding bills in every form tested.
+The default rule beat plain QQQ by about 2.5 points a year at the price of a
+deeper drawdown. And in a modelled 2000–2010, the 2x rule ended 12% below
+where it started after falling 77% on the way, while buy-and-hold 2x lost 95%: the
+trend exit is what keeps a leveraged sleeve alive through a long bear market.
+All twelve variants, the 2000–2010 model and the limits are in the
+[regime research](reports/tactical-regimes-20261115.md).
+
+```dotenv
+STOCK_STRATEGY=tactical
+TACTICAL_LEVERAGE=2
+TACTICAL_SHORT=0
+```
+
+## Income sleeve (2026-11-15)
+
+`STOCK_STRATEGY=income` holds fixed weights in income ETFs and rebalances
+once a month. It does not predict prices; the return is the funds' interest
+and dividends plus whatever their prices do.
+
+| Profile (`INCOME_PROFILE`) | Holdings | Yield, last 12 months | Worst drawdown since mid-2020 |
+|---|---|---:|---:|
+| `cash` | SGOV 100% | 3.6% | 0.0% |
+| `steady` (default) | SGOV 50%, JPST 20%, JEPI 15%, SCHD 15% | 4.3% | -4.2% |
+| `yield` | SGOV 30%, JPST 20%, JEPI 30%, SCHD 20% | 4.9% | -7.1% |
+
+On a $10,000 sleeve `steady` paid about $35 a month over the last year. With
+older stand-in funds covering March 2020 its drawdown was -10.3%. Yields
+follow short-term US interest rates and fall when rates are cut; JEPI and
+SCHD hold stocks and fall in an equity bear market. Full tables and limits are
+in the [income research](reports/income-allocation-20261115.md).
+
+Alpaca paper accounts pay no dividends. The sleeve therefore credits each
+published distribution itself, for shares it held before the ex-date, and
+labels that cash as simulated. `INCOME_WITHHOLDING_PCT` (default 0) deducts
+the tax a real account would have withheld — 15% or 30% for most non-US
+residents. The dashboard shows income credited so far and a run-rate that
+repeats the last twelve months of payments.
+
+Switching `STOCK_STRATEGY` between `tactical`, `income` and `monthly_rotation`
+keeps the same book: the next plan sells what the old rules held and buys the new
+allocation, and the old profile is archived beside the database. The sleeve
+remains paper-only; a live endpoint is rejected.
+
+```dotenv
+STOCK_STRATEGY=income
+INCOME_PROFILE=steady
+```
+
+### Why the November 2026 rebalance never ran
+
+The rotation selected DBC for November, but no order was created in ten
+sessions. Planning required, for every symbol, an IEX quote that had changed
+within the last 90 seconds with a spread under 2%. Paper accounts only see
+IEX, where a quiet ETF can show an empty, one-sided, wide or unchanged book
+for long stretches, so the plan failed on each 30-second cycle. The same
+release removes the other ways a month could stall for good:
+
+- A reference price is now a two-sided quote up to 15 minutes old, else the
+  last trade. Orders stay marketable IOC limits, so an older reference can
+  cause a missed fill but not a worse price. Errors name the exact defect.
+- An unfinished plan from an earlier month is replaced at rollover unless one
+  of its orders is still live at the broker. It used to block every later
+  month until someone edited the database.
+- A price move beyond a plan's frozen purchase ceiling triggers a re-plan
+  from current prices instead of waiting for the price to return.
+- Twenty unfilled attempts, or a broker rejection, pause that symbol until
+  the next session instead of requiring manual review.
+- The news guard pages Alpaca headlines until the six-hour risk window is
+  covered, so a busy day is no longer treated as a feed outage.
+- State changes are journaled in `rotation.db.events.jsonl` and listed on
+  the dashboard, so a weekday error is still visible at the weekend.
 
 ## Monthly ETF paper strategy (2026-10-12)
 
@@ -25,8 +182,9 @@ This is a distinct allocation profile from the legacy bot's 15% position cap
 and stop-risk budgets. It exits and changes positions through monthly
 rebalancing; **it has no stop-loss, profit target, or trailing-stop overlay**.
 
-Orders use Alpaca quotes at most 90 seconds old, spreads at most 2%, and
-whole-share IOC limit orders during the broker's regular session. Sizing
+Orders use an Alpaca IEX quote at most 15 minutes old with a spread of at
+most 2%, or else the last trade, and whole-share IOC limit orders during the
+broker's regular session. Sizing
 reserves a 1% price buffer; the executable purchase limit is additionally
 bounded by the frozen plan and the current ask plus 0.5%. A separate durable
 book records intent before submission and tracks confirmed cumulative fills,
@@ -145,7 +303,8 @@ before scanning for new entries. These changes require deployment; they do not
 retroactively reconcile an existing broker/ledger quantity mismatch.
 
 **🔴 Live:** [trader.marwansummakieh.me](https://trader.marwansummakieh.me)
-(stocks) · [/crypto](https://trader.marwansummakieh.me/crypto) (crypto)
+(stocks) · [/crypto](https://trader.marwansummakieh.me/crypto) (crypto) ·
+[/forex](https://trader.marwansummakieh.me/forex) (forex week experiment)
 
 The rotation executor is restricted to the existing **paper** account.
 Paper fills and historical simulations do not establish future returns.
@@ -367,6 +526,8 @@ with the present results.
 | [main.py](main.py) | Process lifecycle, scanning, and position monitoring |
 | [paper_rotation.py](paper_rotation.py) | Monthly Alpaca paper lifecycle and frozen profile |
 | [src/strategies.py](src/strategies.py) | Shared causal ETF selection rules |
+| [src/market_monitor.py](src/market_monitor.py) | Trend, stress, inflation, news and social readings for the dashboard |
+| [src/social_pulse.py](src/social_pulse.py) | Reddit and StockTwits attention, filtered and logged; places no orders |
 | [src/rotation_execution.py](src/rotation_execution.py) | Durable IOC intents, fills and sleeve ownership |
 | [src/rotation_dashboard.py](src/rotation_dashboard.py) | Read-only rotation and full-account dashboard views |
 | [src/analyzer.py](src/analyzer.py) | Indicator estimation and proposed trade levels |
@@ -378,7 +539,8 @@ with the present results.
 | [src/backtest.py](src/backtest.py) | Historical simulation and performance metrics |
 | [src/validation.py](src/validation.py) | Expanding-window parameter selection |
 | [backtest.py](backtest.py) | Evaluation command-line interface |
-| [server.py](server.py) | FastAPI dashboard for both ledgers |
+| [server.py](server.py) | FastAPI dashboard for both ledgers and the forex page |
+| [src/forex_page.py](src/forex_page.py) | Receives and serves the forex experiment's uploaded page |
 | [close_all.py](close_all.py) | Internal simulator liquidation only |
 
 Local configuration defaults to the legacy simulator unless overridden; the
@@ -386,8 +548,11 @@ supplied NAS Compose stock service selects Alpaca paper rotation. The legacy
 Alpaca adapter supports equity brackets. The rotation adapter rejects live
 endpoints unconditionally. Cryptocurrency execution uses the internal simulator.
 
-Dashboard addresses: [equities](https://trader.marwansummakieh.me) and
-[cryptocurrencies](https://trader.marwansummakieh.me/crypto).
+Dashboard addresses: [equities](https://trader.marwansummakieh.me),
+[cryptocurrencies](https://trader.marwansummakieh.me/crypto) and the
+[forex week experiment](https://trader.marwansummakieh.me/forex), whose page is
+uploaded from the machine that runs it (`FOREX_PUBLISH_TOKEN`, see
+[DEPLOY.md](DEPLOY.md)).
 
 ## 5. Reproducibility and operation
 
