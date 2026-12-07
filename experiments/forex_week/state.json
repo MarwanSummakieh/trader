@@ -1,0 +1,668 @@
+{
+ "balance": 100.0,
+ "last_mark": "2026-12-07T15:20:00+00:00",
+ "next_id": 21,
+ "positions": [
+  {
+   "id": 18,
+   "pair": "EURUSD",
+   "side": "long",
+   "units": 9202,
+   "entry": 1.087125,
+   "sl": 1.0847,
+   "tp": 1.0922,
+   "trail": 22.0,
+   "trail_after": 20.0,
+   "close_at": "2026-12-09T18:30:00+00:00",
+   "margin": 99.9891,
+   "notional_usd": 9998.91,
+   "opened_at": "2026-12-07T10:50:00+00:00",
+   "opened_bar": "2026-12-07T10:50:00+00:00",
+   "note": "Breakout entry: through today's high 1.0863 and the 38.2% retrace of last week's fall. Dollar squeeze into a fully priced Fed hike after payrolls -6K. Wrong back under 1.0850 (failed breakout). Timed exit 30 min before the Fed in case a check-in is missed.",
+   "sl0": 1.0847,
+   "tp0": 1.0922,
+   "entry_kind": "stop",
+   "from_order": 17
+  }
+ ],
+ "orders": [],
+ "closed": [],
+ "equity_curve": [
+  {
+   "t": "2026-12-07T00:00+00:00",
+   "equity": 100.0,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T00:05+00:00",
+   "equity": 100.0,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T00:10+00:00",
+   "equity": 100.0,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T00:15+00:00",
+   "equity": 100.0,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T00:20+00:00",
+   "equity": 100.0,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T00:25+00:00",
+   "equity": 100.0,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T00:30+00:00",
+   "equity": 100.0,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T00:35+00:00",
+   "equity": 100.0,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T09:15+00:00",
+   "equity": 100.0,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T09:20+00:00",
+   "equity": 100.0,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T09:25+00:00",
+   "equity": 100.0,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T09:30+00:00",
+   "equity": 100.0,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T09:35+00:00",
+   "equity": 100.0,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T09:40+00:00",
+   "equity": 100.0,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T09:45+00:00",
+   "equity": 100.0,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T09:50+00:00",
+   "equity": 100.0,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T09:55+00:00",
+   "equity": 100.0,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T10:00+00:00",
+   "equity": 100.0,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T10:05+00:00",
+   "equity": 100.0,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T10:10+00:00",
+   "equity": 100.0,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T10:15+00:00",
+   "equity": 100.0,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T10:20+00:00",
+   "equity": 100.0,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T10:25+00:00",
+   "equity": 100.0,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T10:30+00:00",
+   "equity": 100.0,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T10:35+00:00",
+   "equity": 100.0,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T10:40+00:00",
+   "equity": 100.0,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T10:45+00:00",
+   "equity": 100.0,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T10:50+00:00",
+   "equity": 100.0,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T10:51+00:00",
+   "equity": 95.8163,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T10:56+00:00",
+   "equity": 97.9894,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T11:01+00:00",
+   "equity": 99.0765,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T11:06+00:00",
+   "equity": 96.9023,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T11:11+00:00",
+   "equity": 100.1647,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T11:16+00:00",
+   "equity": 101.2517,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T11:21+00:00",
+   "equity": 104.5174,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T11:26+00:00",
+   "equity": 105.6056,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T11:31+00:00",
+   "equity": 105.6056,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T11:36+00:00",
+   "equity": 105.6056,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T11:41+00:00",
+   "equity": 103.4281,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T11:46+00:00",
+   "equity": 106.6949,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T11:51+00:00",
+   "equity": 103.4281,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T11:56+00:00",
+   "equity": 102.3399,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T12:01+00:00",
+   "equity": 101.2517,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T12:06+00:00",
+   "equity": 99.0765,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T12:11+00:00",
+   "equity": 102.3399,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T12:16+00:00",
+   "equity": 100.1647,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T12:21+00:00",
+   "equity": 99.0765,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T12:26+00:00",
+   "equity": 101.2517,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T12:31+00:00",
+   "equity": 103.4281,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T12:36+00:00",
+   "equity": 99.0765,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T12:41+00:00",
+   "equity": 99.0765,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T12:46+00:00",
+   "equity": 100.1647,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T12:51+00:00",
+   "equity": 95.8163,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T12:56+00:00",
+   "equity": 95.8163,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T13:01+00:00",
+   "equity": 93.6421,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T13:06+00:00",
+   "equity": 93.6421,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T13:11+00:00",
+   "equity": 95.8163,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T13:16+00:00",
+   "equity": 100.1647,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T13:21+00:00",
+   "equity": 99.0765,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T13:26+00:00",
+   "equity": 97.9894,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T13:31+00:00",
+   "equity": 100.1647,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T13:36+00:00",
+   "equity": 102.3399,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T13:41+00:00",
+   "equity": 104.5174,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T13:46+00:00",
+   "equity": 103.4281,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T13:51+00:00",
+   "equity": 103.4281,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T13:56+00:00",
+   "equity": 102.3399,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T14:01+00:00",
+   "equity": 100.1647,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T14:06+00:00",
+   "equity": 95.8163,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T14:11+00:00",
+   "equity": 97.9894,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T14:16+00:00",
+   "equity": 94.7292,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T14:21+00:00",
+   "equity": 95.8163,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T14:26+00:00",
+   "equity": 94.7292,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T14:31+00:00",
+   "equity": 99.0765,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T14:36+00:00",
+   "equity": 95.8163,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T14:41+00:00",
+   "equity": 94.7292,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T14:46+00:00",
+   "equity": 94.7292,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T14:51+00:00",
+   "equity": 94.7292,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T14:56+00:00",
+   "equity": 93.6421,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T15:01+00:00",
+   "equity": 94.7292,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T15:06+00:00",
+   "equity": 90.3852,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T15:11+00:00",
+   "equity": 89.3003,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T15:16+00:00",
+   "equity": 92.5572,
+   "balance": 100.0
+  },
+  {
+   "t": "2026-12-07T15:21+00:00",
+   "equity": 93.6421,
+   "balance": 100.0
+  }
+ ],
+ "annotations": [
+  {
+   "id": 3,
+   "pair": "EURUSD",
+   "kind": "level",
+   "label": "Fri payrolls spike high",
+   "t": "2026-12-07T09:22+00:00",
+   "p1": 1.0859
+  },
+  {
+   "id": 4,
+   "pair": "EURUSD",
+   "kind": "level",
+   "label": "Wed 2 Dec high",
+   "t": "2026-12-07T09:22+00:00",
+   "p1": 1.0875
+  },
+  {
+   "id": 5,
+   "pair": "EURUSD",
+   "kind": "level",
+   "label": "61.8% retrace of last week's fall",
+   "t": "2026-12-07T09:22+00:00",
+   "p1": 1.0905
+  },
+  {
+   "id": 6,
+   "pair": "EURUSD",
+   "kind": "level",
+   "label": "Tue 1 Dec high",
+   "t": "2026-12-07T09:22+00:00",
+   "p1": 1.0928
+  },
+  {
+   "id": 7,
+   "pair": "EURUSD",
+   "kind": "level",
+   "label": "Fri close: thesis wrong below",
+   "t": "2026-12-07T09:22+00:00",
+   "p1": 1.083
+  },
+  {
+   "id": 8,
+   "pair": "EURUSD",
+   "kind": "zone",
+   "label": "Breakout zone: old resistance, now support",
+   "t": "2026-12-07T09:22+00:00",
+   "p1": 1.0842,
+   "p2": 1.0848
+  },
+  {
+   "id": 9,
+   "pair": "EURUSD",
+   "kind": "line",
+   "label": "Rising lows since payrolls",
+   "t": "2026-12-07T09:22+00:00",
+   "t1": "2026-12-04T11:00:00+00:00",
+   "p1": 1.0796,
+   "t2": "2026-12-07T02:00:00+00:00",
+   "p2": 1.082
+  },
+  {
+   "id": 19,
+   "pair": "EURUSD",
+   "kind": "level",
+   "label": "Mon 7 Dec high: a break opens 1.0905",
+   "t": "2026-12-07T13:48+00:00",
+   "p1": 1.088
+  },
+  {
+   "id": 20,
+   "pair": "EURUSD",
+   "kind": "level",
+   "label": "Mon 13:02 pullback low: first higher low after entry",
+   "t": "2026-12-07T13:49+00:00",
+   "p1": 1.0862
+  }
+ ],
+ "events": [
+  {
+   "id": 10,
+   "t": "2026-12-08T03:30:00+00:00",
+   "label": "RBA decision (hold expected)"
+  },
+  {
+   "id": 11,
+   "t": "2026-12-09T14:45:00+00:00",
+   "label": "Bank of Canada (hike expected)"
+  },
+  {
+   "id": 12,
+   "t": "2026-12-09T19:00:00+00:00",
+   "label": "Fed decision (25bp hike priced) + projections"
+  },
+  {
+   "id": 13,
+   "t": "2026-12-10T08:30:00+00:00",
+   "label": "SNB decision"
+  },
+  {
+   "id": 14,
+   "t": "2026-12-10T13:30:00+00:00",
+   "label": "US CPI (Nov)"
+  },
+  {
+   "id": 15,
+   "t": "2026-12-11T13:30:00+00:00",
+   "label": "US retail sales"
+  }
+ ],
+ "decisions": [
+  {
+   "n": 1,
+   "t": "2026-12-07T09:23+00:00",
+   "pair": "EURUSD",
+   "title": "Buy EURUSD on a dollar squeeze into a fully priced Fed hike (OCO pullback 1.0846 / breakout 1.0867)",
+   "text": "NEWS. The dollar starts Fed week just under a 21-month high (DXY ~104.8). The Fed is priced at 92-97% to hike 25bp on Wed 19:00 UTC (3.75-4.00% to 4.00-4.25%), so the hike itself is old news. What is new: Friday's payrolls fell 6K against +90K expected with big downward revisions, and Trump demanded a 'giant' cut on Sunday. Analysts now ask whether the Fed hikes but sounds cautious. German factory orders fell 3.1%, so the euro has no good news of its own; this is a dollar story. RBA Tue 03:30 (hold expected), BoC Wed 14:45 (hike expected), US CPI Thu 13:30.\nTHEORY. When an outcome is fully priced and the last data point argues against it, traders who are long the dollar have little left to gain before the event and something to lose, so they trim. That squeeze is what the London open showed: the dollar was sold across the board at 08:00 UTC and EURUSD pushed through Friday's payrolls-spike high (1.0859) while written forecasts were still bearish. News thesis and chart agree (playbook rule 6): hourly trend is up and a drawn level has just broken.\nPLAN. Two resting EURUSD long orders that cancel each other (OCO), so the algorithm takes whichever entry the market offers. (1) Pullback: limit 1.0846 in the breakout zone 1.0842-1.0848, stop 1.0827 under Friday's close, target 1.0905 (61.8% retrace of last week's fall), 3.1R. (2) Breakout: stop-buy 1.0867 above today's high and the 38.2% retrace, stop 1.0847, target 1.0922 under Tuesday's high, 2.75R. Both 100x: a stop costs about 18% of the account (rule 3). Both trail 15 pips once ahead by the amount risked. Orders expire Tue 07:00 UTC.\nRULE NOTE. Rule 9 says trail about one hourly ATR, and quotes prints 8.5 pips. I used 15 on purpose: that ATR is averaged over a quiet Asian session, the 08:00 London bar alone was 28 pips, and an 8-pip trail on 1-minute bars would be cut by ordinary noise. Logged as an open question to settle with evidence.\nWRONG IF. EURUSD falls back under 1.0830: the London breakout was a head-fake and the dollar trend has resumed. Also wrong in spirit if EURUSD stalls under 1.0875 (Wed high) into the Fed; then the squeeze has no fuel and the position must be flat or protected before Wed 19:00 (rule 10).",
+   "equity": 100.0,
+   "expect": "up",
+   "price": 1.0857763290405273
+  },
+  {
+   "n": 2,
+   "t": "2026-12-07T13:49+00:00",
+   "pair": "EURUSD",
+   "title": "Hold the EURUSD long at full size; widen the trail from 15 to 22 pips",
+   "text": "NEWS. Nothing top-tier is scheduled today or tomorrow in the US (consumer credit tonight, revised productivity Tue 13:30 UTC), so the 13:30 UTC slot was empty and the tape is running on positioning. The European wrap describes the dollar retreating across the board while US equity futures tilt lower on tech; the Fed is still priced at about 95% for a 25bp hike on Wed 19:00 UTC. UOB had 1.0875 as strong resistance with a risk of 1.0770 while it held; EURUSD printed 1.0880 at 11:47 UTC, so that level has been breached but not yet left behind. EURGBP is up 0.35% on the day, so the euro is leading, not just the dollar falling. RBA Tue 03:30 UTC (hold expected) should not move the euro.\nWHAT HAPPENED. The breakout order filled at 10:50 UTC at 1.08712 (order was 1.08670; see lesson 3 for why it filled 4.2 pips worse). Price ran to 1.0880, pulled back 17.7 pips to 1.0862 at 13:02 and is back at 1.0875. The pullback low sat on top of the level that broke (London morning high 1.0863, Friday spike high 1.0859). Old resistance acting as support is what a real breakout looks like; a fake one falls straight back through. Forecast 1 (up) scored +15 pips at 4 hours.\nTHEORY. The thesis is unchanged: a fully priced hike plus a payrolls miss gives dollar longs a reason to trim before Wednesday, and there is no data until then to stop them. With no catalyst due, the move should be a grind with pullbacks, not a spike. That changes what the exit must tolerate, not the direction.\nPLAN. Hold position 18 at full size (96.7x; nothing left to add). Stop stays 1.0847, under the breakout zone: a move back there means the breakout failed. Target stays 1.0922, just under the 1 Dec high. One change: the trailing stop is widened from 15 to 22 pips (still starting once the trade is 20 pips ahead). Today's ordinary pullbacks inside the up-move were 12 and 18 pips; a 15-pip trail would have been cut by the second one although nothing was wrong with the trade. At 22 pips the trail, once active, starts 2 pips under the entry and follows from there. The timed exit Wed 18:30 UTC, 30 minutes before the Fed, stays. Nothing here needs the next check-in to happen.\nRULE NOTE. Rule 9 says trail about one hourly ATR, which reads 11.9 now. I am knowingly using 22: two pullbacks today were larger than the ATR printed at the time. That is two observations but no closed trade, so it stays an open question and the rule is not rewritten yet.\nWRONG IF. EURUSD trades back under 1.0850: the breakout failed and the stop takes the loss (about 22% of the account). Warning sign short of that: a US-session slide in equities that brings haven buying of the dollar, visible as EURUSD losing 1.0862 while USDJPY rises.",
+   "equity": 104.52,
+   "expect": "up",
+   "price": 1.0876659154891968
+  }
+ ],
+ "log": [
+  {
+   "t": "2026-12-07T09:22+00:00",
+   "text": "Placed order #1 long limit EURUSD at 1.08460 (100x equity at fill), SL 1.08270, TP 1.09050. Pullback entry: retest of the London-open breakout zone 1.0845 (Friday afternoon highs). Dollar squeeze into a fully priced Fed hike after payrolls -6K. Wrong below 1.0830 (Friday close, pre-London base)."
+  },
+  {
+   "t": "2026-12-07T09:22+00:00",
+   "text": "Placed order #2 long stop EURUSD at 1.08670 (100x equity at fill), SL 1.08470, TP 1.09220. Breakout entry: through today's high 1.0863 and the 38.2% retrace of last week's fall. Dollar squeeze into a fully priced Fed hike after payrolls -6K. Wrong back under 1.0850 (failed breakout)."
+  },
+  {
+   "t": "2026-12-07T09:25+00:00",
+   "text": "Cancelled order #1 long limit EURUSD at 1.08460"
+  },
+  {
+   "t": "2026-12-07T09:25+00:00",
+   "text": "Cancelled order #2 long stop EURUSD at 1.08670"
+  },
+  {
+   "t": "2026-12-07T09:25+00:00",
+   "text": "Placed order #16 long limit EURUSD at 1.08460 (100x equity at fill), SL 1.08270, TP 1.09050. Pullback entry: retest of the London-open breakout zone 1.0845 (Friday afternoon highs). Dollar squeeze into a fully priced Fed hike after payrolls -6K. Wrong below 1.0830 (Friday close). Timed exit 30 min before the Fed in case a check-in is missed."
+  },
+  {
+   "t": "2026-12-07T09:25+00:00",
+   "text": "Placed order #17 long stop EURUSD at 1.08670 (100x equity at fill), SL 1.08470, TP 1.09220. Breakout entry: through today's high 1.0863 and the 38.2% retrace of last week's fall. Dollar squeeze into a fully priced Fed hike after payrolls -6K. Wrong back under 1.0850 (failed breakout). Timed exit 30 min before the Fed in case a check-in is missed."
+  },
+  {
+   "t": "2026-12-07T10:50+00:00",
+   "text": "Algorithm: Order filled: #18 long 9,202 EURUSD at 1.08712 (stop entry, notional $9,999), SL 1.08470, TP 1.09220"
+  },
+  {
+   "t": "2026-12-07T10:50+00:00",
+   "text": "Algorithm: Order #16 long limit EURUSD at 1.08460 cancelled: other side filled"
+  },
+  {
+   "t": "2026-12-07T13:48+00:00",
+   "text": "Modified #18 EURUSD: SL 1.08470, TP 1.09220, trail 22 pips"
+  }
+ ],
+ "finished": false,
+ "lessons": [
+  {
+   "n": 1,
+   "t": "2026-12-07T09:26+00:00",
+   "kind": "process",
+   "title": "The PC slept through the London open: plans must survive a missed check-in",
+   "text": "EVIDENCE. This run was scheduled for 09:10 CET and started at 10:19. Windows' power log shows the PC asleep from 05:08 to 09:08 UTC; the every-minute executor had only 13 live runs since Sunday night. Nothing was resting, so no fill was affected, and fills are replayed at the true bar prices anyway. What was lost is the decision: the dollar was sold at 08:00 UTC and EURUSD broke Friday's high an hour before anyone was there to judge it.\nWHAT IT SHOWS. The weak point of this bot is not the executor but the strategist showing up. A plan that relies on 'the next check-in will handle it' can ride through the Fed unattended.\nCHANGE. Playbook v2, new rule 13: every order carries --expire; anything that must not be held through a top-tier release carries --close-at 30 minutes before it; read each plan as if the next two runs will not happen. Applied at once: orders 1 and 2 were cancelled and re-placed as 16 and 17 with --close-at Wed 18:30 UTC, half an hour before the Fed. No code changed. Noted as an idea: let `review` report the longest gap between runs even when the account is empty (it said 'late 0 times' through a four-hour sleep, which is by design but hides this).",
+   "trades": [],
+   "equity": 100.0
+  },
+  {
+   "n": 2,
+   "t": "2026-12-07T09:26+00:00",
+   "kind": "strategy",
+   "title": "First run: no results to grade; ATR yardstick questioned, no rule changed",
+   "text": "Nothing to grade yet: no trade has closed and no forecast is old enough to score. One observation, not enough for a rule: `quotes` printed ATR1h 8.5 pips for EURUSD because it averages a quiet Asian night, while the first London hour ranged 28 pips. Rule 9 (trail about one hourly ATR) would have meant an 8-pip trail on 1-minute bars. I knowingly used 15 and wrote it in the decision. Added to Open questions in the playbook; the first trade is the first data point. Trade rules 1 to 12 unchanged.",
+   "trades": [],
+   "equity": 100.0
+  },
+  {
+   "n": 3,
+   "t": "2026-12-07T13:52+00:00",
+   "kind": "strategy",
+   "title": "First fill slipped 4.2 pips and one-ATR trails look too tight: two open questions, no rule changed",
+   "text": "EVIDENCE. Forecast 1 (EURUSD up) scored +15 pips at 4 hours: direction right so far. No trade has closed. The one fill: breakout stop order 17 at 1.08670 became position 18 at 1.08712, 4.2 pips worse, costing $3.91 (3.9% of the account), stretching the stop from 20 to 24 pips and the reward-to-risk from 2.75 to 2.1. Cause separated: not the analysis and not a bug. The feed gives EURUSD one print per minute on a grid of about 1.2 pips; the bar that crossed the order jumped 4.7 pips, the largest jump of the day, and a stop order fills at the first print beyond its price. Breakouts happen on exactly those jumps, so stop entries pay the most; a limit order fills at its own price. Second observation: inside the up-move EURUSD pulled back 12 and 18 pips while the hourly ATR read 8.5 and 11.9, so the one-ATR trail of rule 9 would have been cut twice by moves that did not threaten the trade.\nWHAT IT SHOWS. Both are plan-level findings (entry type, trail width), each seen once in a real fill or only in price, not in a closed trade.\nCHANGE. No rule changed: the standard is two trades. Playbook v3 records both under Open questions together with the rule change each leads to if it repeats: prefer limit entries on EURUSD or size stop entries as if filled 4 pips late; trail 1.25 times the largest pullback seen instead of one ATR. For trade 18 only, the trail was widened from 15 to 22 pips (decision 2). Executor: 318 runs, never late, no feed gaps, no errors.",
+   "trades": [
+    18
+   ],
+   "equity": 101.25
+  },
+  {
+   "n": 4,
+   "t": "2026-12-07T13:52+00:00",
+   "kind": "algorithm",
+   "title": "review now measures entry slippage (order price against filled price)",
+   "text": "PROBLEM SEEN. The 4.2-pip slip on the first entry cost 3.9% of the account and review said nothing about it; it was found by comparing the journal with the raw bars by hand. The playbook asks whether breakout or pullback entries do better, and that cannot be answered without this number.\nWHAT WAS BUILT. review has a new section, ENTRY FILLS: for every entry that came from a resting order it prints the order price, the price filled, the slip in pips and its cost in dollars, with an average per entry kind, for open positions and closed trades alike. The engine now stores the order price on a position when an order fills; fills from before the change (position 18) are read from the account log. No fill price, stop, target or sizing changed. One test added (18 tests pass); the guard ran every check on a copy of the real account and kept the change.\nHOW TO USE IT. Read the section in step 2 of each check-in. If stop entries keep slipping 3 pips or more while limit entries fill at their price, the open question in the playbook turns into a rule.",
+   "trades": [
+    18
+   ],
+   "equity": 101.25
+  }
+ ],
+ "health": {
+  "runs": 417,
+  "age_sum": 286.89,
+  "feed_misses": 0,
+  "resting_runs": 399,
+  "late_runs": 0,
+  "worst_catchup": 3
+ }
+}

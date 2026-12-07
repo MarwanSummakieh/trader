@@ -1,0 +1,9 @@
+{
+  "note": "Scheduled tasks for the forex week experiment. The final run deletes all of these.",
+  "tasks": [
+    {"title": "Forex week: London open check-in", "scheduledTaskId": "scheduled-task:fc1388e8-9870-4341-8972-6e838dc2c2d3"},
+    {"title": "Forex week: US data check-in", "scheduledTaskId": "scheduled-task:6c64351d-5442-4454-944b-3c9a69a6612f"},
+    {"title": "Forex week: New York afternoon check-in", "scheduledTaskId": "scheduled-task:e8a45eb5-4d33-4b06-8b3d-438ea7d6cced"},
+    {"title": "Forex week: final run and verdict", "scheduledTaskId": "scheduled-task:ac2db2e2-b1cc-4de5-a37c-f1ca4111e8fd"}
+  ]
+}

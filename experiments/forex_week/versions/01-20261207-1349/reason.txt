@@ -1,0 +1,1 @@
+review: report entry slippage (order price vs filled price). The first stop entry filled 4.2 pips past its price and review did not show it.
