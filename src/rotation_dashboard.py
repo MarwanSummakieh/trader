@@ -20,6 +20,13 @@ import config
 from .strategies import INCOME_UNIVERSE, ROTATION_UNIVERSE, TACTICAL_UNIVERSE
 
 ET = pytz.timezone("America/New_York")
+# Issues that mean the broker and the sleeve's own records may disagree. Any
+# other issue (a paused runner, an order in flight, a stale heartbeat, an
+# account restriction) leaves the records matched and only holds trading.
+RECONCILIATION_ISSUES = frozenset({
+    "execution_book_unavailable", "account_identity_mismatch", "quantity_mismatch",
+    "cost_basis_mismatch", "strategy_valuation_unavailable", "untracked_broker_order",
+})
 
 
 def _number(value):
@@ -327,8 +334,14 @@ class RotationDashboard:
         available = 0.0
         if book["available"] and snapshot["available"]:
             available = max(0.0, min(book["cash"], snapshot["account"]["cash"], snapshot["account"]["equity"]))
+        if not snapshot["available"]:
+            account_status = "unavailable"
+        elif any(item["code"] in RECONCILIATION_ISSUES for item in issues):
+            account_status = "mismatch"
+        else:
+            account_status = "on_hold" if issues else "ok"
         account_view = {"source": "alpaca", "available": snapshot["available"],
-                        "status": "unavailable" if not snapshot["available"] else ("mismatch" if issues else "ok"),
+                        "status": account_status,
                         "entry_blocked": bool(issues), "fetched_at": snapshot["fetched_at"], "mode": "paper",
                         "account": snapshot["account"], "positions": snapshot["positions"], "issues": issues,
                         "error": snapshot["error"], "ledger_capital": book["capital"], "ledger_equity": equity,

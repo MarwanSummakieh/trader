@@ -140,6 +140,22 @@ def test_position_mismatch_keeps_actual_broker_exposure_and_unknown_sleeve_value
         assert positions == []
 
 
+def test_blocked_runner_with_matched_holdings_is_on_hold_not_a_mismatch(tmp_path):
+    """December 2026: a quote check paused the runner and the page said "needs reconciliation"."""
+    path = tmp_path / "rotation.db"
+    _make_book(path)
+    _heartbeat(path, state="blocked", error="Fresh, valid broker quote is required: SPY")
+    _, client = _client(path, ReadOnlyBroker([_position()]))
+    account = client.get("/api/status").json()["account"]
+    assert account["status"] == "on_hold" and account["entry_blocked"] is True
+    assert [i["code"] for i in account["issues"]] == ["execution_blocked"]
+    # A real disagreement still reads as a mismatch, whatever else is wrong.
+    _, client = _client(path, ReadOnlyBroker([_position(qty=7)]))
+    account = client.get("/api/status").json()["account"]
+    assert account["status"] == "mismatch"
+    assert {"quantity_mismatch", "execution_blocked"} <= {i["code"] for i in account["issues"]}
+
+
 def test_unavailable_broker_never_becomes_flat_or_simulated_equity(tmp_path):
     path = tmp_path / "rotation.db"
     _make_book(path)

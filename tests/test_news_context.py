@@ -65,7 +65,7 @@ def test_clear_context_is_auditable_and_public_requests_do_not_leak_credentials(
     assert context["available"] and context["allow_buys"] and context["state"]=="clear"
     assert context["symbols"]==["QQQ","SPY"]
     assert a.calls[0][0]==ALPACA_NEWS_URL and b.calls[0][0]==BBC_WORLD_URL
-    assert a.calls[0][1]["params"]["start"]==(NOW-timedelta(hours=24)).isoformat().replace("+00:00","Z")
+    assert a.calls[0][1]["params"]["start"]==(NOW-timedelta(hours=72)).isoformat().replace("+00:00","Z")
     assert a.calls[0][1]["params"]["include_content"]=="false"
     assert not a.calls[0][1]["allow_redirects"] and not b.calls[0][1]["allow_redirects"]
     assert b.calls[0][1]["headers"]["APCA-API-KEY-ID"] is None
@@ -148,6 +148,17 @@ def test_stale_world_feed_fails_closed_and_does_not_use_stale_clear_cache(tmp_pa
     after=p.get_context(["SPY"],NOW+timedelta(minutes=2))
     assert not after["allow_buys"] and after["state"]=="unavailable"
     assert after["sources"][1]["error"]=="News source stale"
+
+
+def test_quiet_weekend_for_the_etfs_is_not_a_news_outage(tmp_path):
+    """December 2026: no ETF-tagged Benzinga story in 24 hours paused every buy."""
+    a=Session(alpaca(article(age=timedelta(hours=40))))
+    context=provider(tmp_path,a).get_context(["SPY"],NOW)
+    # The request itself must reach back far enough for Alpaca to return it.
+    start=datetime.fromisoformat(a.calls[0][1]["params"]["start"].replace("Z","+00:00"))
+    assert start<=NOW-timedelta(hours=40)
+    assert context["available"] and context["allow_buys"] and context["state"]=="clear"
+    assert context["sources"][0]["available"] and context["sources"][0]["error"] is None
 
 
 def test_paging_stops_once_the_six_hour_risk_window_is_covered(tmp_path):

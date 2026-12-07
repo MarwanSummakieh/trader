@@ -1,5 +1,28 @@
 # Patch Notes
 
+## 2026-12-07 — Sleeve unblock: December exit, news window, status banner
+
+- **December's exit to cash.** All nine rotation ETFs closed November with a
+  negative six-month return, so the sleeve sells EEM, QQQ and SPY and holds
+  cash. The NAS was still on the 2026-10-12 build, whose 90-second/2% quote
+  check failed on EEM every cycle (`Fresh, valid broker quote is required`),
+  so no sell was ever placed. The quote fix from the 2026-11-15 notes covers
+  it; a regression test now replays this exact month (thin quote on a
+  holding, news feed down, all-cash target). Pull this image to deploy it.
+- **Fixed: a quiet weekend read as a news outage.** The Alpaca/Benzinga
+  request covered 24 hours while the staleness rule allows 72, so a day
+  without an ETF-tagged story reported "No publication evidence" and paused
+  buys. The request now spans the full 72 hours.
+- **Fixed: "Account needs reconciliation" for a paused runner.** The banner
+  said this for any issue. It now says *trading on hold* when the broker and
+  the sleeve still agree (runner blocked, order in flight, stale heartbeat)
+  and keeps *needs reconciliation* for real disagreements (shares, cost,
+  account, unknown orders). `/api/status` reports these as `on_hold` and
+  `mismatch`; `entry_blocked` is unchanged.
+- The sleeve's account line shows sleeve equity against its allocation and
+  the whole Alpaca account's equity, instead of "broker minus ledger equity",
+  which only measured the money outside the sleeve.
+
 ## 2026-12-07 — Forex week on the dashboard, refreshed design
 
 - **Added `/forex`** to the dashboard. The paper forex experiment

@@ -351,6 +351,31 @@ def test_all_cash_signal_can_complete_during_news_pause(system):
     assert not result["runtime"]["selection"]["target_weights"]
 
 
+def test_all_cash_month_sells_holdings_despite_thin_quote_and_news_outage(system):
+    """December 2026: every ETF had a negative six-month return, so the sleeve
+    goes to cash. The first holding's IEX book was unusable and the news feed
+    was down. Neither may keep the sells from going through."""
+    _, broker, reader, news, clock = system
+    held = set(complete_month(system)["holdings"])
+    assert len(held) == 3
+    reader.frame.loc[pd.Timestamp("2026-05-29")] = 100.0
+    reader.frame.loc[pd.Timestamp("2026-11-30")] = 90.0
+    reader.frame = reader.frame.sort_index()
+    news.context = {"available": False, "allow_buys": False, "state": "unavailable",
+                    "reason": "Required news source unavailable, stale or incomplete; new buys paused"}
+    clock.value = datetime(2026, 12, 7, 15, 49, tzinfo=timezone.utc)
+    thin = sorted(held)[0]
+    broker.quotes[thin] = {"bid": 90.0, "ask": 99.0, "timestamp": (clock.value - timedelta(minutes=40)).isoformat(),
+                           "trade_price": 95.0, "trade_timestamp": (clock.value - timedelta(minutes=3)).isoformat()}
+    posted = len(broker.posts)
+    result = complete_month(system)
+    assert result["plan"]["decision_key"] == "rotation:6m:top3:2026-12"
+    assert not result["runtime"]["selection"]["target_weights"]
+    assert result["runtime"]["selection"]["price_sources"][thin] == "trade"
+    assert not result["holdings"]
+    assert {(order["symbol"], order["side"]) for order in broker.posts[posted:]} == {(s, "sell") for s in held}
+
+
 def test_heartbeat_contains_current_news_and_frozen_selection(system):
     runtime, _, _, news, _ = system
     cycle(system)

@@ -147,7 +147,9 @@ class NewsContextProvider:
     def _alpaca(self,symbols,now):
         if not self.api_key or not self.secret:
             raise _FeedError("Alpaca news credentials unavailable")
-        params = {"symbols":",".join(symbols),"start":_iso(now-timedelta(hours=24)),
+        # Ask for the whole span the staleness rule accepts. A 24-hour request
+        # turned a quiet weekend for these ETFs into "no publication evidence".
+        params = {"symbols":",".join(symbols),"start":_iso(now-SOURCE_MAX_AGE["Alpaca/Benzinga"]),
                   "end":_iso(now),"sort":"desc","limit":50,"include_content":"false"}
         headers = {"APCA-API-KEY-ID":self.api_key,"APCA-API-SECRET-KEY":self.secret}
         articles,seen = [],set()

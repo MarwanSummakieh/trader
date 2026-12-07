@@ -773,13 +773,20 @@ function renderStats(s, st) {
     const blocked = view.entry_blocked;
     $('account-summary').textContent = view.status === 'unavailable'
       ? 'Alpaca unavailable · new entries blocked'
+      : view.status === 'on_hold' ? 'Broker positions match the ledger · trading on hold'
       : blocked ? 'Account needs reconciliation · new entries blocked' : 'Broker positions match the ledger';
     $('account-dot').className = 'dot ' + (blocked ? 'a' : 'g');
-    $('account-values').textContent = 'Bot ledger capital ' + usd(s.capital)
-      + ' · Alpaca buying power ' + usd(account.buying_power)
-      + (view.equity_difference != null ? ' · broker minus ledger equity ' + usd(view.equity_difference, true) : '')
+    // The sleeve is a slice of a larger paper account, so the gap between the
+    // two balances is the money the bot does not manage, not an error.
+    $('account-values').textContent = (s.sleeve
+      ? 'Bot sleeve equity ' + usd(view.ledger_equity) + ' of ' + usd(s.capital) + ' allocated'
+        + ' · whole Alpaca account equity ' + usd(account.equity)
+      : 'Bot ledger capital ' + usd(s.capital)
+        + ' · Alpaca buying power ' + usd(account.buying_power)
+        + (view.equity_difference != null ? ' · broker minus ledger equity ' + usd(view.equity_difference, true) : ''))
       + (view.fetched_at ? ' · checked ' + new Date(view.fetched_at).toLocaleTimeString() : '')
-      + '. The bot allocation and full Alpaca account have separate starting balances and histories.';
+      + (s.sleeve ? '. The rest of the Alpaca account sits outside the bot and is not traded by it.'
+        : '. The bot allocation and full Alpaca account have separate starting balances and histories.');
     $('account-issues').innerHTML = (view.issues || []).map(issue =>
       `<li>${issue.ticker ? `<b>${esc(issue.ticker)}</b>: ` : ''}${esc(issue.message)}`
       + (issue.ledger_qty != null ? ` Ledger ${esc(issue.ledger_qty)} · broker ${esc(issue.broker_qty)} shares.` : '')
