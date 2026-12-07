@@ -161,6 +161,29 @@ def test_quiet_weekend_for_the_etfs_is_not_a_news_outage(tmp_path):
     assert context["sources"][0]["available"] and context["sources"][0]["error"] is None
 
 
+def test_untagged_etfs_count_as_no_stories_when_the_feed_is_live(tmp_path):
+    """December 2026: Benzinga tagged no story with SPY in 30 days, so every
+    symbol query came back empty, the feed read as down and all buys paused."""
+    probe=article("NYSE halts all trading after systems failure",id=9,symbols=["ABNB"],age=timedelta(minutes=3))
+    a=Session(Response({"news":[],"next_page_token":None}),alpaca(probe))
+    context=provider(tmp_path,a).get_context(["SPY","QQQ"],NOW)
+    assert context["available"] and context["allow_buys"] and context["state"]=="clear"
+    status=context["sources"][0]
+    assert status["available"] and status["note"] and status["latest_article_at"]==(NOW-timedelta(minutes=3)).isoformat().replace("+00:00","Z")
+    assert "symbols" not in a.calls[1][1]["params"] and a.calls[1][1]["params"]["limit"]==1
+    # The probe proves the feed is live; its story is not evidence about the funds.
+    assert all(item["source"]!="Alpaca/Benzinga" for item in context["headlines"]) and not context["risk_events"]
+
+
+@pytest.mark.parametrize("probe,error",[(Response({"news":[]}),"No publication evidence in requested window"),
+                                        (alpaca(article(age=timedelta(hours=73))),"News source stale")])
+def test_empty_etf_answer_from_a_dead_or_stale_feed_still_pauses_buys(tmp_path,probe,error):
+    a=Session(Response({"news":[]}),probe)
+    context=provider(tmp_path,a).get_context(["SPY"],NOW)
+    assert not context["allow_buys"] and context["state"]=="unavailable"
+    assert context["sources"][0]["error"]==error
+
+
 def test_paging_stops_once_the_six_hour_risk_window_is_covered(tmp_path):
     good=Session(alpaca(token="next"),alpaca(article(id=2)))
     assert provider(tmp_path/"good",good).get_context(["SPY"],NOW)["allow_buys"]

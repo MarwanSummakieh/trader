@@ -9,10 +9,16 @@
   so no sell was ever placed. The quote fix from the 2026-11-15 notes covers
   it; a regression test now replays this exact month (thin quote on a
   holding, news feed down, all-cash target). Pull this image to deploy it.
-- **Fixed: a quiet weekend read as a news outage.** The Alpaca/Benzinga
-  request covered 24 hours while the staleness rule allows 72, so a day
-  without an ETF-tagged story reported "No publication evidence" and paused
-  buys. The request now spans the full 72 hours.
+- **Fixed: the Alpaca/Benzinga news source always read as down.** Benzinga
+  has nearly stopped tagging the sleeve's ETFs (no SPY, EEM, GLD or IWM
+  story in the 30 days to 7 December; one for QQQ, four for TLT), so every
+  symbol query came back empty, reported "No publication evidence" and
+  paused every buy. An empty answer now triggers one unfiltered request for
+  a single story: if the feed is live and fresh, the source counts as
+  available with the note "live, no stories on these funds"; a dead or stale
+  feed still pauses buys. The probe story is never treated as a headline.
+  The request also spans the full 72 hours the staleness rule allows (it was
+  24). News policy is now `paper-news-context-v2-20261207`.
 - **Fixed: "Account needs reconciliation" for a paused runner.** The banner
   said this for any issue. It now says *trading on hold* when the broker and
   the sleeve still agree (runner blocked, order in flight, stale heartbeat)

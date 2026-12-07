@@ -900,7 +900,7 @@ function renderStrategy(s) {
     '<li>' + esc(new Date(event.at).toLocaleString()) + ' · ' + esc(String(event.state).replaceAll('_', ' ')) + ' · ' + esc(event.error) + '</li>').join('');
 
   // News check
-  const sources = (news.sources || []).map(source => source.source + ': ' + (source.available ? 'fresh' : source.error || 'unavailable')).join(' · ');
+  const sources = (news.sources || []).map(source => source.source + ': ' + (source.available ? source.note || 'fresh' : source.error || 'unavailable')).join(' · ');
   $('news-policy').textContent = (news.reason || 'Waiting for fresh news') + '. ' + sources
     + (news.fetched_at ? ' · checked ' + new Date(news.fetched_at).toLocaleString() : '')
     + '. News pauses new purchases; planned sells continue. Experimental news rules have no historical return qualification.';

@@ -52,7 +52,7 @@ def _public_news(value):
     result = {key: value[key] for key in ("available", "allow_buys", "state", "fetched_at", "expires_at",
                                         "reason", "policy_version", "policy")
               if key in value and isinstance(value[key], (str, bool))}
-    result["sources"] = [{key: row[key] for key in ("source", "available", "latest_article_at", "error")
+    result["sources"] = [{key: row[key] for key in ("source", "available", "latest_article_at", "error", "note")
                           if key in row and isinstance(row[key], (str, bool, type(None)))}
                          for row in value.get("sources", [])[:10] if isinstance(row, dict)]
     for group in ("headlines", "risk_events"):

@@ -23,7 +23,8 @@ import xml.etree.ElementTree as ET
 
 import requests
 
-POLICY_VERSION = "paper-news-context-v1-20261012"
+# v2: an empty answer for the sleeve's ETFs counts when the feed proves live.
+POLICY_VERSION = "paper-news-context-v2-20261207"
 ALPACA_NEWS_URL = "https://data.alpaca.markets/v1beta1/news"
 BBC_WORLD_URL = "https://feeds.bbci.co.uk/news/world/rss.xml"
 CACHE_TTL = timedelta(minutes=5)
@@ -144,24 +145,28 @@ class NewsContextProvider:
         if isinstance(content,(bytes,str)) and len(content) > 2_000_000:
             raise _FeedError("Feed response exceeds size limit")
 
+    def _alpaca_page(self,params,headers):
+        response = self.session.get(ALPACA_NEWS_URL,params=dict(params),headers=headers,
+                                    timeout=12,allow_redirects=False)
+        self._response(response)
+        payload = response.json()
+        if not isinstance(payload,dict) or not isinstance(payload.get("news"),list):
+            raise _FeedError("Invalid Alpaca news response")
+        return payload
+
     def _alpaca(self,symbols,now):
+        """Return ``(articles, newest publication evidence, note)`` for these symbols."""
         if not self.api_key or not self.secret:
             raise _FeedError("Alpaca news credentials unavailable")
-        # Ask for the whole span the staleness rule accepts. A 24-hour request
-        # turned a quiet weekend for these ETFs into "no publication evidence".
-        params = {"symbols":",".join(symbols),"start":_iso(now-SOURCE_MAX_AGE["Alpaca/Benzinga"]),
-                  "end":_iso(now),"sort":"desc","limit":50,"include_content":"false"}
+        # Ask for the whole span the staleness rule accepts.
+        window = {"start":_iso(now-SOURCE_MAX_AGE["Alpaca/Benzinga"]),"end":_iso(now),"sort":"desc"}
+        params = {"symbols":",".join(symbols),**window,"limit":50,"include_content":"false"}
         headers = {"APCA-API-KEY-ID":self.api_key,"APCA-API-SECRET-KEY":self.secret}
         articles,seen = [],set()
         # Newest first. Only the six-hour risk window has to be complete; a
         # busy day with more headlines than the page budget is not an outage.
         for _ in range(6):
-            response = self.session.get(ALPACA_NEWS_URL,params=dict(params),headers=headers,
-                                        timeout=12,allow_redirects=False)
-            self._response(response)
-            payload = response.json()
-            if not isinstance(payload,dict) or not isinstance(payload.get("news"),list):
-                raise _FeedError("Invalid Alpaca news response")
+            payload = self._alpaca_page(params,headers)
             for raw in payload["news"]:
                 if not isinstance(raw,dict):
                     raise _FeedError("Invalid Alpaca article")
@@ -174,11 +179,23 @@ class NewsContextProvider:
             token = payload.get("next_page_token")
             covered = articles and now-_published(articles[-1]["published_at"],now) >= RISK_PAUSE
             if not token or covered:
-                return articles
+                break
             if not isinstance(token,str) or len(token)>2000:
                 raise _FeedError("Invalid Alpaca pagination")
             params["page_token"] = token
-        raise _FeedError("Alpaca news risk window exceeds six pages")
+        else:
+            raise _FeedError("Alpaca news risk window exceeds six pages")
+        if articles:
+            return articles,max(_published(item["published_at"],now) for item in articles),None
+        # Benzinga rarely tags ETFs (no SPY story in the 30 days to 2026-12-07),
+        # so an empty answer for these symbols proves nothing about the feed.
+        # One unfiltered story shows the feed itself is live; it only counts as
+        # evidence and is never added to the headlines.
+        probe = self._alpaca_page({**window,"limit":1,"include_content":"false"},headers)
+        stamps = [_published(raw.get("created_at") if isinstance(raw,dict) else None,now) for raw in probe["news"]]
+        if not stamps:
+            return [],None,None
+        return [],max(stamps),"live, no stories on these funds"
 
     def _bbc(self,now):
         # None values explicitly remove these defaults even from an injected
@@ -283,18 +300,22 @@ class NewsContextProvider:
                 cached = self._fresh_cached(key,stamp)
                 if cached is not None:
                     return cached
+                def bbc():
+                    articles = self._bbc(stamp)
+                    return articles,max((_published(item["published_at"],stamp) for item in articles),default=None),None
                 for source,fetch in (("Alpaca/Benzinga",lambda:self._alpaca(list(key),stamp)),
-                                     ("BBC World",lambda:self._bbc(stamp))):
+                                     ("BBC World",bbc)):
                     status = {"source":source,"available":False,"latest_article_at":None,"error":None}
                     try:
-                        articles = fetch()
-                        if not articles:
+                        articles,latest,note = fetch()
+                        if latest is None:
                             raise _FeedError("No publication evidence in requested window")
-                        latest = max(_published(item["published_at"],stamp) for item in articles)
                         status["latest_article_at"] = _iso(latest)
                         if stamp-latest>SOURCE_MAX_AGE[source]:
                             raise _FeedError("News source stale")
                         status["available"] = True
+                        if note:
+                            status["note"] = note
                         context["headlines"].extend(articles)
                     except Exception as exc:
                         status["error"] = str(exc) if isinstance(exc,_FeedError) else f"Feed unavailable ({type(exc).__name__})"
