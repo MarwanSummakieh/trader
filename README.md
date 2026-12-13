@@ -1,12 +1,70 @@
 # Trader
 
-A trading research and execution bot that runs an ETF sleeve on
-[Alpaca](https://alpaca.markets) paper trading — fixed-weight income ETFs or
-monthly momentum rotation — with a live web dashboard and historical and
-prospective strategy comparisons. Legacy momentum and swing rules remain
-available as a separate execution mode.
-A second, independent instance trades crypto 24/7
-with its own $1,000 ledger on the internal fill simulator.
+A Python trading research and execution bot that runs a $10,000 ETF sleeve on
+[Alpaca](https://alpaca.markets) paper trading, with a FastAPI dashboard,
+backtests and walk-forward validation. A second, independent instance trades
+crypto 24/7 with its own $1,000 ledger on an internal fill simulator.
+
+Paper trading only: the rotation executor rejects every live endpoint.
+Historical and paper results do not establish future returns.
+
+**Dashboard:** [trader.marwansummakieh.me](https://trader.marwansummakieh.me)
+(stocks) · [/crypto](https://trader.marwansummakieh.me/crypto) ·
+[/forex](https://trader.marwansummakieh.me/forex) (forex week experiment)
+
+## At a glance
+
+- **ETF sleeve strategies** (`STOCK_STRATEGY`): `tactical` (trend-following
+  leveraged Nasdaq-100 fund, T-bills in a downtrend, gold/commodities when
+  inflation is active), `income` (fixed-weight income ETFs, monthly rebalance),
+  `monthly_rotation` (six-month momentum across nine ETFs, top three), and
+  `legacy` (intraday momentum and swing rules on ~60 US stocks).
+- **Execution safety:** a durable order book that records intent before
+  submission, recovers uncertain orders across restarts, reconciles against the
+  full Alpaca account and pauses on anything it does not own.
+- **Market monitor:** trend, downturn stress, inflation (FRED CPI), a news pulse
+  and a Reddit/StockTwits social pulse on the dashboard. News and social
+  readings are informational and place no orders.
+- **Research:** backtester over 5-minute and daily bars, expanding-window
+  parameter selection, cost sensitivity, and dated reports in [reports/](reports/).
+- **Deployment:** Docker image published to GHCR by GitHub Actions, run on a NAS
+  with Docker Compose behind a Cloudflare tunnel ([DEPLOY.md](DEPLOY.md)).
+
+**Stack:** Python 3.11, FastAPI, Uvicorn, pandas, NumPy, yfinance,
+exchange-calendars, SQLite, pytest, Docker, GitHub Actions.
+
+## Quick start
+
+```bash
+python -m venv .venv
+source .venv/bin/activate   # PowerShell: .venv\Scripts\Activate.ps1
+python -m pip install -r requirements-dev.txt
+python -m pytest            # offline test suite
+python main.py              # trading process (legacy simulator by default)
+python server.py            # dashboard on http://localhost:5000
+```
+
+Configuration comes from environment variables and an untracked `.env`; see
+[Reproducibility and operation](#5-reproducibility-and-operation) below for the
+full setup, Alpaca paper credentials and Docker deployment.
+
+## Repository layout
+
+| Path | Contents |
+|---|---|
+| `main.py`, `paper_rotation.py`, `server.py` | Trading process, monthly paper lifecycle, dashboard |
+| `backtest.py`, `shadow_strategy.py` | Historical evaluation CLI, future-only virtual comparison |
+| `config.py` | All settings and the research notes behind their defaults |
+| `src/` | Strategies, broker adapters, execution book, ledger, monitor, dashboard views |
+| `tests/` | Offline pytest suite |
+| `reports/`, `policies/` | Dated research reports and scripts, high-win-rate policy |
+| `experiments/forex_week/` | Self-contained one-week $100 forex paper experiment |
+| `Dockerfile`, `docker-compose*.yml`, `.github/workflows/` | Container build, NAS deployment, GHCR publish |
+| [CHANGELOG.md](CHANGELOG.md) | Patch notes per release |
+
+The sections below are dated strategy and release notes, newest first,
+followed by the reference documentation for the legacy rules, evaluation
+method, architecture and operation.
 
 ## Social pulse (2026-12-02)
 
@@ -302,7 +360,7 @@ partial fills, retry their liquidation across restarts, and check positions
 before scanning for new entries. These changes require deployment; they do not
 retroactively reconcile an existing broker/ledger quantity mismatch.
 
-**🔴 Live:** [trader.marwansummakieh.me](https://trader.marwansummakieh.me)
+**Live:** [trader.marwansummakieh.me](https://trader.marwansummakieh.me)
 (stocks) · [/crypto](https://trader.marwansummakieh.me/crypto) (crypto) ·
 [/forex](https://trader.marwansummakieh.me/forex) (forex week experiment)
 
