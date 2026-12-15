@@ -59,6 +59,13 @@ full setup, Alpaca paper credentials and Docker deployment.
 | `tests/` | Offline pytest suite |
 | `reports/`, `policies/` | Dated research reports and scripts, high-win-rate policy |
 | `experiments/forex_week/` | Self-contained one-week $100 forex paper experiment |
+| `experiments/stocks_week/` | The same kind of one-week $100 paper experiment on US stocks |
+
+Both experiments moved to the NAS on 9 December 2026 and run there outside the
+trading image (`experiments/` is excluded from the Docker build). The folders
+here are frozen snapshots from that day; `MOVED_TO_NAS.md` in each says where
+the live copy is. Their tests are not part of `python -m pytest`; run them by
+path, for example `python -m pytest experiments/stocks_week`.
 | `Dockerfile`, `docker-compose*.yml`, `.github/workflows/` | Container build, NAS deployment, GHCR publish |
 | [CHANGELOG.md](CHANGELOG.md) | Patch notes per release |
 
