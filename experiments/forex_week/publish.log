@@ -1,1 +1,5 @@
 2026-12-07 11:24 UTC upload rejected: HTTP 405 '{"detail":"Method Not Allowed"}'
+2026-12-08 03:31 UTC upload rejected: HTTP 502 '<!DOCTYPE html>\n<!--[if lt IE 7]> <html class="no-js ie6 oldie" lang="en-US"> <![endif]-->\n<!--[if IE 7]>    <html class="no-js ie7 oldie" lang="en-US"> <![endi'
+2026-12-08 03:32 UTC upload rejected: HTTP 530 '<!doctype html>\n<!--[if lt IE 7]> <html class="no-js ie6 oldie" lang="en-US"> <![endif]-->\n<!--[if IE 7]>    <html class="no-js ie7 oldie" lang="en-US"> <![endi'
+2026-12-08 19:05 UTC upload rejected: HTTP 502 '<!DOCTYPE html>\n<!--[if lt IE 7]> <html class="no-js ie6 oldie" lang="en-US"> <![endif]-->\n<!--[if IE 7]>    <html class="no-js ie7 oldie" lang="en-US"> <![endi'
+2026-12-08 19:06 UTC upload rejected: HTTP 530 '<!doctype html>\n<!--[if lt IE 7]> <html class="no-js ie6 oldie" lang="en-US"> <![endif]-->\n<!--[if IE 7]>    <html class="no-js ie7 oldie" lang="en-US"> <![endi'

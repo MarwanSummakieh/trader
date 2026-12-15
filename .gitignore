@@ -22,3 +22,6 @@ __pycache__/
 *.pyc
 .venv/
 venv/
+
+# Error log of the forex experiment's every-minute run (stocks_week ignores its own)
+experiments/forex_week/tick.log
