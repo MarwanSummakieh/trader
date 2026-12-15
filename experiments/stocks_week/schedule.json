@@ -1,0 +1,9 @@
+{
+  "note": "Scheduled tasks for the stocks week experiment. The final run deletes all of these.",
+  "tasks": [
+    {"title": "Stocks week: US open check-in", "scheduledTaskId": "scheduled-task:2239edbf-425a-4b7f-bbb9-6c4f77e1fefb"},
+    {"title": "Stocks week: midday check-in", "scheduledTaskId": "scheduled-task:06367ede-27b2-400b-89fa-cb104e247592"},
+    {"title": "Stocks week: before the close check-in", "scheduledTaskId": "scheduled-task:e4102953-736a-43de-8418-73d17341ed92"},
+    {"title": "Stocks week: final run and verdict", "scheduledTaskId": "scheduled-task:e599e59d-5d7b-45b0-ac9f-95edf9fe3f61"}
+  ]
+}

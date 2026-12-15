@@ -1,0 +1,10 @@
+# Generated while the experiment runs; rewritten every minute.
+state.json
+bars_cache.pkl
+dashboard.html
+snapshot.html
+snapshots/
+versions/
+tick.log
+.lock
+*.tmp
