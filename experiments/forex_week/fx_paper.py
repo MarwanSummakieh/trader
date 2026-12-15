@@ -258,6 +258,17 @@ def process_bars(state: dict, bars: dict, upto: pd.Timestamp) -> tuple[list, dic
                 continue
             o, h, l, _ = bar
             hs, is_long, price, fill = half_spread(od["pair"]), od["side"] == "long", od["price"], None
+            if od.get("active_from") and not od.get("armed"):
+                # opt-in (--active-from): the order sleeps until its time. If the market is already
+                # past its price when it wakes, it is cancelled, as placing it then would be rejected.
+                if t < ts(od["active_from"]):
+                    continue
+                if not order_makes_sense(od["side"], od["kind"], price, o - hs, o + hs):
+                    state["orders"] = [x for x in state["orders"] if x["id"] != od["id"]]
+                    events.append(dict(od, event="cancel", at=t.isoformat(),
+                                       reason="cancelled: price was already past it when it switched on"))
+                    continue
+                od["armed"] = True
             if od["kind"] == "stop":
                 if is_long and h + hs >= price:
                     fill = max(price, o + hs)
@@ -316,10 +327,20 @@ def open_position(state, pair, side, mids, now, units=None, lev=None, sl=None, t
                         trail_after=trail_after, close_at=close_at, note=note)
 
 
+def order_makes_sense(side, kind, price, bid, ask) -> bool:
+    """A stop order sits beyond the market in its own direction, a limit order on the pullback side."""
+    return {("long", "stop"): price > ask, ("short", "stop"): price < bid,
+            ("long", "limit"): price < ask, ("short", "limit"): price > bid}[(side, kind)]
+
+
 def place_order(state, pair, side, kind, price, mids, now, units=None, lev=None, sl=None, tp=None,
                 sl_pips=None, tp_pips=None, trail=None, trail_after=None, expire=None, oco=None,
-                close_at=None, note=""):
-    """Rest a pending entry. stop = enter on a breakout through `price`; limit = enter on a pullback to it."""
+                close_at=None, note="", active_from=None):
+    """Rest a pending entry. stop = enter on a breakout through `price`; limit = enter on a pullback to it.
+
+    `active_from` (opt-in): the executor ignores the order until that time, so a bracket around a
+    release can be placed hours ahead without ordinary drift triggering it.
+    """
     if state["finished"] or now >= WINDOW_CLOSE:
         raise TradeError("experiment is finished")
     check_pair_side(pair, side)
@@ -329,12 +350,13 @@ def place_order(state, pair, side, kind, price, mids, now, units=None, lev=None,
         raise TradeError("give --units or --lev")
     hs = half_spread(pair)
     bid, ask = mids[pair] - hs, mids[pair] + hs
-    above = price > ask
-    below = price < bid
-    ok = {("long", "stop"): above, ("short", "stop"): below,
-          ("long", "limit"): price < ask, ("short", "limit"): price > bid}[(side, kind)]
-    if not ok:
+    if not order_makes_sense(side, kind, price, bid, ask):
         raise TradeError(f"{side} {kind} at {price} makes no sense with bid {bid:.5f} / ask {ask:.5f}")
+    if active_from:
+        if ts(active_from) >= WINDOW_CLOSE:
+            raise TradeError("--active-from is after the experiment ends")
+        if expire and ts(active_from) >= ts(expire):
+            raise TradeError("--active-from must be earlier than --expire")
     sl, tp = stops_from(pair, side, price, sl, tp, sl_pips, tp_pips)
     od = {
         "id": state["next_id"], "pair": pair, "side": side, "kind": kind, "price": price,
@@ -343,6 +365,8 @@ def place_order(state, pair, side, kind, price, mids, now, units=None, lev=None,
         "oco": oco, "close_at": ts(close_at).isoformat() if close_at else None,
         "created_at": now.isoformat(), "created_bar": now.floor("min").isoformat(), "note": note,
     }
+    if active_from:
+        od["active_from"] = ts(active_from).isoformat()
     state["next_id"] += 1
     state["orders"].append(od)
     return od
@@ -407,13 +431,51 @@ def load_bars(now: pd.Timestamp) -> dict:
         df = pd.concat(parts)
         df = df[~df.index.duplicated(keep="last")].sort_index()
         out[p] = df[df.index >= now - pd.Timedelta(days=10)]
-    tmp = CACHE_PATH.with_suffix(".tmp")
-    pd.to_pickle(out, tmp)
-    os.replace(tmp, CACHE_PATH)
+    save_cache(out, now)
     return out
 
 
 # ---- persistence and output ------------------------------------------------
+def replace_file(tmp, dest, tries: int = 6, wait: float = 0.25) -> None:
+    """os.replace that outlasts a brief lock on the old file.
+
+    On Windows the swap fails with PermissionError while any other program has
+    the old file open (a virus scan, a git status, a sync client). Those locks
+    last a fraction of a second, so try again before giving up.
+    """
+    for attempt in range(tries):
+        try:
+            os.replace(tmp, dest)
+            return
+        except PermissionError:
+            if attempt == tries - 1:
+                raise
+            time.sleep(wait)
+
+
+def log_error(now: pd.Timestamp, text: str) -> None:
+    lines = LOG_PATH.read_text(encoding="utf-8").splitlines()[-300:] if LOG_PATH.exists() else []
+    lines.append(f"{now:%Y-%m-%d %H:%M} UTC {text}")
+    LOG_PATH.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def save_cache(out: dict, now: pd.Timestamp) -> bool:
+    """Write the price cache. It only saves a download, so a run never stops because of it:
+    on failure the bars already in memory are used and the next run downloads the gap again."""
+    try:
+        tmp = CACHE_PATH.with_suffix(".tmp")
+        pd.to_pickle(out, tmp)
+        replace_file(tmp, CACHE_PATH)
+        return True
+    except OSError as err:
+        try:
+            log_error(now, f"price cache not saved, run continued: {type(err).__name__}: {err}")
+        except OSError:
+            pass
+        return False
+
+
+
 class Lock:
     """One writer at a time: the every-minute tick and the CLI share state.json."""
 
@@ -454,7 +516,7 @@ def load_state() -> dict:
 def save_state(state: dict) -> None:
     tmp = STATE_PATH.with_suffix(".tmp")
     tmp.write_text(json.dumps(state, indent=1), encoding="utf-8")
-    os.replace(tmp, STATE_PATH)
+    replace_file(tmp, STATE_PATH)
 
 
 def append_journal(text: str) -> None:
@@ -541,7 +603,7 @@ def write_dashboard(state, bars, mids, now) -> None:
     for path, live in ((DASHBOARD_PATH, True), (SNAPSHOT_PATH, False)):
         tmp = path.with_suffix(".tmp")
         tmp.write_text(fx_chart.render(state, bars, mids, now, live=live), encoding="utf-8")
-        os.replace(tmp, path)
+        replace_file(tmp, path)
 
 
 def print_status(state: dict, mids: dict, ages: dict, now: pd.Timestamp) -> None:
@@ -574,6 +636,8 @@ def print_status(state: dict, mids: dict, ages: dict, now: pd.Timestamp) -> None
     for o in state["orders"]:
         size = f"{o['units']:,} units" if o.get("units") else f"{o['lev']:g}x equity"
         extra = f" oco {o['oco']}" if o.get("oco") else ""
+        if o.get("active_from") and not o.get("armed"):
+            extra += f" ASLEEP until {o['active_from'][:16]}"
         extra += f" expires {o['expire'][:16]}" if o.get("expire") else ""
         print(f"  ORDER #{o['id']} {o['side']} {o['kind']} {o['pair']} at {fmt(o['pair'], o['price'])} "
               f"({size}) SL {fmt(o['pair'], o['sl'])} TP {fmt(o['pair'], o['tp'])}{extra} | {o['note']}")
@@ -608,6 +672,58 @@ def print_quotes(bars: dict, now: pd.Timestamp) -> None:
     print("mid = Yahoo last; sprd and ATR1h in pips; 5d = last five days of bars; age = minutes since last bar")
 
 
+def daily_trend(df: pd.DataFrame) -> dict | None:
+    """The bigger picture from daily bars: what five days of minute bars cannot show.
+
+    df has High, Low, Close, one row per day, oldest first (about three months).
+    """
+    if df is None or len(df) < 25:
+        return None
+    c = df["Close"].astype(float)
+    last, lo, hi = float(c.iloc[-1]), float(df["Low"].min()), float(df["High"].max())
+    e20, e50 = float(c.ewm(span=20).mean().iloc[-1]), float(c.ewm(span=50).mean().iloc[-1])
+    steps = [1 if d > 0 else -1 if d < 0 else 0 for d in c.diff().dropna()]
+    streak = 0
+    for s in reversed(steps):                 # closes in a row in the direction of the latest one
+        if s == 0 or (streak and s != (1 if streak > 0 else -1)):
+            break
+        streak += s
+    return {"last": last, "m1": (last / float(c.iloc[-22]) - 1) * 100, "m3": (last / float(c.iloc[0]) - 1) * 100,
+            "low": lo, "high": hi, "pos": (last - lo) / (hi - lo) * 100 if hi > lo else 50.0,
+            "trend": "up" if last > e20 > e50 else "down" if last < e20 < e50 else "mixed", "streak": streak}
+
+
+def load_daily() -> dict:
+    """Three months of daily bars per pair from Yahoo. A pair that fails is left out; never raises."""
+    out = {}
+    try:
+        import yfinance as yf
+    except Exception:
+        return out
+    for p in PAIRS:
+        try:
+            df = yf.Ticker(p + "=X").history(period="3mo", interval="1d")[["High", "Low", "Close"]].dropna()
+            if len(df):
+                out[p] = df
+        except Exception:
+            continue
+    return out
+
+
+def print_daily(daily: dict) -> None:
+    print(f"\n{'pair':7} {'1mo%':>6} {'3mo%':>6} {'3mo low':>9} {'3mo high':>9} {'in range':>8} {'trendD':>7} {'streak':>7}")
+    for pair in PAIRS:
+        t = daily_trend(daily.get(pair))
+        if t is None:
+            print(f"{pair:7} no daily data")
+            continue
+        print(f"{pair:7} {t['m1']:>+6.2f} {t['m3']:>+6.2f} {fmt(pair, t['low']):>9} {fmt(pair, t['high']):>9} "
+              f"{t['pos']:>7.0f}% {t['trend']:>7} {t['streak']:>+7d}")
+    print("daily bars, about three months; in range = where the price sits between the 3-month low (0%) and high "
+          "(100%); trendD = daily trend (price against its 20- and 50-day averages); streak = daily closes in a row "
+          "up (+) or down (-)")
+
+
 def print_report(state: dict, mids: dict) -> None:
     eq = equity(state, mids)
     closed = state["closed"]
@@ -633,9 +749,12 @@ def print_report(state: dict, mids: dict) -> None:
 def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name in ("init", "status", "quotes", "tick", "dashboard", "close-all", "cancel-all", "finish", "report",
+    for name in ("init", "status", "tick", "dashboard", "close-all", "cancel-all", "finish", "report",
                  "review"):
         sub.add_parser(name)
+    q = sub.add_parser("quotes")
+    q.add_argument("--daily", action="store_true",
+                   help="also print the 1-month and 3-month trend of every pair from daily bars")
 
     def sizing_and_stops(p):
         p.add_argument("--units", type=int)
@@ -661,6 +780,8 @@ def build_parser() -> argparse.ArgumentParser:
     sizing_and_stops(d)
     d.add_argument("--expire", help="UTC time after which the order is cancelled")
     d.add_argument("--oco", help="group name: when one order in the group fills, the rest cancel")
+    d.add_argument("--active-from", help="UTC time before which the algorithm ignores the order (it can "
+                                         "still expire); if price is already past it then, it is cancelled")
     c = sub.add_parser("close")
     c.add_argument("id", type=int)
     c.add_argument("--note", default="")
@@ -717,6 +838,8 @@ def run(args, now: pd.Timestamp) -> None:
 
     if cmd == "quotes":
         print_quotes(bars, now)
+        if getattr(args, "daily", False):
+            print_daily(load_daily())
     elif cmd == "open":
         pair = args.pair.upper()
         if pair in ages and ages[pair] > STALE_AFTER:
@@ -740,10 +863,11 @@ def run(args, now: pd.Timestamp) -> None:
         od = place_order(state, pair, args.side, args.kind, args.price, mids, now, units=args.units,
                          lev=args.lev, sl=args.sl, tp=args.tp, sl_pips=args.sl_pips, tp_pips=args.tp_pips,
                          trail=args.trail, trail_after=args.trail_after, expire=args.expire, oco=args.oco,
-                         close_at=args.close_at, note=args.note)
+                         close_at=args.close_at, note=args.note, active_from=args.active_from)
         size = f"{od['units']:,} units" if od.get("units") else f"{od['lev']:g}x equity at fill"
+        wake = f", asleep until {od['active_from'][:16]} UTC" if od.get("active_from") else ""
         line = (f"Placed order #{od['id']} {od['side']} {od['kind']} {pair} at {fmt(pair, od['price'])} "
-                f"({size}), SL {fmt(pair, od['sl'])}, TP {fmt(pair, od['tp'])}. {args.note}")
+                f"({size}), SL {fmt(pair, od['sl'])}, TP {fmt(pair, od['tp'])}{wake}. {args.note}")
         print(line)
         record(state, now, line)
     elif cmd in ("cancel", "cancel-all"):
@@ -871,9 +995,7 @@ def tick(now: pd.Timestamp) -> int:
             run(argparse.Namespace(cmd="tick"), now)
         return 0
     except Exception as err:   # never let the scheduled task die noisily
-        lines = LOG_PATH.read_text(encoding="utf-8").splitlines()[-300:] if LOG_PATH.exists() else []
-        lines.append(f"{now:%Y-%m-%d %H:%M} UTC {type(err).__name__}: {err}")
-        LOG_PATH.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        log_error(now, f"{type(err).__name__}: {err}")
         return 1
 
 

@@ -231,6 +231,8 @@ def price_chart(pair, df, state, mids, rule, n, view) -> str:
         x0 = max(ML, min(xt(o["created_at"]), right - 40))
         d = 1 if o["side"] == "long" else -1
         name = f'#{o["id"]} {"buy" if d > 0 else "sell"} {o["kind"]}'
+        if o.get("active_from") and not o.get("armed"):
+            name += f' (asleep until {loc(o["active_from"], "%a %H:%M")})'
         if visible(o["price"]):
             lines.append((o["price"], x0, f'{name} {fx.fmt(pair, o["price"])}', "var(--c1)", "2 3", 1.6))
         for key, tag, colour in (("sl", "stop", "var(--down)"), ("tp", "target", "var(--up)")):
@@ -571,7 +573,8 @@ def render(state: dict, bars: dict, mids: dict, now: pd.Timestamp, live: bool = 
         pos_rows.append([f"#{p['id']}", p["pair"], p["side"], f"{p['units']:,}", f"${p['notional_usd']:,.0f}",
                          fx.fmt(p["pair"], p["entry"]), fx.fmt(p["pair"], px), stop, fx.fmt(p["pair"], p["tp"]),
                          f'<span class="{cls(pnl)}">{money(pnl, True)}</span>', escape(p["note"])])
-    ord_rows = [[f"#{o['id']}", o["pair"], f"{'buy' if o['side'] == 'long' else 'sell'} {o['kind']}",
+    ord_rows = [[f"#{o['id']}", o["pair"], f"{'buy' if o['side'] == 'long' else 'sell'} {o['kind']}"
+                 + (f" (asleep until {loc(o['active_from'])})" if o.get("active_from") and not o.get("armed") else ""),
                  fx.fmt(o["pair"], o["price"]),
                  f"{o['units']:,} units" if o.get("units") else f"{o['lev']:g}x equity",
                  fx.fmt(o["pair"], o["sl"]), fx.fmt(o["pair"], o["tp"]),

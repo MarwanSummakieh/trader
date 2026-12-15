@@ -1,0 +1,1 @@
+quotes --daily: show the 1-month and 3-month trend per pair. Trade 18 was taken against a 3-month dollar uptrend that quotes (5 days of bars) could not show.

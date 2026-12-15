@@ -1,0 +1,1 @@
+Fix: a brief Windows lock on bars_cache.pkl (tick.log 16:19 UTC, PermissionError in os.replace) aborted a whole every-minute run before any bar was replayed, with a 100x position resting. Retry the file swap; if the price cache still cannot be written, carry on with the bars in memory and log it.

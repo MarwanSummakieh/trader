@@ -1,0 +1,1 @@
+order --active-from TIME: a resting order the executor ignores until a set time, so a release bracket (rule 11) can be placed hours ahead without being triggered by drift. Opt-in; orders without the flag unchanged.
